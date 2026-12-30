@@ -2,7 +2,7 @@
 // flags screens that look broken or differ after hiding ordinary formatting differences, then narrows the settings one by one.
 const { load, pick, differing, CUSTOMERS, WORKFLOWS } = require("./lab");
 const { signature } = require("./read"), { DEFAULTS } = require("./lab");
-const BUDGET = 150;
+const BUDGET = 500;
 const WORDS = { book_appointment: "book booked booking appointment confirmation tomorrow slot", todays_appointments: "today todays list appointments schedule morning", invoice: "invoice bill total tax price charge receipt",
   monthly_report: "report month monthly payments revenue income books accountant", export_spreadsheet: "export download spreadsheet excel csv file columns open", import_spreadsheet: "import upload uploaded spreadsheet file balance balances",
   find_client: "find search client patient list name missing", reminder_message: "reminder sms text message email phone", take_payment: "payment pay paid card charged twice money", week_calendar: "calendar week days hours open branch" };

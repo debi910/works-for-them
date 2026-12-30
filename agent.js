@@ -1,11 +1,16 @@
 // The agent. A free open model reads the complaint and the screens; code runs the experiments and checks the proof.
 const { load, pick, differing, CUSTOMERS, DEFAULTS, WORKFLOWS } = require("./lab"), { BUDGET } = require("./script"), { read } = require("./read");
-const URL = "http://127.0.0.1:8099/v1/chat/completions";
-async function ask(system, user, schema, log, effort = "low") {
-  const body = { messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0, seed: 1, max_tokens: 1600, chat_template_kwargs: { reasoning_effort: effort }, response_format: { type: "json_schema", json_schema: { name: "a", schema } } };
-  for (let i = 0; i < 2; i++) { try {
-    const r = await (await fetch(URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) })).json();
-    const a = JSON.parse(r.choices[0].message.content); log.push({ user, a }); return a; } catch (e) { log.push({ user, error: String(e) }); body.seed++; body.temperature = 0.3; } }
+const fs = require("fs"), MODELS = (process.env.MODELS || "gemini-3.1-flash-lite").split(",");
+const KEY = () => fs.readFileSync(process.env.GEMINI_KEY_FILE || "/root/.secrets/gemini", "utf8").trim();   // never stored in this repo
+const spent = new Set();   // models whose free daily quota is used up
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function ask(system, user, schema, log) { // tries each free model in turn; every failure is recorded
+  for (let i = 0; i < 10; i++) { const left = MODELS.filter(m => !spent.has(m)); if (!left.length) break; const model = left[i % left.length]; let status = 0; try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": KEY() }, signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema } }) });
+    status = res.status; const r = await res.json(); if (/PerDay/.test(JSON.stringify(r.error || ""))) spent.add(model); if (!res.ok) throw Error(status + " " + (r.error && r.error.message || "").slice(0, 160));
+    const a = JSON.parse(r.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join("")); log.push({ model, user, a, tokens: r.usageMetadata && r.usageMetadata.totalTokenCount }); return a;
+  } catch (e) { log.push({ model, error: String(e).slice(0, 220) }); await sleep(status === 429 && !spent.has(model) ? 15000 : 1500); } }
   return null;
 }
 const str = { type: "string" }, arr = (items, n) => ({ type: "array", items, maxItems: n });
@@ -21,36 +26,43 @@ reminder_message: SMS or email sent to a client the day before
 take_payment: charging a client's card
 week_calendar: this week's days, opening hours, bookings per branch`;
 const ROLE = "You are a forward deployed engineer. A customer says a clinic booking app misbehaves for them. It works on the developer's default setup. You can only run the app and read its screens; you cannot see its code. Be brief.";
-const loose = s => s.includes("nameStyle") || s.includes("locale");   // names or language differ, so compare values only
-const words = (t, e) => read(t, e).rest.replace(/\b[A-Z]{2,3}\b/g, "").replace(/[^a-z]/gi, "");   // names and labels, without dates, times, amounts
+const words = (t, e) => read(t, e).rest.replace(/\b[A-Z]{2,3}\b/g, "").replace(/[^\p{L}]/gu, "");   // names and labels, without dates, times, amounts
 async function agent(bug, log = []) {
   const app = load(bug.patches), env = CUSTOMERS[bug.customer], ks = differing(bug.customer), cache = new Map(); let runs = 0;
   const run = (w, s) => { const k = w + "|" + [...s].sort(); if (!cache.has(k)) { if (runs >= BUDGET) return null; runs++; cache.set(k, app.run(w, pick(env, s))); } return cache.get(k); };
-  const E = s => ({ ...DEFAULTS, ...pick(env, s) }), lines = (w, s) => { const o = run(w, s); return o === null ? null : o.split("\n").map(t => ({ t, k: JSON.stringify(read(t, E(s))) + (s.includes("nameStyle") || s.includes("locale") ? "" : words(t, E(s))) })); };
-  // 1. the model picks the screens worth looking at
-  const p = await ask(ROLE, `Complaint: "${bug.complaint}"\nScreens:\n${ABOUT}\nPick the two or three screens most likely to show this, best first.`, obj({ screens: arr({ type: "string", enum: WORKFLOWS }, 3) }), log);
-  if (!p) return { found: null, runs, workflow: null };
+  const E = s => ({ ...DEFAULTS, ...pick(env, s) }), lines = (w, s) => { const o = run(w, s); return o === null ? null : o.split("\n").map(t => { const r = read(t, E(s)); return { t, v: JSON.stringify(r), w: words(t, E(s)), k: JSON.stringify(r) + t }; }); };
+  // 1. every screen is checked, so no model call is spent on guessing which one matters
+  const p = { screens: WORKFLOWS };
   // 2. code runs experiments: change one setting, then pairs, and note every effect that smaller sets don't already explain
   const options = [];
   for (const w of [...new Set(p.screens)]) {
-    const base = lines(w, []); if (!base) break; const known = new Set(base.map(l => l.k)), single = {};
-    const bare = lines(w, []).map(l => JSON.stringify(read(l.t, DEFAULTS)));
-    const effect = (s, seen) => { const now = lines(w, s); if (!now) return null; const keys = new Set(now.map(l => l.k)); return { add: now.filter(l => !seen.has(l.k) && !(loose(s) && (bare.includes(l.k) || [...seen].some(x => x.startsWith(l.k))))), gone: base.filter((l, i) => !(loose(s) ? keys.has(bare[i]) : keys.has(l.k))), keys }; };
-    for (const k of ks) { const e = effect([k], known); if (!e) break; single[k] = e; if (e.add.length || e.gone.length) options.push({ w, s: [k], e }); }
+    const base = lines(w, []); if (!base) break; const single = {}, V = l => l.v, T = l => l.w;
+    const isNew = (l, refs, wordsToo) => !refs.some(r => r.some(x => V(x) === V(l))) || (wordsToo && !refs.some(r => r.some(x => T(x) === T(l))));   // a value or a wording not seen in any smaller experiment
+    for (const k of ks) { const now = lines(w, [k]); if (!now) break; single[k] = now; const wt = k !== "nameStyle" && k !== "locale";
+      const e = { add: now.filter(l => isNew(l, [base], wt)), gone: base.filter(l => isNew(l, [now], wt)) }; if (e.add.length || e.gone.length || now.length !== base.length) options.push({ w, s: [k], e }); }
     for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
-      const A = single[ks[i]], B = single[ks[j]]; if (!A || !B) continue; const e = effect([ks[i], ks[j]], new Set([...known, ...A.keys, ...B.keys])); if (!e) break;
-      e.gone = e.gone.filter(l => A.keys.has(l.k) && B.keys.has(l.k)); if (e.add.length || e.gone.length) options.push({ w, s: [ks[i], ks[j]], e }); }
+      const A = single[ks[i]], B = single[ks[j]], now = lines(w, [ks[i], ks[j]]); if (!A || !B || !now) continue;
+      const add = now.filter(l => isNew(l, [base, A, B], true)); if (add.length || now.length !== A.length + B.length - base.length) options.push({ w, s: [ks[i], ks[j]], e: { add, gone: [] } }); }
   }
+  if (log.optionsOnly) return options;
   if (!options.length) return { found: null, runs, workflow: p.screens[0] };
   const hint = (t, s) => { const r = read(t, E(s)); return r.days.length ? ` [${r.days.map(d => d === 0 ? "today" : d === 1 ? "tomorrow" : d === -1 ? "yesterday" : d + " days from today").join(", ")}]` : ""; };
-  const txt = options.slice(0, 26).map((o, i) => `${i + 1}. ${o.w}, ${o.s.map(k => `${k}=${env[k]} instead of ${DEFAULTS[k]}`).join(" AND ")}\n` + (o.e.add.slice(0, 3).map(l => `   now shows: ${l.t}${hint(l.t, o.s)}`).concat(o.e.gone.slice(0, 3).map(l => `   no longer shows: ${l.t}${hint(l.t, [])}`))).join("\n")).join("\n");
-  // 3. the model decides which effect is a real fault that explains the complaint; most effects are normal
-  const j = await ask(ROLE, `Complaint: "${bug.complaint}"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n${txt}\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example "tomorrow" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.`,
-    obj({ best_two_candidates_and_why: { type: "string", maxLength: 400 }, experiment: { type: "integer" } }), log, "medium");
-  const o = j && options[j.experiment - 1]; if (!o) return { found: null, runs, workflow: null };
-  // 4. proof: with only these settings put back to normal, the customer's screen must change
-  const fixed = lines(o.w, ks.filter(k => !o.s.includes(k))), full = lines(o.w, ks);
-  if (fixed && full && fixed.map(l => l.k).join() === full.map(l => l.k).join()) return { found: null, runs, workflow: o.w, why: "proof failed" };
-  return { found: o.s, runs, workflow: o.w, why: j.best_two_candidates_and_why };
+  const opts = options.slice(0, 120), txt = opts.map((o, i) => `${i + 1}. ${o.w}, ${o.s.map(k => `${k}=${env[k]} instead of ${DEFAULTS[k]}`).join(" AND ")}\n` + (o.e.add.slice(0, 7).map(l => `   now shows: ${l.t}${hint(l.t, o.s)}`).concat(o.e.gone.slice(0, 7).map(l => `   no longer shows: ${l.t}${hint(l.t, [])}`))).join("\n")).join("\n");
+  const screens = [...new Set(opts.map(o => o.w))].map(w => `<${w}, developer's setup>\n${run(w, [])}\n<${w}, customer's full setup>\n${run(w, ks)}`).join("\n");
+  const rejected = [];
+  for (let round = 0; round < 2; round++) {
+    // 3. the model decides which effect is a real fault that explains the complaint; most effects are normal
+    const j = await ask(ROLE, `Complaint: "${bug.complaint}"\n\n${screens}\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n${txt}\n${rejected.length ? "\nAlready ruled out:\n" + rejected.join("\n") + "\n" : ""}\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.`,
+      obj({ reasoning: str, mistake: str, screen: { type: "string", enum: WORKFLOWS }, settings: arr({ type: "string", enum: ks }, 2) }), log);
+    const o = j && j.settings.length ? { w: j.screen, s: [...new Set(j.settings)] } : null; if (!o) break;
+    // 4. proof: the mistake must appear with only these settings, and vanish from the customer's screen when only these are put back
+    const without = run(o.w, ks.filter(k => !o.s.includes(k))); if (without === null) break;
+    const v = await ask(ROLE, `Complaint: "${bug.complaint}"\nClaimed mistake: ${j.mistake}\nClaimed cause: ${o.s.map(k => `${k}=${env[k]}`).join(" and ")}\n\nA, developer's setup:\n${run(o.w, [])}\n\nB, developer's setup with only the claimed cause switched on:\n${run(o.w, o.s)}\n\nC, customer's full setup:\n${run(o.w, ks)}\n\nD, customer's setup with only the claimed cause switched back (${o.s.map(k => `${k}=${DEFAULTS[k]}`).join(", ")}):\n${without}\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.`,
+      obj({ reasoning: str, symptom_on_B: { type: "boolean" }, symptom_on_C: { type: "boolean" }, symptom_on_D: { type: "boolean" } }), log);
+    if (!v) break;
+    if (v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D) return { found: o.s, runs, workflow: o.w, why: j.mistake };
+    rejected.push(`${o.w}, ${o.s.join(" and ")}: ${v.reasoning.slice(0, 400)}`);
+  }
+  return { found: null, runs, workflow: null };
 }
 module.exports = { agent };

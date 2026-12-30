@@ -1,0 +1,10 @@
+{
+ "written_before_retest_run": true,
+ "bugs": "bugs/unseen.json: t05 to t16. The agent has never been run on them, and nobody tuning it has read them.",
+ "agent": "gemini-3.1-flash-lite (free tier) reads the complaint and the experiment results, names a cause, then checks it; code runs the experiments",
+ "script": "unchanged, 6 of these 12 right",
+ "pass_requires_all": {"1": "at least 9 of 12 right (at least 3 more than the script)", "2": "at most 1 confident wrong answer"},
+ "changes_since_first_test": ["different model", "every screen is tested instead of three picked by the model", "effects that need two settings are worked out by code", "the model checks its answer on the screens before giving it", "limit raised from 150 to 500 app runs per bug, for the script too"],
+ "tuned_on": "4 practice bugs plus t01 to t04, which the first run had used up",
+ "final": "no third test"
+}

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "d1",
+  "customer": "sao_paulo_dental",
+  "workflow": "book_appointment",
+  "complaint": "I booked someone for tomorrow and the confirmation has the wrong day on it.",
+  "patches": [
+   {
+    "find": "const c = clients(env)[0], start = atLocal(env, 1, 9),",
+    "replace": "const c = clients(env)[0], n = new Date(nowMs(env)), start = toUtc(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate() + 1, 9, 0, env.timezone),"
+   }
+  ]
+ },
+ {
+  "id": "d2",
+  "customer": "kuwait_physio",
+  "workflow": "take_payment",
+  "complaint": "A patient says we took his money twice.",
+  "patches": [
+   {
+    "find": "charges.set(\"pay-7001\", amount)",
+    "replace": "charges.set(\"pay-700\" + i, amount)"
+   }
+  ]
+ },
+ {
+  "id": "d3",
+  "customer": "berlin_praxis",
+  "workflow": "import_spreadsheet",
+  "complaint": "Balances came in completely wrong after we uploaded our file, way too high.",
+  "patches": [
+   {
+    "find": "const mark = decimalMark(env), read",
+    "replace": "const mark = \".\", read"
+   }
+  ]
+ },
+ {
+  "id": "d4",
+  "customer": "istanbul_derma",
+  "workflow": "find_client",
+  "complaint": "Some people just can't be found even though I can see them in the list.",
+  "patches": [
+   {
+    "find": "hits = cs.filter(c =>",
+    "replace": "hits = cs.slice(0, 100).filter(c =>"
+   }
+  ]
+ },
+ {
+  "id": "t01",
+  "customer": "paris_kine",
+  "workflow": "week_calendar",
+  "complaint": "The calendar looks odd this morning. Our week begins on a Tuesday now? I was looking for Monday's page and it isn't there.",
+  "patches": [
+   {
+    "find": "dow = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()",
+    "replace": "dow = new Date(nowMs(env)).getUTCDay()"
+   }
+  ]
+ },
+ {
+  "id": "t02",
+  "customer": "tokyo_clinic",
+  "workflow": "invoice",
+  "complaint": "A patient added up the three items on her invoice by hand and got a slightly smaller number than what we asked her to pay. She was polite about it but I was embarrassed.",
+  "patches": [
+   {
+    "find": "total = env.tax === \"included\" ? sum : round(sum + tax, env)",
+    "replace": "net = env.tax === \"included\" ? round(sum / 1.2, env) : sum, total = round(net + tax, env)"
+   }
+  ]
+ },
+ {
+  "id": "t03",
+  "customer": "auckland_vet",
+  "workflow": "reminder_message",
+  "complaint": "Ben Cole rang to ask if he is still booked for tomorrow because he never got his reminder. When I checked, the message had gone to Cara Holt instead.",
+  "patches": [
+   {
+    "find": "const c = clients(env)[1], at",
+    "replace": "const c = clients(env).filter(x => x.phone)[1], at"
+   }
+  ]
+ },
+ {
+  "id": "t04",
+  "customer": "la_chiro",
+  "workflow": "todays_appointments",
+  "complaint": "Some of the names on today's list are chopped off. I've got a \"Jean-Luc Mar\" and I couldn't remember his last name when he walked in!",
+  "patches": [
+   {
+    "find": "`${fmtTime(a.at, env)}  ${a.c.name}`",
+    "replace": "`${fmtTime(a.at, env)}  ${env.screenWidth < 600 ? a.c.name.slice(0, 12) : a.c.name}`"
+   }
+  ]
+ }
+]
