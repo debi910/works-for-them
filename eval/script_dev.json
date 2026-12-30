@@ -1,0 +1,68 @@
+[
+ {
+  "id": "d1",
+  "result": "right",
+  "found": [
+   "now",
+   "timezone"
+  ],
+  "runs": 14,
+  "workflow": "book_appointment",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "book_appointment",
+  "log": []
+ },
+ {
+  "id": "d2",
+  "result": "right",
+  "found": [
+   "network"
+  ],
+  "runs": 14,
+  "workflow": "take_payment",
+  "true_causes": [
+   [
+    "network"
+   ]
+  ],
+  "true_workflow": "take_payment",
+  "log": []
+ },
+ {
+  "id": "d3",
+  "result": "right",
+  "found": [
+   "locale"
+  ],
+  "runs": 14,
+  "workflow": "import_spreadsheet",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "import_spreadsheet",
+  "log": []
+ },
+ {
+  "id": "d4",
+  "result": "right",
+  "found": [
+   "clientCount"
+  ],
+  "runs": 10,
+  "workflow": "find_client",
+  "true_causes": [
+   [
+    "clientCount"
+   ]
+  ],
+  "true_workflow": "find_client",
+  "log": []
+ }
+]

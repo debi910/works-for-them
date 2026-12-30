@@ -1,6 +1,6 @@
 // The strong script: no AI. Picks workflows by keywords, runs them under the customer's setup and the developer's,
 // flags screens that look broken or differ after hiding ordinary formatting differences, then narrows the settings one by one.
-const { load, pick, differing, CUSTOMERS, WORKFLOWS } = require("./lab");
+const { load, pick, differing, setup, WORKFLOWS } = require("./lab");
 const { signature } = require("./read"), { DEFAULTS } = require("./lab");
 const BUDGET = 500;
 const WORDS = { book_appointment: "book booked booking appointment confirmation tomorrow slot", todays_appointments: "today todays list appointments schedule morning", invoice: "invoice bill total tax price charge receipt",
@@ -9,7 +9,7 @@ const WORDS = { book_appointment: "book booked booking appointment confirmation 
 function rank(text) { const t = text.toLowerCase().match(/[a-z]+/g) || []; const sc = w => (WORDS[w] + " " + w.replace(/_/g, " ")).split(" ").filter(k => t.some(x => x === k || (k.length > 4 && x.startsWith(k)))).length; return [...WORKFLOWS].sort((a, b) => sc(b) - sc(a)); }
 const broken = s => /went wrong|undefined|NaN|null|Invalid|Infinity|\[object/.test(s) || /^(Found|Payments|Rows in file|Clients): 0$/m.test(s) || /^(?!First).*: ?$/m.test(s);  // errors, empty values, zero results
 function script(bug) {
-  const app = load(bug.patches), env = CUSTOMERS[bug.customer], ks = differing(bug.customer), cache = new Map(); let runs = 0;
+  const app = load(bug), env = setup(bug), ks = differing(bug), cache = new Map(); let runs = 0;
   const run = (w, s) => { const k = w + "|" + [...s].sort(); if (!cache.has(k)) { if (runs >= BUDGET) throw "budget"; runs++; cache.set(k, app.run(w, pick(env, s))); } return cache.get(k); };
   let found = null;
   try {

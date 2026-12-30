@@ -1,34 +1,10 @@
 // The agent. A free open model reads the complaint and the screens; code runs the experiments and checks the proof.
-const { load, pick, differing, CUSTOMERS, DEFAULTS, WORKFLOWS } = require("./lab"), { BUDGET } = require("./script"), { read } = require("./read");
-const fs = require("fs"), MODELS = (process.env.MODELS || "gemini-3.1-flash-lite").split(",");
-const KEY = () => fs.readFileSync(process.env.GEMINI_KEY_FILE || "/root/.secrets/gemini", "utf8").trim();   // never stored in this repo
-const spent = new Set();   // models whose free daily quota is used up
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function ask(system, user, schema, log) { // tries each free model in turn; every failure is recorded
-  for (let i = 0; i < 10; i++) { const left = MODELS.filter(m => !spent.has(m)); if (!left.length) break; const model = left[i % left.length]; let status = 0; try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": KEY() }, signal: AbortSignal.timeout(45000),
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema } }) });
-    status = res.status; const r = await res.json(); if (/PerDay/.test(JSON.stringify(r.error || ""))) spent.add(model); if (!res.ok) throw Error(status + " " + (r.error && r.error.message || "").slice(0, 160));
-    const a = JSON.parse(r.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join("")); log.push({ model, user, a, tokens: r.usageMetadata && r.usageMetadata.totalTokenCount }); return a;
-  } catch (e) { log.push({ model, error: String(e).slice(0, 220) }); await sleep(status === 429 && !spent.has(model) ? 15000 : 1500); } }
-  return null;
-}
-const str = { type: "string" }, arr = (items, n) => ({ type: "array", items, maxItems: n });
-const obj = p => ({ type: "object", properties: p, required: Object.keys(p) });
-const ABOUT = `book_appointment: confirmation after booking a client for tomorrow
-todays_appointments: list of today's clients and times
-invoice: bill for a client with tax and total
-monthly_report: payments taken this month
-export_spreadsheet: client file downloaded from the app
-import_spreadsheet: balances after uploading the clinic's own file
-find_client: search for a client, and the A to Z list
-reminder_message: SMS or email sent to a client the day before
-take_payment: charging a client's card
-week_calendar: this week's days, opening hours, bookings per branch`;
+const { load, pick, differing, setup, DEFAULTS, WORKFLOWS } = require("./lab"), { BUDGET } = require("./script"), { read } = require("./read");
+const { ask, str, arr, obj } = require("./model");
 const ROLE = "You are a forward deployed engineer. A customer says a clinic booking app misbehaves for them. It works on the developer's default setup. You can only run the app and read its screens; you cannot see its code. Be brief.";
 const words = (t, e) => read(t, e).rest.replace(/\b[A-Z]{2,3}\b/g, "").replace(/[^\p{L}]/gu, "");   // names and labels, without dates, times, amounts
 async function agent(bug, log = []) {
-  const app = load(bug.patches), env = CUSTOMERS[bug.customer], ks = differing(bug.customer), cache = new Map(); let runs = 0;
+  const app = load(bug), env = setup(bug), ks = differing(bug), cache = new Map(); let runs = 0;
   const run = (w, s) => { const k = w + "|" + [...s].sort(); if (!cache.has(k)) { if (runs >= BUDGET) return null; runs++; cache.set(k, app.run(w, pick(env, s))); } return cache.get(k); };
   const E = s => ({ ...DEFAULTS, ...pick(env, s) }), lines = (w, s) => { const o = run(w, s); return o === null ? null : o.split("\n").map(t => { const r = read(t, E(s)); return { t, v: JSON.stringify(r), w: words(t, E(s)), k: JSON.stringify(r) + t }; }); };
   // 1. every screen is checked, so no model call is spent on guessing which one matters
