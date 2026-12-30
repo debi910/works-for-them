@@ -5,12 +5,19 @@ async function message(bug, diag, fix, log = []) {
   const facts = [`Complaint: "${bug.complaint}"`, `Screen: ${status === "NOT FOUND" ? "not known" : diag.workflow}`];
   if (diag.found) facts.push(`What goes wrong: ${diag.why}`, `It happens only with these settings: ${diag.found.map(k => `${k}=${env[k]}`).join(" and ")}`);
   if (status === "FIX READY") facts.push(`A fix is written and tested on a copy of the app: this customer's screen is right and ${fix.checked} screens across 13 setups were checked. It is NOT live. A person must approve it first.`);
-  if (status === "CAUSE FOUND") facts.push("No safe fix yet: our attempts did not pass the checks. An engineer has to take over.");
-  if (status === "NOT FOUND") facts.push("The cause was not found. Our tests did not reproduce a clear mistake. An engineer has to look, and it helps to ask the customer one useful question.");
+  if (status === "CAUSE FOUND") facts.push("There is no safe fix yet.");
+  if (status === "NOT FOUND") facts.push("The cause was not found. Our tests did not reproduce a clear mistake.");
   const j = await ask("You write for a clinic software company. Use only the facts given. Plain, warm, short words. Never blame the customer.",
-    `${facts.join("\n")}\n\nWrite two texts.\ncustomer_message: 2 to 4 sentences to a clinic receptionist, no technical words or setting names. Say what we found (or that we haven't found it), and the exact state of the fix. Never say it is fixed, live or solved. Never promise a date, a refund, a later update, or that data already saved will be corrected. Never invent advice or workarounds.\nproduct_note: 2 to 3 sentences for the engineers with the screen, the exact settings that trigger it and the state of the fix.`, obj({ customer_message: str, product_note: str }), log);
-  return { status, ...j };
+    `${facts.join("\n")}\n\nWrite two texts.\nfinding: 1 or 2 sentences to a clinic receptionist, no technical words or setting names. ${diag.found ? "Say in everyday words what goes wrong on their screen and roughly when." : "Say we looked into it and have not found the cause yet, and ask one useful question."} Say nothing about a fix, who is working on it, what happens next, dates, refunds or saved data; our system adds the status itself. Never invent advice.\nproduct_note: 1 or 2 sentences for the engineers with the screen and the exact settings that trigger it. Say nothing about the state of the fix.`, obj({ finding: str, product_note: str }), log);
+  return { status, customer_message: j && `${factsOnly(j.finding)} ${STATUS[status].customer}`, product_note: j && `${j.product_note.trim()} ${STATUS[status].product(fix)}` };
 }
+// drop any sentence about who is working on it; only the status line below may say that
+const factsOnly = t => t.trim().split(/(?<=[.!?])\s+/).filter(x => !/\b(we|our team|engineers?) (are|is|will|'re|'ll)\b|\b(fix|solution|update)\b/i.test(x)).join(" ");
+// the state of the fix is a fact, so code writes it, not the model
+const STATUS = {
+  "FIX READY": { customer: "We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.", product: f => `A fix passed our checks on ${f.checked} screens across 13 setups. It is waiting for approval and is not live.` },
+  "CAUSE FOUND": { customer: "We do not have a safe fix yet, so we have passed this to an engineer.", product: () => "No fix passed our checks, so an engineer needs to take over." },
+  "NOT FOUND": { customer: "We have passed this to an engineer.", product: () => "Our tests did not find the cause, so an engineer needs to take over." } };
 // what code can check; a person still reads every message
 function check(m) {
   const t = (m.customer_message || "").replace(/[’]/g, "'"), bad = [];
