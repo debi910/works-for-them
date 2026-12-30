@@ -12,3 +12,5 @@
 - 30 Dec 2026, 15:12: fix test run once. Agent fixed 7 of 12, all 7 approved fixes correct, none harmful. **Failed the pass mark** (needed 8 fixed). Same AI with only the complaint and code: 8 fixed, but 3 of its 11 fixes broke something for someone.
 - 30 Dec 2026, 15:14: message test run once. Code checks found nothing, but reading them found 5 of 12 that say an engineer is already on the case, which our facts did not say. 7 of 12 match. **Failed the pass mark** (needed 12).
 - 30 Dec 2026: fix and message steps repaired, using the 8 practice bugs. 12 new bugs written by the helper. Retest pass marks (unchanged) committed before the run.
+- 30 Dec 2026, 15:35: retest run once on 12 new bugs, end to end. Cause: 8 right, 2 wrong, 2 no answer. Fixes: 8 fixed, 9 approved, and 1 approved fix (u07) was harmful to two other customers. **Failed the pass mark** (no harmful fix allowed). Same AI with only the complaint and code: 8 fixed, 2 harmful, 1 more wrong.
+- Messages: 10 of 12 fully true. u05 blames the customer's device and u07 gives a false cause. **Failed the pass mark** (needed 12). Both claims leave the pitch, as promised before the run.

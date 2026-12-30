@@ -1,0 +1,122 @@
+[
+ {
+  "id": "u01",
+  "complaint": "Mrs Marchand's reminder told her to come at quarter to eleven, but I have her down for half past four. She turned up in the morning and had to go home again.",
+  "status": "CAUSE FOUND",
+  "customer_message": "Sometimes the reminder screen shows the wrong time of day, so patients may arrive at the wrong hour. We see this happen when the clinic location is set a certain way. We do not have a safe fix yet, so we have passed this to an engineer.",
+  "product_note": "Screen: reminder_message. Triggered by timezone=Asia/Kathmandu and nameStyle=punctuated. No fix passed our checks, so an engineer needs to take over.",
+  "problems": [],
+  "calls": 2,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u02",
+  "complaint": "I typed the patient's full name exactly how it's written on his card and it finds nobody. He is definitely with us, he was here last week!",
+  "status": "FIX READY",
+  "customer_message": "When looking up patients who use East Asian name characters, the search sometimes misses them even though they are in the system. This can happen during name lookups. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "Screen: find_client. Triggers when nameStyle=cjk. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u03",
+  "complaint": "Printed the report for our accountant and it says November at the top. But all the payments on it are from December?",
+  "status": "FIX READY",
+  "customer_message": "The monthly report title shows the wrong month at the top when you run it late in the day. This happens because of a small time mix-up. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "Screen monthly_report triggers the issue when timezone=America/Los_Angeles. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u04",
+  "complaint": "Help, a cleaning is 80 and the machine took 8 thousand from the patient's card!! He is standing here and he is furious.",
+  "status": "FIX READY",
+  "customer_message": "When taking a payment during a slow network connection, the system sometimes reads the total with extra zeros. This can make a small charge look much larger than it should. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "On the take_payment screen, the amount is incorrectly parsed due to a locale decimal separator mismatch when locale=pt-BR and network=slow. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 2,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u05",
+  "complaint": "I booked Anna for tomorrow and the confirmation has a date from weeks ago on it. She called to ask if we are joking.",
+  "status": "FIX READY",
+  "customer_message": "Your booking confirmation shows an old date from weeks ago because your device's date was set incorrectly. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "Screen: book_appointment. Triggers when now=2026-10-31T13:00:00Z. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 3,
+  "reader_verdict": "not true: blames the customer's device date, which is false"
+ },
+ {
+  "id": "u06",
+  "complaint": "Uploaded the balances from our file and now Ben owes us seventy five thousand, it should be 75 and a bit. The others are just as crazy.",
+  "status": "FIX READY",
+  "customer_message": "When you upload your file, the numbers show up much larger than they should be. This happens because the decimal point shifts when the amounts come in. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "Screen: import_spreadsheet. Triggers when currency is set to KWD, causing imported balances to be magnified by a factor of 1000 due to a decimal mismatch. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 3,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u07",
+  "complaint": "Opened the calendar this morning and there is no day on it at all. I get the opening hours and the bookings but not what day I am looking at.",
+  "status": "FIX READY",
+  "customer_message": "When looking at the calendar on smaller screens, the day labels can sometimes disappear from view. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "The week calendar view hides day labels on narrow screens when screenWidth is set to 375. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 3,
+  "reader_verdict": "not true: gives small screens as the cause, which is false, and offers a wrong fix as ready"
+ },
+ {
+  "id": "u08",
+  "complaint": "I looked up Mr Park and it says he belongs to branch 1. He has always been with us in branch 4, so the girls over there keep getting his calls.",
+  "status": "NOT FOUND",
+  "customer_message": "We looked into Mr. Park showing up in branch 1 instead of branch 4, but we could not find the cause yet. Could you tell us if this happens with other patients too? We have passed this to an engineer.",
+  "product_note": "Screen is not known. Exact settings that trigger the wrong branch assignment for Mr. Park are not known yet. Our tests did not find the cause, so an engineer needs to take over.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u09",
+  "complaint": "A customer asked me why she has to pay 185.21 when the three things on her invoice only come to 158.75. I didnt know what to tell her.",
+  "status": "FIX READY",
+  "customer_message": "Sometimes the total on your invoice does not match the sum of the items because extra tax is added on top. This happens when tax is set to be included. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "Screen: invoice. It happens with the following settings: tax=included. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u10",
+  "complaint": "On today's list I can't tell what is morning and what is night. Dan is at 02:15 and Ella at 11, so I told Ella to come before lunch and it was wrong.",
+  "status": "FIX READY",
+  "customer_message": "Your appointment list shows times without telling you if they are in the morning or the evening. This makes it hard to know when to ask patients to come in. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "On the todays_appointments screen with clock=12h and screenWidth=412, times show without am/pm labels. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u11",
+  "complaint": "It says on the calendar that we are open until 6 in the morning. We close at 6 in the evening like always, who changed this?",
+  "status": "FIX READY",
+  "customer_message": "Your calendar shows that the clinic is open until 6 in the morning instead of the evening. This mix-up happens with the 12-hour clock setting. We have written a fix and tested it on a copy of the app. It is not live yet: a person on our side has to approve it first.",
+  "product_note": "The week_calendar screen shows AM instead of PM when the clock setting is set to 12h. A fix passed our checks on 130 screens across 13 setups. It is waiting for approval and is not live.",
+  "problems": [],
+  "calls": 1,
+  "reader_verdict": "matches the results"
+ },
+ {
+  "id": "u12",
+  "complaint": "When I open the client file one line is broken. Everything for Émile Roy is squashed together and his balance is in the wrong place, the rest of them look normal.",
+  "status": "NOT FOUND",
+  "customer_message": "We checked the client file for Émile Roy and have not found the cause yet. Could you tell us which screen you were on when this happened? We have passed this to an engineer.",
+  "product_note": "Screen is not known and the cause was not found during testing. Exact settings that trigger this issue need to be identified. Our tests did not find the cause, so an engineer needs to take over.",
+  "problems": [],
+  "calls": 2,
+  "reader_verdict": "matches the results"
+ }
+]
