@@ -4,3 +4,5 @@
   - In all 3 wrong answers the true cause was two settings together and the agent named only one of them. In t04 it also looked at the wrong screen.
   - Bugs t05 to t16 have not been shown to the agent.
 - 30 Dec 2026: agent reworked for Gemini's free tier and tuned on 8 practice bugs. Retest pass mark committed before the run.
+- 30 Dec 2026: retest run once on 12 unseen bugs. Agent: 11 right, 0 wrong, 1 no answer. Script: 6 right, 5 wrong, 1 no answer. **Passed the pass mark.**
+  - t16: the agent named the right setting but pointed to a different screen from the one the bug was planted in.
