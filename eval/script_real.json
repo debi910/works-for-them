@@ -1,0 +1,250 @@
+[
+ {
+  "id": "r01",
+  "result": "wrong",
+  "found": [
+   "branches"
+  ],
+  "runs": 15,
+  "workflow": "reminder_message",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "reminder_message",
+  "log": []
+ },
+ {
+  "id": "r02",
+  "result": "wrong",
+  "found": [
+   "network"
+  ],
+  "runs": 15,
+  "workflow": "take_payment",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "take_payment",
+  "log": []
+ },
+ {
+  "id": "r03",
+  "result": "wrong",
+  "found": [
+   "clientCount"
+  ],
+  "runs": 14,
+  "workflow": "import_spreadsheet",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "import_spreadsheet",
+  "log": []
+ },
+ {
+  "id": "r04",
+  "result": "wrong",
+  "found": [
+   "clock"
+  ],
+  "runs": 15,
+  "workflow": "book_appointment",
+  "true_causes": [
+   [
+    "locale",
+    "clock"
+   ]
+  ],
+  "true_workflow": "todays_appointments",
+  "log": []
+ },
+ {
+  "id": "r05",
+  "result": "wrong",
+  "found": [
+   "branches"
+  ],
+  "runs": 14,
+  "workflow": "week_calendar",
+  "true_causes": [
+   [
+    "now",
+    "locale"
+   ]
+  ],
+  "true_workflow": "week_calendar",
+  "log": []
+ },
+ {
+  "id": "r06",
+  "result": "wrong",
+  "found": [
+   "timezone"
+  ],
+  "runs": 14,
+  "workflow": "take_payment",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "monthly_report",
+  "log": []
+ },
+ {
+  "id": "r07",
+  "result": "wrong",
+  "found": [
+   "clientCount"
+  ],
+  "runs": 13,
+  "workflow": "reminder_message",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "reminder_message",
+  "log": []
+ },
+ {
+  "id": "r08",
+  "result": "none",
+  "found": null,
+  "runs": 6,
+  "workflow": "book_appointment",
+  "true_causes": [
+   [
+    "now",
+    "locale"
+   ]
+  ],
+  "true_workflow": "find_client",
+  "log": []
+ },
+ {
+  "id": "r09",
+  "result": "wrong",
+  "found": [
+   "clientCount"
+  ],
+  "runs": 13,
+  "workflow": "find_client",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "find_client",
+  "log": []
+ },
+ {
+  "id": "r10",
+  "result": "wrong",
+  "found": [
+   "branches"
+  ],
+  "runs": 14,
+  "workflow": "todays_appointments",
+  "true_causes": [
+   [
+    "timezone"
+   ]
+  ],
+  "true_workflow": "todays_appointments",
+  "log": []
+ },
+ {
+  "id": "r11",
+  "result": "right",
+  "found": [
+   "timezone"
+  ],
+  "runs": 14,
+  "workflow": "take_payment",
+  "true_causes": [
+   [
+    "timezone"
+   ]
+  ],
+  "true_workflow": "export_spreadsheet",
+  "log": []
+ },
+ {
+  "id": "r12",
+  "result": "wrong",
+  "found": [
+   "now"
+  ],
+  "runs": 15,
+  "workflow": "invoice",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "invoice",
+  "log": []
+ },
+ {
+  "id": "r13",
+  "result": "wrong",
+  "found": [
+   "network"
+  ],
+  "runs": 15,
+  "workflow": "book_appointment",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "book_appointment",
+  "log": []
+ },
+ {
+  "id": "r14",
+  "result": "right",
+  "found": [
+   "now",
+   "timezone"
+  ],
+  "runs": 14,
+  "workflow": "book_appointment",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "book_appointment",
+  "log": []
+ },
+ {
+  "id": "r15",
+  "result": "wrong",
+  "found": [
+   "branches"
+  ],
+  "runs": 15,
+  "workflow": "monthly_report",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "monthly_report",
+  "log": []
+ }
+]
