@@ -1,0 +1,6 @@
+[
+ {"id":"d1","customer":"sao_paulo_dental","workflow":"book_appointment","complaint":"I booked someone for tomorrow and the confirmation has the wrong day on it.","patches":[{"find":"const c = clients(env)[0], start = atLocal(env, 1, 9),","replace":"const c = clients(env)[0], n = new Date(nowMs(env)), start = toUtc(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate() + 1, 9, 0, env.timezone),"}]},
+ {"id":"d2","customer":"kuwait_physio","workflow":"take_payment","complaint":"A patient says we took his money twice.","patches":[{"find":"charges.set(\"pay-7001\", amount)","replace":"charges.set(\"pay-700\" + i, amount)"}]},
+ {"id":"d3","customer":"berlin_praxis","workflow":"import_spreadsheet","complaint":"Balances came in completely wrong after we uploaded our file, way too high.","patches":[{"find":"const mark = decimalMark(env), read","replace":"const mark = \".\", read"}]},
+ {"id":"d4","customer":"istanbul_derma","workflow":"find_client","complaint":"Some people just can't be found even though I can see them in the list.","patches":[{"find":"hits = cs.filter(c =>","replace":"hits = cs.slice(0, 100).filter(c =>"}]}
+]

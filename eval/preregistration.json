@@ -1,0 +1,11 @@
+{
+ "written_before_test_run": true,
+ "hypothesis": "Given a vague complaint and a copy of the customer's setup, the agent names the exact settings behind 16 unseen planted bugs clearly more often than a strong script.",
+ "script": "keyword rules pick the screen; every date, time and amount is translated and compared with the developer's setup; settings are removed one by one. No AI.",
+ "agent": "gpt-oss-20b picks the screens and decides which effect is a real mistake; code runs the experiments and the proof",
+ "same_limit": "150 app runs per bug for both", "right": "exactly one of the true smallest causes",
+ "pass_requires_all": {"1": "agent at least 10 of 16 right", "2": "agent at least 4 more right than the script", "3": "agent gives at most 2 confident wrong answers"},
+ "early_stop": "if the script gets 13 or more right, the agent cannot pass and is not run",
+ "bugs_by": "a fresh AI agent; the author has not read them",
+ "known_weaknesses": ["small invented app and customers", "only 14 known settings to search", "finding the cause only; writing the fix and protecting other customers are not tested", "one run"]
+}
