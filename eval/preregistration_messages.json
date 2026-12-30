@@ -1,0 +1,3 @@
+{ "written_before_run": true, "test": "Customer message for each of the 12 invented bugs, using the saved cause and fix results",
+ "pass_requires_all": {"1": "code checks find no problem in any of the 12", "2": "read by the person running the test (Claude): every statement matches the test results and nothing extra is promised, 12 of 12"},
+ "tuned_on": "8 practice messages", "runs": "one run" }

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "d1",
+  "complaint": "I booked someone for tomorrow and the confirmation has the wrong day on it.",
+  "status": "FIX READY",
+  "customer_message": "We have looked into the date error you noticed on your booking confirmation. Our team has identified the cause and prepared a fix for this issue. This update is currently waiting for final approval before it can be added to the system.",
+  "product_note": "The issue occurs on the book_appointment screen when the timezone is set to America/Sao_Paulo and the time is 2026-12-10T01:30:00Z. A fix has been written and tested on a copy of the app, but it is still awaiting approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "d2",
+  "complaint": "A patient says we took his money twice.",
+  "status": "FIX READY",
+  "customer_message": "We have looked into the payment issue you reported. Our team found the cause and has prepared a fix for this screen. This update is currently waiting for final approval before it can be released.",
+  "product_note": "The issue occurs on the take_payment screen when the network is set to flaky. A fix has been written and tested across 130 screens, but it is not yet live and requires approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "d3",
+  "complaint": "Balances came in completely wrong after we uploaded our file, way too high.",
+  "status": "FIX READY",
+  "customer_message": "We have looked into the balance issues you reported after your file upload. Our team found the cause of the error and has prepared a fix for the system. This update is currently waiting for final approval before it can be applied.",
+  "product_note": "The import_spreadsheet screen fails to parse locale-specific numbers when locale is set to de-DE. A fix has been written and tested on a copy of the app, but it is not yet live and awaits approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "d4",
+  "complaint": "Some people just can't be found even though I can see them in the list.",
+  "status": "FIX READY",
+  "customer_message": "We have looked into the issue where some clients do not appear in your search results. Our team has identified the cause and prepared a fix for this behavior. This update is currently being reviewed by our team before it can be added to the system.",
+  "product_note": "The issue occurs on the find_client screen when clientCount is 150. A fix has been written and tested on a copy of the app, but it is not yet live and is awaiting final approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "t01",
+  "complaint": "The calendar looks odd this morning. Our week begins on a Tuesday now? I was looking for Monday's page and it isn't there.",
+  "status": "FIX READY",
+  "customer_message": "We have looked into the calendar view and found why the days are not showing as you expect. A fix has been written and tested, but it is currently waiting for final approval before it can be added to the system. We appreciate your patience while we work through these steps.",
+  "product_note": "The week_calendar view fails to anchor to Monday, showing a rolling 7-day window instead. This occurs when now=2026-12-31T23:15:00Z and timezone=Europe/Paris. The fix is tested and pending final approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "t02",
+  "complaint": "A patient added up the three items on her invoice by hand and got a slightly smaller number than what we asked her to pay. She was polite about it but I was embarrassed.",
+  "status": "FIX READY",
+  "customer_message": "Thank you for sharing this with us. We have looked into the invoice totals and found a small difference in how the math is handled. A fix has been written and tested, and it is currently waiting for final approval before it can be added to the system.",
+  "product_note": "The invoice screen shows a total that does not match the sum of line items when currency is set to JPY and tax is included. A fix has been written and tested across 130 screens, but it is awaiting final approval.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "t03",
+  "complaint": "Ben Cole rang to ask if he is still booked for tomorrow because he never got his reminder. When I checked, the message had gone to Cara Holt instead.",
+  "status": "CAUSE FOUND",
+  "customer_message": "We looked into the issue with the reminder messages. Our team found that the system sent a message to the wrong person. We are still working on a fix for this and will let you know when we have more information.",
+  "product_note": "The issue occurs on the reminder_message screen when accountSince=2017. The logic fails to index clients correctly for long account histories. The fix is currently pending as previous attempts failed validation.",
+  "problems": [],
+  "calls": 1
+ },
+ {
+  "id": "t04",
+  "complaint": "Some of the names on today's list are chopped off. I've got a \"Jean-Luc Mar\" and I couldn't remember his last name when he walked in!",
+  "status": "FIX READY",
+  "customer_message": "We are sorry to hear that some names are being cut off on your appointment list. Our team has identified the cause of this display issue. A fix has been prepared and tested, and it is currently waiting for final approval before it can be added to the app.",
+  "product_note": "The issue occurs on the todays_appointments screen when screenWidth is 390 and nameStyle is set to punctuated. A fix has been written and verified across 130 screens, but it is currently pending approval.",
+  "problems": [],
+  "calls": 1
+ }
+]
