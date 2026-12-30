@@ -1,0 +1,145 @@
+[
+ {
+  "id": "t01",
+  "result": "wrong",
+  "found": [
+   "now"
+  ],
+  "runs": 31,
+  "workflow": "week_calendar",
+  "why": "Experiment 1 is the real mistake. The week view now shows Monday and Tuesday but no longer shows Saturday and Sunday, so the week appears to start on Tuesday and Monday is missing. This matches the complaint that the week begins on a Tuesday and Monday’s page isn’t there. Experiment 2 only changes the number of branches and does not affect the week layout, so it cannot explain the issue. Therefore",
+  "true_causes": [
+   [
+    "now",
+    "timezone"
+   ]
+  ],
+  "true_workflow": "week_calendar",
+  "log": [
+   {
+    "user": "Complaint: \"The calendar looks odd this morning. Our week begins on a Tuesday now? I was looking for Monday's page and it isn't there.\"\nScreens:\nbook_appointment: confirmation after booking a client for tomorrow\ntodays_appointments: list of today's clients and times\ninvoice: bill for a client with tax and total\nmonthly_report: payments taken this month\nexport_spreadsheet: client file downloaded from the app\nimport_spreadsheet: balances after uploading the clinic's own file\nfind_client: search for a client, and the A to Z list\nreminder_message: SMS or email sent to a client the day before\ntake_payment: charging a client's card\nweek_calendar: this week's days, opening hours, bookings per branch\nPick the two or three screens most likely to show this, best first.",
+    "a": {
+     "screens": [
+      "week_calendar"
+     ]
+    }
+   },
+   {
+    "user": "Complaint: \"The calendar looks odd this morning. Our week begins on a Tuesday now? I was looking for Monday's page and it isn't there.\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n1. week_calendar, now=2026-12-31T23:15:00Z instead of 2026-12-15T10:00:00Z\n   now shows: Mon, 28 Dec 2026 [-3 days from today]\n   now shows: Tue, 29 Dec 2026 [-2 days from today]\n   no longer shows: Sat, 19 Dec 2026 [4 days from today]\n   no longer shows: Sun, 20 Dec 2026 [5 days from today]\n2. week_calendar, branches=4 instead of 1\n   now shows: Branch 2: 8 bookings\n   now shows: Branch 3: 12 bookings\n   now shows: Branch 4: 16 bookings\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example \"tomorrow\" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.",
+    "a": {
+     "best_two_candidates_and_why": "Experiment 1 is the real mistake. The week view now shows Monday and Tuesday but no longer shows Saturday and Sunday, so the week appears to start on Tuesday and Monday is missing. This matches the complaint that the week begins on a Tuesday and Monday’s page isn’t there. Experiment 2 only changes the number of branches and does not affect the week layout, so it cannot explain the issue. Therefore",
+     "experiment": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "t02",
+  "result": "wrong",
+  "found": [
+   "currency"
+  ],
+  "runs": 76,
+  "workflow": "invoice",
+  "why": "Experiment 1 is the only one that shows a real mistake that matches the complaint. The invoice now displays the three line‑items in JPY: Check‑up JP¥46, X‑ray JP¥33, Tax JP¥32. Those amounts are each a little higher than the GBP equivalents (45.50, 33.25, 31.75). When the patient adds the three items by hand she gets 46 + 33 + 32 = 111 JPY, which is 0.5 JPY higher than the sum of the GBP amounts (",
+  "true_causes": [
+   [
+    "currency",
+    "tax"
+   ]
+  ],
+  "true_workflow": "invoice",
+  "log": [
+   {
+    "user": "Complaint: \"A patient added up the three items on her invoice by hand and got a slightly smaller number than what we asked her to pay. She was polite about it but I was embarrassed.\"\nScreens:\nbook_appointment: confirmation after booking a client for tomorrow\ntodays_appointments: list of today's clients and times\ninvoice: bill for a client with tax and total\nmonthly_report: payments taken this month\nexport_spreadsheet: client file downloaded from the app\nimport_spreadsheet: balances after uploading the clinic's own file\nfind_client: search for a client, and the A to Z list\nreminder_message: SMS or email sent to a client the day before\ntake_payment: charging a client's card\nweek_calendar: this week's days, opening hours, bookings per branch\nPick the two or three screens most likely to show this, best first.",
+    "a": {
+     "screens": [
+      "invoice",
+      "take_payment"
+     ]
+    }
+   },
+   {
+    "user": "Complaint: \"A patient added up the three items on her invoice by hand and got a slightly smaller number than what we asked her to pay. She was polite about it but I was embarrassed.\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n1. invoice, currency=JPY instead of GBP\n   now shows: Check-up: JP¥46\n   now shows: X-ray: JP¥33\n   now shows: Tax 20%: JP¥32\n   no longer shows: Check-up: £45.50\n   no longer shows: X-ray: £33.25\n   no longer shows: Tax 20%: £31.75\n2. invoice, tax=included instead of added on top\n   now shows: Prices include tax of: £26.46\n   now shows: Total to pay: £158.75\n   no longer shows: Tax 20%: £31.75\n   no longer shows: Total to pay: £190.50\n3. invoice, currency=JPY instead of GBP AND tax=included instead of added on top\n   now shows: Prices include tax of: JP¥27\n   now shows: Total to pay: JP¥160\n4. take_payment, now=2026-12-31T16:20:00Z instead of 2026-12-15T10:00:00Z\n   now shows: Payment received at 16:20\n   no longer shows: Payment received at 10:00\n5. take_payment, timezone=Asia/Tokyo instead of Europe/London\n   now shows: Payment received at 19:00\n   no longer shows: Payment received at 10:00\n6. take_payment, now=2026-12-31T16:20:00Z instead of 2026-12-15T10:00:00Z AND timezone=Asia/Tokyo instead of Europe/London\n   now shows: Payment received at 01:20\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example \"tomorrow\" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.",
+    "a": {
+     "best_two_candidates_and_why": "Experiment 1 is the only one that shows a real mistake that matches the complaint. The invoice now displays the three line‑items in JPY: Check‑up JP¥46, X‑ray JP¥33, Tax JP¥32. Those amounts are each a little higher than the GBP equivalents (45.50, 33.25, 31.75). When the patient adds the three items by hand she gets 46 + 33 + 32 = 111 JPY, which is 0.5 JPY higher than the sum of the GBP amounts (",
+     "experiment": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "t03",
+  "result": "right",
+  "found": [
+   "accountSince"
+  ],
+  "runs": 94,
+  "workflow": "reminder_message",
+  "why": "Experiment 3 is the only one that shows a real mistake – the reminder text now says “Hello Cara Holt” and uses the wrong phone number, whereas the label and the other data still refer to the appointment on 16 Dec 2026. This matches the customer’s complaint that Ben Cole’s reminder was sent to Cara Holt instead. All other experiments simply reflect normal changes (date, time‑zone, count) and do not",
+  "true_causes": [
+   [
+    "accountSince"
+   ]
+  ],
+  "true_workflow": "reminder_message",
+  "log": [
+   {
+    "user": "Complaint: \"Ben Cole rang to ask if he is still booked for tomorrow because he never got his reminder. When I checked, the message had gone to Cara Holt instead.\"\nScreens:\nbook_appointment: confirmation after booking a client for tomorrow\ntodays_appointments: list of today's clients and times\ninvoice: bill for a client with tax and total\nmonthly_report: payments taken this month\nexport_spreadsheet: client file downloaded from the app\nimport_spreadsheet: balances after uploading the clinic's own file\nfind_client: search for a client, and the A to Z list\nreminder_message: SMS or email sent to a client the day before\ntake_payment: charging a client's card\nweek_calendar: this week's days, opening hours, bookings per branch\nPick the two or three screens most likely to show this, best first.",
+    "a": {
+     "screens": [
+      "reminder_message",
+      "find_client"
+     ]
+    }
+   },
+   {
+    "user": "Complaint: \"Ben Cole rang to ask if he is still booked for tomorrow because he never got his reminder. When I checked, the message had gone to Cara Holt instead.\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n1. reminder_message, now=2026-12-01T10:30:00Z instead of 2026-12-15T10:00:00Z\n   now shows: Queued Tue, 1 Dec 2026 10:30 [today]\n   no longer shows: Queued Tue, 15 Dec 2026 10:00 [today]\n2. reminder_message, timezone=Pacific/Auckland instead of Europe/London\n   now shows: Queued Tue, 15 Dec 2026 23:00 [today]\n   no longer shows: Queued Tue, 15 Dec 2026 10:00 [today]\n3. reminder_message, accountSince=2017 instead of 2025\n   now shows: SMS to 555-1002\n   now shows: Hello Cara Holt, this is a reminder of your appointment on Wed, 16 Dec 2026 at 16:30. [tomorrow]\n   no longer shows: SMS to 555-1001\n   no longer shows: Hello Ben Cole, this is a reminder of your appointment on Wed, 16 Dec 2026 at 16:30. [tomorrow]\n4. reminder_message, now=2026-12-01T10:30:00Z instead of 2026-12-15T10:00:00Z AND timezone=Pacific/Auckland instead of Europe/London\n   now shows: Queued Tue, 1 Dec 2026 23:30 [today]\n5. find_client, clientCount=620 instead of 40\n   now shows: Search: Ella Shaw 620\n   now shows: Ella Shaw 620, 555-1619, branch 1\n   now shows: Clients: 620\n   no longer shows: Search: Ella Shaw 40\n   no longer shows: Ella Shaw 40, 555-1039, branch 1\n   no longer shows: Clients: 40\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example \"tomorrow\" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.",
+    "a": {
+     "best_two_candidates_and_why": "Experiment 3 is the only one that shows a real mistake – the reminder text now says “Hello Cara Holt” and uses the wrong phone number, whereas the label and the other data still refer to the appointment on 16 Dec 2026. This matches the customer’s complaint that Ben Cole’s reminder was sent to Cara Holt instead. All other experiments simply reflect normal changes (date, time‑zone, count) and do not",
+     "experiment": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "t04",
+  "result": "wrong",
+  "found": [
+   "screenWidth"
+  ],
+  "runs": 113,
+  "workflow": "find_client",
+  "why": "Experiment 5 is the real mistake.  With a small screen width the find_client screen no longer shows the full names (Dan Webb, Ella Shaw) and instead shows a “Tap to show more” prompt.  That behaviour matches the complaint that names are being chopped off – the UI is truncating or hiding the last part of the name.  None of the other experiments display a false or missing name; they only change the ",
+  "true_causes": [
+   [
+    "screenWidth",
+    "nameStyle"
+   ]
+  ],
+  "true_workflow": "todays_appointments",
+  "log": [
+   {
+    "user": "Complaint: \"Some of the names on today's list are chopped off. I've got a \"Jean-Luc Mar\" and I couldn't remember his last name when he walked in!\"\nScreens:\nbook_appointment: confirmation after booking a client for tomorrow\ntodays_appointments: list of today's clients and times\ninvoice: bill for a client with tax and total\nmonthly_report: payments taken this month\nexport_spreadsheet: client file downloaded from the app\nimport_spreadsheet: balances after uploading the clinic's own file\nfind_client: search for a client, and the A to Z list\nreminder_message: SMS or email sent to a client the day before\ntake_payment: charging a client's card\nweek_calendar: this week's days, opening hours, bookings per branch\nPick the two or three screens most likely to show this, best first.",
+    "a": {
+     "screens": [
+      "todays_appointments",
+      "week_calendar",
+      "find_client"
+     ]
+    }
+   },
+   {
+    "user": "Complaint: \"Some of the names on today's list are chopped off. I've got a \"Jean-Luc Mar\" and I couldn't remember his last name when he walked in!\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n1. week_calendar, now=2026-12-16T05:10:00Z instead of 2026-12-15T10:00:00Z\n   now shows: Mon, 14 Dec 2026 [-2 days from today]\n   no longer shows: Sun, 20 Dec 2026 [5 days from today]\n2. week_calendar, weekStart=sunday instead of monday\n   now shows: Sun, 13 Dec 2026 [-2 days from today]\n   no longer shows: Sun, 20 Dec 2026 [5 days from today]\n3. week_calendar, screenWidth=390 instead of 1440\n   now shows: Swipe for other days\n   no longer shows: Mon, 14 Dec 2026 [yesterday]\n   no longer shows: Wed, 16 Dec 2026 [tomorrow]\n   no longer shows: Thu, 17 Dec 2026 [2 days from today]\n4. week_calendar, now=2026-12-16T05:10:00Z instead of 2026-12-15T10:00:00Z AND weekStart=sunday instead of monday\n   now shows: Sun, 13 Dec 2026 [-3 days from today]\n   no longer shows: Sat, 19 Dec 2026 [4 days from today]\n5. find_client, screenWidth=390 instead of 1440\n   now shows: Tap to show more\n   no longer shows: Dan Webb\n   no longer shows: Ella Shaw\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example \"tomorrow\" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.",
+    "error": "SyntaxError: Unterminated string in JSON at position 401 (line 1 column 402)"
+   },
+   {
+    "user": "Complaint: \"Some of the names on today's list are chopped off. I've got a \"Jean-Luc Mar\" and I couldn't remember his last name when he walked in!\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. Most changes are normal (a different clock time, tax style, fewer rows on a small screen). At most one is the bug. Compare what each screen should logically say with what it says.\n1. week_calendar, now=2026-12-16T05:10:00Z instead of 2026-12-15T10:00:00Z\n   now shows: Mon, 14 Dec 2026 [-2 days from today]\n   no longer shows: Sun, 20 Dec 2026 [5 days from today]\n2. week_calendar, weekStart=sunday instead of monday\n   now shows: Sun, 13 Dec 2026 [-2 days from today]\n   no longer shows: Sun, 20 Dec 2026 [5 days from today]\n3. week_calendar, screenWidth=390 instead of 1440\n   now shows: Swipe for other days\n   no longer shows: Mon, 14 Dec 2026 [yesterday]\n   no longer shows: Wed, 16 Dec 2026 [tomorrow]\n   no longer shows: Thu, 17 Dec 2026 [2 days from today]\n4. week_calendar, now=2026-12-16T05:10:00Z instead of 2026-12-15T10:00:00Z AND weekStart=sunday instead of monday\n   now shows: Sun, 13 Dec 2026 [-3 days from today]\n   no longer shows: Sat, 19 Dec 2026 [4 days from today]\n5. find_client, screenWidth=390 instead of 1440\n   now shows: Tap to show more\n   no longer shows: Dan Webb\n   no longer shows: Ella Shaw\n\nRead each effect as a careful person would: does the screen now say something false, contradictory or missing, given its own labels and the settings? For example \"tomorrow\" that is not tomorrow, a total that doesn't add up, a row that vanished, a list out of order. Choose the experiment whose effect is a real mistake and best fits the complaint. Answer 0 only if every effect is clearly normal.",
+    "a": {
+     "best_two_candidates_and_why": "Experiment 5 is the real mistake.  With a small screen width the find_client screen no longer shows the full names (Dan Webb, Ella Shaw) and instead shows a “Tap to show more” prompt.  That behaviour matches the complaint that names are being chopped off – the UI is truncating or hiding the last part of the name.  None of the other experiments display a false or missing name; they only change the ",
+     "experiment": 5
+    }
+   }
+  ]
+ }
+]
