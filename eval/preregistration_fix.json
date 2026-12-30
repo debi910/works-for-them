@@ -1,0 +1,12 @@
+{
+ "written_before_run": true,
+ "test": "Fix the 12 invented bugs t05 to t16 (bugs/unseen.json). Causes come from the saved retest, eval/agent_unseen.json, where t11 had no answer and so counts as not fixed.",
+ "fixed": "every screen of the reporting customer matches the clean app",
+ "harmful": "a screen that was right for any of the 13 setups is wrong after the fix",
+ "approved": "the agent's own checks pass; it never sees the clean app",
+ "compared_with": "the same model given the complaint and the code only",
+ "pass_requires_all": {"1": "at least 8 of 12 fixed", "2": "no approved fix is harmful"},
+ "model": "gemini-3.1-flash-lite",
+ "tuned_on": "bugs/practice.json: 7 of 8 fixed, the eighth ran out of time",
+ "runs": "one run each"
+}

@@ -8,3 +8,4 @@
   - t16: the agent named the right setting but pointed to a different screen from the one the bug was planted in.
 - 30 Dec 2026: 15 real public bugs added by a fresh helper. Agent now tries a second setting when one is needed but not enough, and drops a setting that is not needed. Pass mark for the real-bug test committed before the run.
 - 30 Dec 2026, 14:57: real-bug test run once. Agent 11 right, 1 wrong, 3 no answer. Same AI without experiments: 8 right, 7 wrong. Script: 2 right, 12 wrong, 1 no answer. **Passed the pass mark, exactly on the margin** (3 more right was the minimum).
+- 30 Dec 2026: fix step added and practised on the 8 practice bugs. Pass mark for the fix test committed before the run.
