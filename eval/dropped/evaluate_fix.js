@@ -1,5 +1,5 @@
 // node evaluate_fix.js agent|plain bugs/file.json : fixed = every screen of the reporting customer matches the clean app; harmed = a screen that was right for anyone is now wrong
-const fs = require("fs"), { source, build, setup, clean, CUSTOMERS, WORKFLOWS } = require("./lab"), { fix, plainFix, apply } = require("./fix");
+const fs = require("fs"), { source, build, setup, clean, CUSTOMERS, WORKFLOWS } = require("../../engine/lab"), { fix, plainFix, apply } = require("./fix");
 (async () => {
   const [, , which, file] = process.argv, name = file.match(/(\w+)\.json/)[1], bugs = JSON.parse(fs.readFileSync(file)), out = Array(bugs.length), t0 = Date.now(); let next = 0;
   const diag = Object.fromEntries(JSON.parse(fs.readFileSync(`eval/agent_${name}.json`)).map(d => [d.id, d]));

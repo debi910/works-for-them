@@ -1,0 +1,3 @@
+const clean = require("../../engine/app"), { screen } = require("../../real/r04");
+const app = lib => ({ ...clean, run(w, env) { if (w !== "todays_appointments") return clean.run(w, env); try { return screen({ ...clean.DEFAULTS, ...env }, p => lib[p || ""]()).join("\n"); } catch (x) { return "Something went wrong. Please try again.\n(" + x.message + ")"; } } });
+exports.bad = app({ "": () => require("dj1113"), "locale/en-gb": () => require("dj1113/locale/en-gb"), "locale/ar-sa": () => require("dj1113/locale/ar-sa") }); exports.good = app({ "": () => require("dj1114"), "locale/en-gb": () => require("dj1114/locale/en-gb"), "locale/ar-sa": () => require("dj1114/locale/ar-sa") }); exports.live = true;

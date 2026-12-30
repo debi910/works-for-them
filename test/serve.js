@@ -1,0 +1,3 @@
+// tiny static server for docs/, used by the tests
+const http = require("http"), fs = require("fs"), path = require("path"), T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
+module.exports = (port = 0) => new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(__dirname, "../docs", decodeURIComponent(q.url.split("?")[0]).replace(/\.\./g, "").replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); }); }).listen(port, () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); });

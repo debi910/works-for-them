@@ -1,0 +1,1 @@
+exports.bad = require("./t06_app"); exports.good = require("../../engine/app"); exports.live = true;

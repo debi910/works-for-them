@@ -1,5 +1,5 @@
 // Drafts the reply to the customer and the note for the product team. A person approves both before anything is sent.
-const { setup } = require("./lab"), { ask, str, obj } = require("./model");
+const { setup } = require("../../engine/lab"), { ask, str, obj } = require("../../engine/model");
 async function message(bug, diag, fix, log = []) {
   const env = setup(bug), status = !diag.found ? "NOT FOUND" : fix.approved ? "FIX READY" : "CAUSE FOUND";
   const facts = [`Complaint: "${bug.complaint}"`, `Screen: ${status === "NOT FOUND" ? "not known" : diag.workflow}`];
@@ -31,6 +31,6 @@ function check(m) {
   return bad;
 }
 module.exports = { message, check };
-if (require.main === module) (async () => { const fs = require("fs"), n = process.argv[2], bugs = require(`./bugs/${n}.json`), by = f => Object.fromEntries(JSON.parse(fs.readFileSync(f)).map(x => [x.id, x])), D = by(`eval/agent_${n}.json`), F = by(`eval/fix_agent_${n}.json`), out = Array(bugs.length); let k = 0;
+if (require.main === module) (async () => { const fs = require("fs"), n = process.argv[2], bugs = require(`../../bugs/${n}.json`), by = f => Object.fromEntries(JSON.parse(fs.readFileSync(f)).map(x => [x.id, x])), D = by(`eval/agent_${n}.json`), F = by(`eval/fix_agent_${n}.json`), out = Array(bugs.length); let k = 0;
   const work = async () => { while (k < bugs.length) { const i = k++, b = bugs[i], log = [], m = await message(b, D[b.id], F[b.id] || {}, log); out[i] = { id: b.id, complaint: b.complaint, ...m, problems: check(m), calls: log.length }; } }; await Promise.all([work(), work(), work()]);
   fs.writeFileSync(`eval/messages_${n}.json`, JSON.stringify(out, null, 1)); for (const o of out) console.log(`## ${o.id} ${o.status} ${o.problems.join("; ") || "ok"}\n${o.complaint}\n> ${o.customer_message}\n* ${o.product_note}`); })();

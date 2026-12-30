@@ -1,0 +1,34 @@
+// node build.js : builds the static site into docs/ (GitHub Pages serves that folder)
+const fs = require("fs"), path = require("path"), esbuild = require("esbuild"), { source, load, fixedApp, setup, differing, pick, DEFAULTS } = require("./engine/lab"), { hash } = require("./site/model");
+const G = "site/gen", read = f => JSON.parse(fs.readFileSync(f)); fs.rmSync(G, { recursive: true, force: true }); fs.mkdirSync(G, { recursive: true }); fs.rmSync("docs", { recursive: true, force: true }); fs.mkdirSync("docs");
+const SAVED = { r08: "zone", r11: "zone", r12: "zone", r13: "zone", r02: "language" };   // a web page can't change the computer's time zone, and Chrome has no Sindhi, so these screens are saved from Node
+const evals = read("eval/agent_real.json"), plain = read("eval/plain_real.json"), script = read("eval/script_real.json"), demo = read("eval/demo_recordings.json"), pkg = read("package.json").dependencies;
+const cases = [];
+for (const bug of [...read("bugs/unseen.json").filter(b => demo.some(d => d.id === b.id)), ...read("bugs/real.json")]) {
+  const rec = demo.find(d => d.id === bug.id) || evals.find(d => d.id === bug.id), of = l => (l.find(d => d.id === bug.id) || {}).result;
+  let code;
+  if (!bug.real) { fs.writeFileSync(`${G}/${bug.id}_app.js`, source(bug)); code = `exports.bad = require("./${bug.id}_app"); exports.good = require("../../engine/app"); exports.live = true;`; }
+  else if (SAVED[bug.id]) { // every combination of this customer's settings, saved
+    const ks = differing(bug), env = setup(bug), texts = [], save = app => [...Array(1 << ks.length).keys()].map(n => { const t = app.run(bug.workflow, pick(env, ks.filter((_, i) => n >> i & 1))); let i = texts.indexOf(t); if (i < 0) i = texts.push(t) - 1; return i; });
+    const bad = save(load(bug)), good = save(fixedApp(bug));
+    code = `const clean = require("../../engine/app"), ks = ${JSON.stringify(ks)}, D = clean.DEFAULTS, texts = ${JSON.stringify(texts)};
+const app = map => ({ ...clean, run: (w, env) => w !== ${JSON.stringify(bug.workflow)} ? clean.run(w, env) : texts[map[ks.reduce((n, k, i) => n | (env[k] !== undefined && env[k] !== D[k] ? 1 << i : 0), 0)]] });
+exports.bad = app(${JSON.stringify(bad)}); exports.good = app(${JSON.stringify(good)}); exports.live = false;`; }
+  else { const seen = new Set(), { screen } = require("./real/" + bug.id), env = setup(bug); // which files of the tool the screen loads
+    for (const e of [{ ...DEFAULTS }, { ...DEFAULTS, ...env }]) screen(e, p => { seen.add(p || ""); return require(bug.bad_alias + (p ? "/" + p : "")); });
+    const lib = a => `{ ${[...seen].map(p => `${JSON.stringify(p)}: () => require(${JSON.stringify(a + (p ? "/" + p : ""))})`).join(", ")} }`;
+    code = `const clean = require("../../engine/app"), { screen } = require("../../real/${bug.id}");
+const app = lib => ({ ...clean, run(w, env) { if (w !== ${JSON.stringify(bug.workflow)}) return clean.run(w, env); try { return screen({ ...clean.DEFAULTS, ...env }, p => lib[p || ""]()).join("\\n"); } catch (x) { return "Something went wrong. Please try again.\\n(" + x.message + ")"; } } });
+exports.bad = app(${lib(bug.bad_alias)}); exports.good = app(${lib(bug.good_alias)}); exports.live = true;`; }
+  fs.writeFileSync(`${G}/${bug.id}.js`, code);
+  cases.push({ id: bug.id, real: !!bug.real, customer: bug.customer, env: bug.env, workflow: bug.workflow, complaint: bug.complaint, issue: bug.issue, tool: bug.tool, bad: bug.bad_version, good: bug.good_version, truth: rec.true_causes, happened: bug.what_really_happens,
+    result: rec.result, plain: of(plain), script: of(script), live: !SAVED[bug.id], saved: SAVED[bug.id], recorded: (rec.recorded || "2026-12-30").slice(0, 10), answers: rec.log.filter(l => l.a).map(l => ({ model: l.model, a: l.a, h: hash(l.user) })) });
+}
+fs.writeFileSync(`${G}/cases.json`, JSON.stringify(cases));
+fs.writeFileSync(`${G}/load.js`, `export default { ${cases.map(c => `${c.id}: () => import("./${c.id}.js")`).join(", ")} };`);
+const swap = { name: "swap", setup(b) {
+  b.onResolve({ filter: /^\.\/(lab|model)$/ }, a => a.importer.includes(`${path.sep}engine${path.sep}`) ? { path: path.resolve("site", a.path + ".js") } : undefined);
+  b.onResolve({ filter: /^(node:)?(child_process|fs|path|util|events|os|crypto|worker_threads)$/ }, a => ({ path: a.path, namespace: "empty" })); b.onLoad({ filter: /.*/, namespace: "empty" }, () => ({ contents: "module.exports = {};" })); } };
+esbuild.build({ entryPoints: { main: "site/main.js", style: "site/style.css" }, bundle: true, splitting: true, format: "esm", outdir: "docs", minify: true, target: "es2022", platform: "browser", mainFields: ["main"], conditions: ["require", "default"], chunkNames: "chunks/[name]-[hash]", assetNames: "fonts/[name]", loader: { ".woff2": "file", ".woff": "empty" }, external: [], define: { "process.env.NODE_ENV": '"production"', global: "globalThis" }, plugins: [swap], logLevel: "warning", metafile: true }).then(r => {
+  fs.copyFileSync("site/index.html", "docs/index.html"); fs.writeFileSync("docs/.nojekyll", ""); const o = r.metafile.outputs; console.log("built", cases.length, "cases; first load", Math.round((o["docs/main.js"].bytes + o["docs/style.css"].bytes) / 1024), "KB");
+}).catch(() => process.exit(1));

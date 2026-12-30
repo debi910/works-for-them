@@ -1,0 +1,114 @@
+# Works For Them
+
+**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It copies their setup, runs hundreds of experiments, and hands your team the exact settings that break the product, with proof.
+
+![The first screen: the same payment is £80.00 on your setup and KWD 8.000 on theirs](media/home.png)
+
+A receptionist in Kuwait charges 80 dinars and only 8 leaves the card. Support tries the same payment and it works. The bug needs two things together: Kuwaiti dinars and a weak connection. Neither one alone shows it.
+
+## For judges
+
+Open the live page and press **Send the engineer**. It needs no key and no sign-in. Every experiment runs in your browser.
+
+To check it yourself, with Node 22 and Google Chrome:
+
+```bash
+npm ci
+npm test     # expected: "# pass 23" and "# fail 0", in about a minute
+npm start    # prints a local address for the page
+```
+
+If Chrome is somewhere unusual, set `CHROME=/path/to/chrome`.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Complaint] --> B[Code: copy the setup]
+  B --> C[Code: run every screen with each setting, alone and in pairs]
+  C --> D[AI: name the change a person would call wrong]
+  D --> E[Code: switch only the suspect on, then only the suspect off]
+  E --> F{AI: does the mistake follow the suspect?}
+  F -- yes --> G[Code: cause, four-screen proof, failing test]
+  F -- one setting is needed but not enough --> H[Code: try each partner setting]
+  H --> G
+  F -- no --> D
+  D -- two attempts used --> I[Say so and pass it to a person]
+```
+
+The AI reads and judges. Code runs the experiments, so an answer counts only when the mistake appears with just those settings on and disappears with just those settings off.
+
+| Part | File |
+|---|---|
+| Agent: experiments, suspect, self-check, second setting | `engine/agent.js` |
+| Loads each faulty or fixed app, and works out the true cause for scoring | `engine/lab.js` |
+| Reads dates, times and amounts in any language | `engine/read.js` |
+| Free model calls | `engine/model.js` (page: `site/model.js`) |
+| The page | `site/`, built into `docs/` by `build.js` |
+
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+
+## Results
+
+15 real, public bugs. The pass mark was committed before the single run (`eval/preregistration_real.json`).
+
+| | Right | Wrong | No answer |
+|---|---|---|---|
+| **Works For Them** | **11** | **1** | 3 |
+| Same AI, same screens, no experiments | 8 | 7 | 0 |
+| Script, no AI | 2 | 12 | 1 |
+
+It passed with nothing to spare: the mark was at least 10 right, at most 1 wrong, and 3 more right than the next best. Fifteen bugs is a small sample. For 4 of them (r05, r08, r10 and r14) no release note names the fix, so the link to the issue rests on release dates, changelogs and reproduction. The model may also have seen these public issues in training, which is why we compare it with the same model without experiments.
+
+To run it again with your own free key saved in a file:
+
+```bash
+GEMINI_KEY_FILE=~/gemini.key MODELS=gemini-3.1-flash-lite node engine/evaluate.js agent bugs/real.json show
+```
+
+## Data
+
+| Tool and report | Faulty | Fixed | Licence | Our answer |
+|---|---|---|---|---|
+| [croner](https://github.com/Hexagon/croner/issues/499) | 11.1.0 | 11.2.0 | MIT | Right |
+| [@internationalized/number](https://github.com/adobe/react-spectrum/issues/10936) | 3.6.9 | 3.6.10 | Apache-2.0 | Right |
+| [date-fns](https://github.com/date-fns/date-fns/issues/1571) | 2.26.0 | 2.27.0 | MIT | Right |
+| [dayjs](https://github.com/iamkun/dayjs/issues/1941) | 1.11.3 | 1.11.4 | MIT | Right |
+| [dayjs](https://github.com/iamkun/dayjs/issues/1030) | 1.8.34 | 1.8.35 | MIT | Right |
+| [luxon](https://github.com/moment/luxon/issues/398) | 1.9.0 | 1.10.0 | MIT | Right |
+| [cron](https://github.com/kelektiv/node-cron/issues/563) | 1.8.2 | 2.3.0 | MIT | Right |
+| [timeago.js](https://github.com/hustcc/timeago.js/issues/100) | 2.0.4 | 2.0.5 | MIT | No answer |
+| [i18next](https://github.com/i18next/i18next/issues/1607) | 20.2.1 | 20.2.2 | MIT | No answer |
+| [moment-timezone](https://github.com/moment/moment-timezone/issues/1008) | 0.5.37 | 0.5.38 | MIT | Right |
+| [date-fns](https://github.com/date-fns/date-fns/issues/1640) | 2.9.0 | 2.10.0 | MIT | Right |
+| [date-fns](https://github.com/date-fns/date-fns/issues/2307) | 2.19.0 | 2.20.0 | MIT | Wrong |
+| [cron-parser](https://github.com/harrisiirak/cron-parser/issues/404) | 5.5.0 | 5.6.0 | MIT | Right |
+| [moment-timezone](https://github.com/moment/moment-timezone/issues/593) | 0.5.23 | 0.5.24 | MIT | No answer |
+| [cronstrue](https://github.com/bradymholt/cRonstrue/issues/303) | 2.41.0 | 2.43.0 | MIT | Right |
+
+An AI helper that hadn't seen the agent chose these bugs, put each tool behind a clinic screen, and rewrote the report as a customer's complaint. `bugs/real.json` links every original.
+
+## What's real and what isn't
+
+| Part | Status |
+|---|---|
+| Experiments, proof and failing test | Real, running in your browser |
+| Public bugs | Real tools at both releases. 10 of 15 run live on the page. The other 5 need a time zone or language a web page can't rely on, so their screens are saved from real runs |
+| AI answers | Real, recorded on 30 December 2026. Live with your own key |
+| Complaints | Rewritten from the public reports |
+| Clinic app, customers, and the Kuwait bug | Invented |
+
+## Where it stops
+
+- It works on a copy, never on live customer data.
+- When its checks disagree, it says it couldn't find the cause.
+- It finds causes made of one or two settings, not three or more.
+- It doesn't fix bugs or write to customers. We tested both and they failed our pass marks, so we left them out. Those tests are in `eval/dropped/` and `CHANGELOG.md`.
+
+## Prior work
+
+[MissConf](https://leopard-lab.github.io/paper/ICSE2024-YingFu.pdf) (ICSE 2024) uses a language model to find a missing setting in technical bug reports. [PlayerZero](https://playerzero.ai/use-cases/support-engineering) sells AI root-cause analysis for support teams. We start from a customer's plain complaint, run the product with their settings, and look for causes that need two settings together.
+
+## How it was made
+
+Built during the hackathon with Claude, which wrote the code and ran the tests under a person's direction. See `CHANGELOG.md` for dates. MIT licence. The page uses the Overpass typeface (SIL Open Font License).

@@ -1,5 +1,5 @@
 // After the cause is known: write a fix, prove it on this customer, and check it on everyone else. Nothing is approved unless every check passes.
-const { source, build, setup, differing, pick, CUSTOMERS, DEFAULTS, WORKFLOWS } = require("./lab"), { ask, str, arr, obj } = require("./model");
+const { source, build, setup, differing, pick, CUSTOMERS, DEFAULTS, WORKFLOWS } = require("../../engine/lab"), { ask, str, arr, obj } = require("../../engine/model");
 const ROLE = "You are a forward deployed engineer fixing a clinic booking app. Fix the root cause with the smallest change. Never special-case one customer, country or currency by name. Be brief.";
 const EDIT = obj({ reasoning: str, edits: arr(obj({ find: str, replace: str }), 3) });
 const toks = t => new Set(t.match(/\w+/g) || []);

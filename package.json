@@ -1,59 +1,70 @@
 {
- "name": "fde-test",
- "private": true,
- "license": "MIT",
- "dependencies": {
-  "co1110": "npm:croner@11.1.0",
-  "co1120": "npm:croner@11.2.0",
-  "cp550": "npm:cron-parser@5.5.0",
-  "cp560": "npm:cron-parser@5.6.0",
-  "cr182": "npm:cron@1.8.2",
-  "cr230": "npm:cron@2.3.0",
-  "cs2410": "npm:cronstrue@2.41.0",
-  "cs2430": "npm:cronstrue@2.43.0",
-  "dayjs": "1.11.23",
-  "df2100": "npm:date-fns@2.10.0",
-  "df2110": "npm:date-fns@2.11.0",
-  "df2140": "npm:date-fns@2.14.0",
-  "df2190": "npm:date-fns@2.19.0",
-  "df2200": "npm:date-fns@2.20.0",
-  "df2260": "npm:date-fns@2.26.0",
-  "df2270": "npm:date-fns@2.27.0",
-  "df2291": "npm:date-fns@2.29.1",
-  "df2293": "npm:date-fns@2.29.3",
-  "df290": "npm:date-fns@2.9.0",
-  "dj1113": "npm:dayjs@1.11.3",
-  "dj1114": "npm:dayjs@1.11.4",
-  "dj1834": "npm:dayjs@1.8.34",
-  "dj1835": "npm:dayjs@1.8.35",
-  "i2021": "npm:i18next@20.2.1",
-  "i2022": "npm:i18next@20.2.2",
-  "in3610": "npm:@internationalized/number@3.6.10",
-  "in369": "npm:@internationalized/number@3.6.9",
-  "lx1100": "npm:luxon@1.10.0",
-  "lx190": "npm:luxon@1.9.0",
-  "lx330": "npm:luxon@3.3.0",
-  "lx340": "npm:luxon@3.4.0",
-  "moment": "2.30.1",
-  "mz0523": "npm:moment-timezone@0.5.23",
-  "mz0524": "npm:moment-timezone@0.5.24",
-  "mz0537": "npm:moment-timezone@0.5.37",
-  "mz0538": "npm:moment-timezone@0.5.38",
-  "ta204": "npm:timeago.js@2.0.4",
-  "ta205": "npm:timeago.js@2.0.5"
- },
- "overrides": {
-  "mz0523": {
-   "moment": "2.29.4"
+  "name": "works-for-them",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "co1110": "npm:croner@11.1.0",
+    "co1120": "npm:croner@11.2.0",
+    "cp550": "npm:cron-parser@5.5.0",
+    "cp560": "npm:cron-parser@5.6.0",
+    "cr182": "npm:cron@1.8.2",
+    "cr230": "npm:cron@2.3.0",
+    "cs2410": "npm:cronstrue@2.41.0",
+    "cs2430": "npm:cronstrue@2.43.0",
+    "dayjs": "1.11.23",
+    "df2100": "npm:date-fns@2.10.0",
+    "df2110": "npm:date-fns@2.11.0",
+    "df2140": "npm:date-fns@2.14.0",
+    "df2190": "npm:date-fns@2.19.0",
+    "df2200": "npm:date-fns@2.20.0",
+    "df2260": "npm:date-fns@2.26.0",
+    "df2270": "npm:date-fns@2.27.0",
+    "df2291": "npm:date-fns@2.29.1",
+    "df2293": "npm:date-fns@2.29.3",
+    "df290": "npm:date-fns@2.9.0",
+    "dj1113": "npm:dayjs@1.11.3",
+    "dj1114": "npm:dayjs@1.11.4",
+    "dj1834": "npm:dayjs@1.8.34",
+    "dj1835": "npm:dayjs@1.8.35",
+    "i2021": "npm:i18next@20.2.1",
+    "i2022": "npm:i18next@20.2.2",
+    "in3610": "npm:@internationalized/number@3.6.10",
+    "in369": "npm:@internationalized/number@3.6.9",
+    "lx1100": "npm:luxon@1.10.0",
+    "lx190": "npm:luxon@1.9.0",
+    "lx330": "npm:luxon@3.3.0",
+    "lx340": "npm:luxon@3.4.0",
+    "moment": "2.30.1",
+    "mz0523": "npm:moment-timezone@0.5.23",
+    "mz0524": "npm:moment-timezone@0.5.24",
+    "mz0537": "npm:moment-timezone@0.5.37",
+    "mz0538": "npm:moment-timezone@0.5.38",
+    "ta204": "npm:timeago.js@2.0.4",
+    "ta205": "npm:timeago.js@2.0.5"
   },
-  "mz0524": {
-   "moment": "2.29.4"
+  "overrides": {
+    "mz0523": {
+      "moment": "2.29.4"
+    },
+    "mz0524": {
+      "moment": "2.29.4"
+    },
+    "mz0537": {
+      "moment": "2.29.4"
+    },
+    "mz0538": {
+      "moment": "2.29.4"
+    }
   },
-  "mz0537": {
-   "moment": "2.29.4"
+  "devDependencies": {
+    "@fontsource/overpass": "^6.0.2",
+    "@fontsource/overpass-mono": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0"
   },
-  "mz0538": {
-   "moment": "2.29.4"
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node --test test/*.test.js",
+    "start": "node -e \"require('./test/serve')(8080).then(s=>console.log(s.url))\""
   }
- }
 }

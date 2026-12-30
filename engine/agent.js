@@ -4,7 +4,7 @@ const { ask, str, arr, obj } = require("./model");
 const ROLE = "You are a forward deployed engineer. A customer says a clinic booking app misbehaves for them. It works on the developer's default setup. You can only run the app and read its screens; you cannot see its code. Be brief.";
 const words = (t, e) => read(t, e).rest.replace(/\b[A-Z]{2,3}\b/g, "").replace(/[^\p{L}]/gu, "");   // names and labels, without dates, times, amounts
 async function agent(bug, log = []) {
-  const app = load(bug), env = setup(bug), ks = differing(bug), cache = new Map(); let runs = 0;
+  const app = load(bug), env = setup(bug), ks = differing(bug), cache = log.cache || new Map(); let runs = cache.size;
   const run = (w, s) => { const k = w + "|" + [...s].sort(); if (!cache.has(k)) { if (runs >= BUDGET) return null; runs++; cache.set(k, app.run(w, pick(env, s))); } return cache.get(k); };
   const E = s => ({ ...DEFAULTS, ...pick(env, s) }), lines = (w, s) => { const o = run(w, s); return o === null ? null : o.split("\n").map(t => { const r = read(t, E(s)); return { t, v: JSON.stringify(r), w: words(t, E(s)), k: JSON.stringify(r) + t }; }); };
   // 1. every screen is checked, so no model call is spent on guessing which one matters

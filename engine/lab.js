@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path"), CUSTOMERS = require("./custome
 const SRC = fs.readFileSync(path.join(__dirname, "app.js"), "utf8"), clean = require("./app"), { DEFAULTS, WORKFLOWS } = clean;
 // A real bug: one clinic screen is built on a real open-source tool. The faulty release is what the customer runs; the fixed release is the truth.
 function real(bug, version) {
-  const { screen } = require(path.resolve(__dirname, "real", bug.id + ".js")), lib = p => require(`${version === "good" ? bug.good_alias : bug.bad_alias}${p ? "/" + p : ""}`);
+  const { screen } = require(path.resolve(__dirname, "../real", bug.id + ".js")), lib = p => require(`${version === "good" ? bug.good_alias : bug.bad_alias}${p ? "/" + p : ""}`);
   return { ...clean, run(w, env) { if (w !== bug.workflow) return clean.run(w, env);
     const e = { ...DEFAULTS, ...env }, tz = process.env.TZ; process.env.TZ = e.timezone;   // the tool reads the machine's time zone, as it would on the customer's computer
     try { return screen(e, lib).join("\n"); } catch (x) { return "Something went wrong. Please try again.\n(" + x.message + ")"; } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; } } };

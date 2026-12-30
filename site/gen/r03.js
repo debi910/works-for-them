@@ -1,0 +1,3 @@
+const clean = require("../../engine/app"), { screen } = require("../../real/r03");
+const app = lib => ({ ...clean, run(w, env) { if (w !== "import_spreadsheet") return clean.run(w, env); try { return screen({ ...clean.DEFAULTS, ...env }, p => lib[p || ""]()).join("\n"); } catch (x) { return "Something went wrong. Please try again.\n(" + x.message + ")"; } } });
+exports.bad = app({ "": () => require("df2260"), "locale/en-GB": () => require("df2260/locale/en-GB"), "locale/et": () => require("df2260/locale/et") }); exports.good = app({ "": () => require("df2270"), "locale/en-GB": () => require("df2270/locale/en-GB"), "locale/et": () => require("df2270/locale/et") }); exports.live = true;
