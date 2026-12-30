@@ -10,3 +10,4 @@
 - 30 Dec 2026, 14:57: real-bug test run once. Agent 11 right, 1 wrong, 3 no answer. Same AI without experiments: 8 right, 7 wrong. Script: 2 right, 12 wrong, 1 no answer. **Passed the pass mark, exactly on the margin** (3 more right was the minimum).
 - 30 Dec 2026: fix step added and practised on the 8 practice bugs. Pass mark for the fix test committed before the run.
 - 30 Dec 2026, 15:12: fix test run once. Agent fixed 7 of 12, all 7 approved fixes correct, none harmful. **Failed the pass mark** (needed 8 fixed). Same AI with only the complaint and code: 8 fixed, but 3 of its 11 fixes broke something for someone.
+- 30 Dec 2026, 15:20: message test run once. Code checks found nothing, but reading them found 5 of 12 that say an engineer is already on the case, which our facts did not say. 7 of 12 match. **Failed the pass mark** (needed 12).
