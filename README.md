@@ -8,7 +8,7 @@ A receptionist in Kuwait charges 80 dinars and only 8 leaves the card. Support t
 
 ## For judges
 
-Open the live page and press **Send the engineer**. It needs no key and no sign-in. Every experiment runs in your browser.
+Open the live page and press **Send the engineer**. It needs no key and no sign-in. The experiments run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
 
 To check it yourself, with Node 22 and Google Chrome:
 
