@@ -1,0 +1,95 @@
+[
+ {
+  "id": "p01",
+  "result": "right",
+  "found": [
+   "locale"
+  ],
+  "runs": 20,
+  "workflow": "export_spreadsheet",
+  "why": "The application is localizing numeric data in CSV exports, causing compatibility issues with external systems that expect standard ASCII digits.",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "export_spreadsheet",
+  "log": [
+   {
+    "model": "gemini-3.1-flash-lite",
+    "user": "Complaint: \"The partner company says our services file is no good, they cant read any of the lengths. It opens fine on my computer.\"\n\nThe customer's settings that differ from the developer's:\nnow=2026-12-07T12:30:00Z instead of 2026-12-15T10:00:00Z\ntimezone=Asia/Qatar instead of Europe/London\nlocale=ar-QA instead of en-GB\ncurrency=QAR instead of GBP\nclock=12h instead of 24h\nweekStart=sunday instead of monday\nnameStyle=arabic instead of latin\nbranches=2 instead of 1\n\n<book_appointment, developer's setup>\nBooking confirmed\nClient: Anna Reed\nRequested: tomorrow, 09:00 (Europe/London)\nDate: Wed, 16 Dec 2026\nTime: 09:00 to 09:30\nToday is Tue, 15 Dec 2026\n<book_appointment, customer's full setup>\nBooking confirmed\nClient: ليلى حسن\nRequested: tomorrow, 09:00 (Asia/Qatar)\nDate: الثلاثاء، ٨ ديسمبر ٢٠٢٦\nTime: ٠٩:٠٠ ص to ٠٩:٣٠ ص\nToday is الاثنين، ٧ ديسمبر ٢٠٢٦\n<todays_appointments, developer's setup>\nAppointments for Tue, 15 Dec 2026\n00:30  Ben Cole\n09:00  Cara Holt\n14:15  Dan Webb\n23:00  Ella Shaw\n4 appointments today\n<todays_appointments, customer's full setup>\nAppointments for الاثنين، ٧ ديسمبر ٢٠٢٦\n١٢:٣٠ ص  عمر خالد\n٠٩:٠٠ ص  سارة علي\n٠٢:١٥ م  يوسف نور\n١١:٠٠ م  هدى سمير\n4 appointments today\n<invoice, developer's setup>\nInvoice 1042\nFor: Cara Holt\nCheck-up: £45.50\nCleaning: £80.00\nX-ray: £33.25\nTax 20%: £31.75\nTotal to pay: £190.50\n<invoice, customer's full setup>\nInvoice 1042\nFor: سارة علي\nCheck-up: ‏٤٥٫٥٠ ر.ق.‏\nCleaning: ‏٨٠٫٠٠ ر.ق.‏\nX-ray: ‏٣٣٫٢٥ ر.ق.‏\nTax 20%: ‏٣١٫٧٥ ر.ق.‏\nTotal to pay: ‏١٩٠٫٥٠ ر.ق.‏\n<monthly_report, developer's setup>\nReport for December 2026\nTue, 1 Dec 2026 00:30: £40.00\nThu, 10 Dec 2026 00:00: £120.00\nThu, 31 Dec 2026 23:00: £60.00\nPayments: 3\nTotal: £220.00\n<monthly_report, customer's full setup>\nReport for ديسمبر ٢٠٢٦\nالثلاثاء، ١ ديسمبر ٢٠٢٦ ١٢:٣٠ ص: ‏٤٠٫٠٠ ر.ق.‏\nالخميس، ١٠ ديسمبر ٢٠٢٦ ١٢:٠٠ ص: ‏١٢٠٫٠٠ ر.ق.‏\nالخميس، ٣١ ديسمبر ٢٠٢٦ ١١:٠٠ م: ‏٦٠٫٠٠ ر.ق.‏\nPayments: 3\nTotal: ‏٢٢٠٫٠٠ ر.ق.‏\n<export_spreadsheet, developer's setup>\nExport services\nFile: services.csv\nService,Length\nConsultation,00:30\nCleaning,00:45\nSurgery,01:30\nRows accepted by the partner program: 3 of 3\nMade 15 Dec 2026, 10:00\n<export_spreadsheet, customer's full setup>\nExport services\nFile: services.csv\nService,Length\nConsultation,٠٠:٣٠\nCleaning,٠٠:٤٥\nSurgery,٠١:٣٠\nRows accepted by the partner program: 0 of 3\nMade ٠٧‏/١٢‏/٢٠٢٦، ٣:٣٠ م\n<import_spreadsheet, developer's setup>\nImport finished\nFile says \"1,250.50\" for Anna Reed: imported £1,250.50\nFile says \"75.25\" for Ben Cole: imported £75.25\nFile says \"300.00\" for Cara Holt: imported £300.00\nImported total: £1,625.75\n<import_spreadsheet, customer's full setup>\nImport finished\nFile says \"1,250.50\" for ليلى حسن: imported ‏١٢٥٬٠٥٠٫٠٠ ر.ق.‏\nFile says \"75.25\" for عمر خالد: imported ‏٧٬٥٢٥٫٠٠ ر.ق.‏\nFile says \"300.00\" for سارة علي: imported ‏٣٠٬٠٠٠٫٠٠ ر.ق.‏\nImported total: ‏١٦٢٬٥٧٥٫٠٠ ر.ق.‏\n<find_client, developer's setup>\nSearch: Ella Shaw 40\nFound: 1\nElla Shaw 40, 555-1039, branch 1\nFirst five clients, A to Z:\nAnna Reed\nBen Cole\nCara Holt\nDan Webb\nElla Shaw\nClients: 40\n<find_client, customer's full setup>\nSearch: هدى سمير 40\nFound: 1\nهدى سمير 40, 555-1039, branch 2\nFirst five clients, A to Z:\nسارة علي\nعمر خالد\nليلى حسن\nهدى سمير\nيوسف نور\nClients: 40\n<reminder_message, developer's setup>\nSMS to 555-1001\nHello Ben Cole, this is a reminder of your appointment on Wed, 16 Dec 2026 at 16:30.\nQueued Tue, 15 Dec 2026 10:00\n<reminder_message, customer's full setup>\nSMS to 555-1001\nHello عمر خالد, this is a reminder of your appointment on الثلاثاء، ٨ ديسمبر ٢٠٢٦ at ٠٤:٣٠ م.\nQueued الاثنين، ٧ ديسمبر ٢٠٢٦ ٠٣:٣٠ م\n<take_payment, developer's setup>\nTake payment: Cleaning\nAmount: £80.00\nPayment received at 10:00\nCharges on card: 1\nCard charged: £80.00\n<take_payment, customer's full setup>\nTake payment: Cleaning\nAmount: ‏٨٠٫٠٠ ر.ق.‏\nPayment received at ٠٣:٣٠ م\nCharges on card: 1\nCard charged: ‏٨٠٫٠٠ ر.ق.‏\n<week_calendar, developer's setup>\nWeek calendar\nMon, 14 Dec 2026\nTue, 15 Dec 2026  (today)\nWed, 16 Dec 2026\nThu, 17 Dec 2026\nFri, 18 Dec 2026\nSat, 19 Dec 2026\nSun, 20 Dec 2026\nOpen 08:00 to 18:00\nBranch 1: 4 bookings\n<week_calendar, customer's full setup>\nWeek calendar\nالأحد، ٦ ديسمبر ٢٠٢٦\nالاثنين، ٧ ديسمبر ٢٠٢٦  (today)\nالثلاثاء، ٨ ديسمبر ٢٠٢٦\nالأربعاء، ٩ ديسمبر ٢٠٢٦\nالخميس، ١٠ ديسمبر ٢٠٢٦\nالجمعة، ١١ ديسمبر ٢٠٢٦\nالسبت، ١٢ ديسمبر ٢٠٢٦\nOpen ٠٨:٠٠ ص to ٠٦:٠٠ م\nBranch 1: 4 bookings\nBranch 2: 8 bookings\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The export file uses Eastern Arabic numerals (٠, ١, ٢, etc.) due to the locale setting, which the partner company's software does not recognize as valid numeric input for duration fields.",
+     "mistake": "The application is localizing numeric data in CSV exports, causing compatibility issues with external systems that expect standard ASCII digits.",
+     "screen": "export_spreadsheet",
+     "settings": [
+      "locale"
+     ]
+    },
+    "tokens": 2146
+   }
+  ]
+ },
+ {
+  "id": "p02",
+  "result": "right",
+  "found": [
+   "locale"
+  ],
+  "runs": 20,
+  "workflow": "import_spreadsheet",
+  "why": "The date parser is not locale-aware and fails to recognize Swedish month names during CSV import.",
+  "true_causes": [
+   [
+    "locale"
+   ]
+  ],
+  "true_workflow": "import_spreadsheet",
+  "log": [
+   {
+    "model": "gemini-3.1-flash-lite",
+    "user": "Complaint: \"Tried to import our old client list and some of the lines get skipped. The dates in the file look totally normal to me.\"\n\nThe customer's settings that differ from the developer's:\nnow=2026-12-04T09:00:00Z instead of 2026-12-15T10:00:00Z\ntimezone=Europe/Stockholm instead of Europe/London\nlocale=sv-SE instead of en-GB\ncurrency=SEK instead of GBP\nnameStyle=accented instead of latin\ntax=included instead of added on top\nclientCount=75 instead of 40\nbranches=2 instead of 1\n\n<book_appointment, developer's setup>\nBooking confirmed\nClient: Anna Reed\nRequested: tomorrow, 09:00 (Europe/London)\nDate: Wed, 16 Dec 2026\nTime: 09:00 to 09:30\nToday is Tue, 15 Dec 2026\n<book_appointment, customer's full setup>\nBooking confirmed\nClient: Ângela Souza\nRequested: tomorrow, 09:00 (Europe/Stockholm)\nDate: lör 5 dec. 2026\nTime: 09:00 to 09:30\nToday is fre 4 dec. 2026\n<todays_appointments, developer's setup>\nAppointments for Tue, 15 Dec 2026\n00:30  Ben Cole\n09:00  Cara Holt\n14:15  Dan Webb\n23:00  Ella Shaw\n4 appointments today\n<todays_appointments, customer's full setup>\nAppointments for fre 4 dec. 2026\n00:30  Émile Roy\n09:00  José Nuñez\n14:15  Zoë Brandt\n23:00  Öykü Ak\n4 appointments today\n<invoice, developer's setup>\nInvoice 1042\nFor: Cara Holt\nCheck-up: £45.50\nCleaning: £80.00\nX-ray: £33.25\nTax 20%: £31.75\nTotal to pay: £190.50\n<invoice, customer's full setup>\nInvoice 1042\nFor: José Nuñez\nCheck-up: 45,50 kr\nCleaning: 80,00 kr\nX-ray: 33,25 kr\nPrices include tax of: 26,46 kr\nTotal to pay: 158,75 kr\n<monthly_report, developer's setup>\nReport for December 2026\nTue, 1 Dec 2026 00:30: £40.00\nThu, 10 Dec 2026 00:00: £120.00\nThu, 31 Dec 2026 23:00: £60.00\nPayments: 3\nTotal: £220.00\n<monthly_report, customer's full setup>\nReport for december 2026\ntis 1 dec. 2026 00:30: 40,00 kr\ntors 10 dec. 2026 00:00: 120,00 kr\ntors 31 dec. 2026 23:00: 60,00 kr\nPayments: 3\nTotal: 220,00 kr\n<export_spreadsheet, developer's setup>\nFile: clients.csv (showing first 5 rows)\nName,Phone,Balance\nAnna Reed,555-1000,100.50\nBen Cole,555-1001,112.75\nCara Holt,555-1002,125.00\nDan Webb,555-1003,137.25\nElla Shaw,555-1004,149.50\nRows in file: 40\n<export_spreadsheet, customer's full setup>\nFile: clients.csv (showing first 5 rows)\nName;Phone;Balance\nÂngela Souza;555-1000;100,50\nÉmile Roy;555-1001;112,75\nJosé Nuñez;555-1002;125,00\nZoë Brandt;555-1003;137,25\nÖykü Ak;555-1004;149,50\nRows in file: 75\n<import_spreadsheet, developer's setup>\nImport clients from spreadsheet\nAnna Reed, last visit \"3 Feb 2026\": saved 03/02/2026\nBen Cole, last visit \"14 Jul 2026\": saved 14/07/2026\nCara Holt, last visit \"28 Oct 2026\": saved 28/10/2026\nImported: 3 of 3\nClients now: 43\n<import_spreadsheet, customer's full setup>\nImport clients from spreadsheet\nÅsa Öberg, last visit \"3 feb. 2026\": saved 2026-02-03\nGöran Ström, last visit \"14 juli 2026\": skipped, date not understood\nMärta Sjö, last visit \"28 okt. 2026\": saved 2026-10-28\nImported: 2 of 3\nClients now: 77\n<find_client, developer's setup>\nSearch: Ella Shaw 40\nFound: 1\nElla Shaw 40, 555-1039, branch 1\nFirst five clients, A to Z:\nAnna Reed\nBen Cole\nCara Holt\nDan Webb\nElla Shaw\nClients: 40\n<find_client, customer's full setup>\nSearch: Öykü Ak 75\nFound: 1\nÖykü Ak 75, 555-1074, branch 1\nFirst five clients, A to Z:\nÂngela Souza\nÉmile Roy\nJosé Nuñez\nZoë Brandt\nÖykü Ak\nClients: 75\n<reminder_message, developer's setup>\nSMS to 555-1001\nHello Ben Cole, this is a reminder of your appointment on Wed, 16 Dec 2026 at 16:30.\nQueued Tue, 15 Dec 2026 10:00\n<reminder_message, customer's full setup>\nSMS to 555-1001\nHello Émile Roy, this is a reminder of your appointment on lör 5 dec. 2026 at 16:30.\nQueued fre 4 dec. 2026 10:00\n<take_payment, developer's setup>\nTake payment: Cleaning\nAmount: £80.00\nPayment received at 10:00\nCharges on card: 1\nCard charged: £80.00\n<take_payment, customer's full setup>\nTake payment: Cleaning\nAmount: 80,00 kr\nPayment received at 10:00\nCharges on card: 1\nCard charged: 80,00 kr\n<week_calendar, developer's setup>\nWeek calendar\nMon, 14 Dec 2026\nTue, 15 Dec 2026  (today)\nWed, 16 Dec 2026\nThu, 17 Dec 2026\nFri, 18 Dec 2026\nSat, 19 Dec 2026\nSun, 20 Dec 2026\nOpen 08:00 to 18:00\nBranch 1: 4 bookings\n<week_calendar, customer's full setup>\nWeek calendar\nmån 30 nov. 2026\ntis 1 dec. 2026\nons 2 dec. 2026\ntors 3 dec. 2026\nfre 4 dec. 2026  (today)\nlör 5 dec. 2026\nsön 6 dec. 2026\nOpen 08:00 to 18:00\nBranch 1: 4 bookings\nBranch 2: 8 bookings\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The import logic fails to parse date strings formatted with Swedish month abbreviations (e.g., 'juli') because the system expects a specific locale-dependent date format that is not correctly handling the localized month names provided in the customer's file.",
+     "mistake": "The date parser is not locale-aware and fails to recognize Swedish month names during CSV import.",
+     "screen": "import_spreadsheet",
+     "settings": [
+      "locale"
+     ]
+    },
+    "tokens": 2226
+   }
+  ]
+ },
+ {
+  "id": "p03",
+  "result": "wrong",
+  "found": [
+   "timezone"
+  ],
+  "runs": 20,
+  "workflow": "book_appointment",
+  "why": "The application logic incorrectly calculates the first check-up time by ignoring the timezone offset during emergency booking creation.",
+  "true_causes": [
+   [
+    "now"
+   ]
+  ],
+  "true_workflow": "book_appointment",
+  "log": [
+   {
+    "model": "gemini-3.1-flash-lite",
+    "user": "Complaint: \"We had an emergency in the night and the first check was set for the same minute she walked in. It should be an hour later.\"\n\nThe customer's settings that differ from the developer's:\nnow=2026-10-25T01:10:00Z instead of 2026-12-15T10:00:00Z\ntimezone=Europe/Amsterdam instead of Europe/London\nlocale=nl-NL instead of en-GB\ncurrency=EUR instead of GBP\ntax=included instead of added on top\nrole=staff instead of owner\nbranches=2 instead of 1\nnetwork=slow instead of fast\nclientCount=330 instead of 40\n\n<book_appointment, developer's setup>\nBooking confirmed: emergency visit\nDate: Tue, 15 Dec 2026\nArrived: 10:00\nCheck 1: 11:00\nCheck 2: 12:00\nCheck 3: 13:00\nMinutes until first check: 60\nPrice: £95.00\n<book_appointment, customer's full setup>\nBooking confirmed: emergency visit\nDate: zo 25 okt 2026\nArrived: 02:10\nCheck 1: 02:10\nCheck 2: 03:10\nCheck 3: 04:10\nMinutes until first check: 0\nPrice: € 95,00\n<todays_appointments, developer's setup>\nAppointments for Tue, 15 Dec 2026\n00:30  Ben Cole\n09:00  Cara Holt\n14:15  Dan Webb\n23:00  Ella Shaw\n4 appointments today\n<todays_appointments, customer's full setup>\nAppointments for zo 25 okt 2026\n00:30  Ben Cole\n09:00  Cara Holt\n14:15  Dan Webb\n23:00  Ella Shaw\n4 appointments today\n<invoice, developer's setup>\nInvoice 1042\nFor: Cara Holt\nCheck-up: £45.50\nCleaning: £80.00\nX-ray: £33.25\nTax 20%: £31.75\nTotal to pay: £190.50\n<invoice, customer's full setup>\nInvoice 1042\nFor: Cara Holt\nCheck-up: € 45,50\nCleaning: € 80,00\nX-ray: € 33,25\nPrices include tax of: € 26,46\nTotal to pay: € 158,75\n<monthly_report, developer's setup>\nReport for December 2026\nTue, 1 Dec 2026 00:30: £40.00\nThu, 10 Dec 2026 00:00: £120.00\nThu, 31 Dec 2026 23:00: £60.00\nPayments: 3\nTotal: £220.00\n<monthly_report, customer's full setup>\nReport for oktober 2026\ndo 1 okt 2026 00:30: € 40,00\nza 10 okt 2026 00:00: € 120,00\nza 31 okt 2026 23:00: € 60,00\nPayments: 3\nTotal: € 220,00\n<export_spreadsheet, developer's setup>\nFile: clients.csv (showing first 5 rows)\nName,Phone,Balance\nAnna Reed,555-1000,100.50\nBen Cole,555-1001,112.75\nCara Holt,555-1002,125.00\nDan Webb,555-1003,137.25\nElla Shaw,555-1004,149.50\nRows in file: 40\n<export_spreadsheet, customer's full setup>\nFile: clients.csv (showing first 5 rows)\nName;Phone;Balance\nAnna Reed;555-1000;100,50\nBen Cole;555-1001;112,75\nCara Holt;555-1002;125,00\nDan Webb;555-1003;137,25\nElla Shaw;555-1004;149,50\nRows in file: 330\n<import_spreadsheet, developer's setup>\nImport finished\nFile says \"1,250.50\" for Anna Reed: imported £1,250.50\nFile says \"75.25\" for Ben Cole: imported £75.25\nFile says \"300.00\" for Cara Holt: imported £300.00\nImported total: £1,625.75\n<import_spreadsheet, customer's full setup>\nImport finished\nFile says \"1.250,50\" for Anna Reed: imported € 1.250,50\nFile says \"75,25\" for Ben Cole: imported € 75,25\nFile says \"300,00\" for Cara Holt: imported € 300,00\nImported total: € 1.625,75\n<find_client, developer's setup>\nSearch: Ella Shaw 40\nFound: 1\nElla Shaw 40, 555-1039, branch 1\nFirst five clients, A to Z:\nAnna Reed\nBen Cole\nCara Holt\nDan Webb\nElla Shaw\nClients: 40\n<find_client, customer's full setup>\nSearch: Ella Shaw 330\nFound: 1\nElla Shaw 330, 555-1329, branch 2\nFirst five clients, A to Z:\nAnna Reed\nBen Cole\nCara Holt\nDan Webb\nElla Shaw\nClients: 330\n<reminder_message, developer's setup>\nSMS to 555-1001\nHello Ben Cole, this is a reminder of your appointment on Wed, 16 Dec 2026 at 16:30.\nQueued Tue, 15 Dec 2026 10:00\n<reminder_message, customer's full setup>\nSMS to 555-1001\nHello Ben Cole, this is a reminder of your appointment on ma 26 okt 2026 at 16:30.\nQueued zo 25 okt 2026 02:10\n<take_payment, developer's setup>\nTake payment: Cleaning\nAmount: £80.00\nPayment received at 10:00\nCharges on card: 1\nCard charged: £80.00\n<take_payment, customer's full setup>\nTake payment: Cleaning\nAmount: € 80,00\nWorking on it, please wait...\nPayment received at 02:10\nCharges on card: 1\nCard charged: € 80,00\n<week_calendar, developer's setup>\nWeek calendar\nMon, 14 Dec 2026\nTue, 15 Dec 2026  (today)\nWed, 16 Dec 2026\nThu, 17 Dec 2026\nFri, 18 Dec 2026\nSat, 19 Dec 2026\nSun, 20 Dec 2026\nOpen 08:00 to 18:00\nBranch 1: 4 bookings\n<week_calendar, customer's full setup>\nWeek calendar\nma 19 okt 2026\ndi 20 okt 2026\nwo 21 okt 2026\ndo 22 okt 2026\nvr 23 okt 2026\nza 24 okt 2026\nzo 25 okt 2026  (today)\nOpen 08:00 to 18:00\nBranch 1: 4 bookings\nBranch 2: 8 bookings\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The system fails to account for the timezone offset when calculating the first check-up time for emergency visits, causing the appointment to be scheduled immediately instead of after the required hour delay.",
+     "mistake": "The application logic incorrectly calculates the first check-up time by ignoring the timezone offset during emergency booking creation.",
+     "screen": "book_appointment",
+     "settings": [
+      "timezone"
+     ]
+    },
+    "tokens": 2179
+   }
+  ]
+ }
+]

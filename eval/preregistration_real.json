@@ -1,0 +1,12 @@
+{
+ "written_before_run": true,
+ "test": "Find the cause of 15 real, publicly reported bugs in open-source date, number and schedule tools (bugs/real.json)",
+ "made_by": "a fresh AI helper that had not seen the agent or script; complaints are rewritten in a customer's words; the person tuning the agent has not read the 15 bugs",
+ "known_limits": ["for r05, r08, r10 and r14 no released fix names the issue; the link rests on release dates, changelogs and reproduction", "the model may have seen these public issues in training", "invented customers and screens around real tools"],
+ "right": "exactly one of the smallest sets of settings for which the faulty and fixed releases differ",
+ "compared_with": {"script": "no AI, unchanged", "plain": "same model, same screens and settings, one call, no experiments"},
+ "pass_requires_all": {"1": "agent at least 10 of 15 right", "2": "agent at most 1 confident wrong answer", "3": "agent at least 3 more right than the better of script and plain"},
+ "model": "gemini-3.1-flash-lite",
+ "tuned_on": "bugs/real_practice.json (3) and bugs/practice.json (8)",
+ "runs": "one run each, no retuning on these 15"
+}

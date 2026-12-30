@@ -33,10 +33,19 @@ async function agent(bug, log = []) {
     const o = j && j.settings.length ? { w: j.screen, s: [...new Set(j.settings)] } : null; if (!o) break;
     // 4. proof: the mistake must appear with only these settings, and vanish from the customer's screen when only these are put back
     const without = run(o.w, ks.filter(k => !o.s.includes(k))); if (without === null) break;
-    const v = await ask(ROLE, `Complaint: "${bug.complaint}"\nClaimed mistake: ${j.mistake}\nClaimed cause: ${o.s.map(k => `${k}=${env[k]}`).join(" and ")}\n\nA, developer's setup:\n${run(o.w, [])}\n\nB, developer's setup with only the claimed cause switched on:\n${run(o.w, o.s)}\n\nC, customer's full setup:\n${run(o.w, ks)}\n\nD, customer's setup with only the claimed cause switched back (${o.s.map(k => `${k}=${DEFAULTS[k]}`).join(", ")}):\n${without}\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.`,
-      obj({ reasoning: str, symptom_on_B: { type: "boolean" }, symptom_on_C: { type: "boolean" }, symptom_on_D: { type: "boolean" } }), log);
+    const halves = o.s.length === 2 ? o.s : [];   // if one of the two settings is enough on its own, the smaller cause is the answer
+    const rest = ks.filter(k => !o.s.includes(k)), show = s => run(o.w, s).split("\n").map(t => t + hint(t, s)).join("\n");
+    const v = await ask(ROLE, `Complaint: "${bug.complaint}"\nClaimed mistake: ${j.mistake}\nClaimed cause: ${o.s.map(k => `${k}=${env[k]}`).join(" and ")}\n\nA, developer's setup:\n${show([])}\n\nB, developer's setup with only the claimed cause switched on:\n${show(o.s)}\n\nC, customer's full setup:\n${show(ks)}\n\nD, customer's setup with only the claimed cause switched back (${o.s.map(k => `${k}=${DEFAULTS[k]}`).join(", ")}):\n${show(rest)}\n\n${halves.map((k, i) => `${"EF"[i]}, developer's setup with only ${k}=${env[k]}:\n${show([k])}\n\n`).join("")}Notes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.`,
+      obj({ reasoning: str, symptom_on_B: { type: "boolean" }, symptom_on_C: { type: "boolean" }, symptom_on_D: { type: "boolean" }, ...Object.fromEntries(halves.map((_, i) => ["symptom_on_" + "EF"[i], { type: "boolean" }])) }), log);
     if (!v) break;
-    if (v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D) return { found: o.s, runs, workflow: o.w, why: j.mistake };
+    if (v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D) return { found: halves.length && v.symptom_on_E !== v.symptom_on_F ? [halves[v.symptom_on_E ? 0 : 1]] : o.s, runs, workflow: o.w, why: j.mistake };
+    // the mistake goes away without this setting, but this setting alone doesn't cause it: a second one must be involved, so try each partner
+    if (!v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D && o.s.length === 1) {
+      const partners = ks.filter(k => k !== o.s[0]).map(k => ({ k, t: run(o.w, [o.s[0], k]) && show([o.s[0], k]) })).filter(x => x.t && x.t !== show(o.s));
+      const q = partners.length && await ask(ROLE, `Complaint: "${bug.complaint}"\nMistake: ${j.mistake}\n\nCustomer's full setup, where the mistake shows:\n${show(ks)}\n\n${o.s[0]}=${env[o.s[0]]} is needed for the mistake but doesn't cause it alone:\n${show(o.s)}\n\nHere it is combined with one more setting at a time:\n${partners.map(x => `<with ${x.k}=${env[x.k]}>\n${x.t}`).join("\n")}\n\nNotes in [square brackets] are added by our tool; they are not on the screen. Other differences are normal. Which one extra setting makes this same mistake appear? Answer none if no screen shows it.`,
+        obj({ reasoning: str, extra_setting: { type: "string", enum: [...partners.map(x => x.k), "none"] } }), log);
+      if (q && q.extra_setting !== "none") return { found: [o.s[0], q.extra_setting], runs, workflow: o.w, why: j.mistake };
+    }
     rejected.push(`${o.w}, ${o.s.join(" and ")}: ${v.reasoning.slice(0, 400)}`);
   }
   return { found: null, runs, workflow: null };

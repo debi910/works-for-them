@@ -1,0 +1,75 @@
+[
+ {
+  "id": "p01",
+  "real": true,
+  "issue": "https://github.com/moment/luxon/issues/1403",
+  "tool": "luxon",
+  "bad_alias": "lx330",
+  "good_alias": "lx340",
+  "bad_version": "3.3.0",
+  "good_version": "3.4.0",
+  "workflow": "export_spreadsheet",
+  "env": {
+   "now": "2026-12-07T12:30:00Z",
+   "timezone": "Asia/Qatar",
+   "locale": "ar-QA",
+   "currency": "QAR",
+   "clock": "12h",
+   "weekStart": "sunday",
+   "nameStyle": "arabic",
+   "branches": 2
+  },
+  "complaint": "The partner company says our services file is no good, they cant read any of the lengths. It opens fine on my computer.",
+  "what_really_happens": "Duration.toISOTime writes Arabic digits for the ar-QA locale instead of plain ones.",
+  "checked": "Issue 1403; wrong in 3.3.0, right in 3.4.0, the next release after it was closed."
+ },
+ {
+  "id": "p02",
+  "real": true,
+  "issue": "https://github.com/date-fns/date-fns/issues/3133",
+  "tool": "date-fns",
+  "bad_alias": "df2291",
+  "good_alias": "df2293",
+  "bad_version": "2.29.1",
+  "good_version": "2.29.3",
+  "workflow": "import_spreadsheet",
+  "env": {
+   "now": "2026-12-04T09:00:00Z",
+   "timezone": "Europe/Stockholm",
+   "locale": "sv-SE",
+   "currency": "SEK",
+   "nameStyle": "accented",
+   "tax": "included",
+   "clientCount": 75,
+   "branches": 2
+  },
+  "complaint": "Tried to import our old client list and some of the lines get skipped. The dates in the file look totally normal to me.",
+  "what_really_happens": "The Swedish locale cannot parse some short month names it writes itself, such as juli.",
+  "checked": "Issue 3133; the issue's example is an invalid date in 2.29.1 and valid in 2.29.3."
+ },
+ {
+  "id": "p03",
+  "real": true,
+  "issue": "https://github.com/date-fns/date-fns/issues/1682",
+  "tool": "date-fns",
+  "bad_alias": "df2110",
+  "good_alias": "df2140",
+  "bad_version": "2.11.0",
+  "good_version": "2.14.0",
+  "workflow": "book_appointment",
+  "env": {
+   "now": "2026-10-25T01:10:00Z",
+   "timezone": "Europe/Amsterdam",
+   "locale": "nl-NL",
+   "currency": "EUR",
+   "tax": "included",
+   "role": "staff",
+   "branches": 2,
+   "network": "slow",
+   "clientCount": 330
+  },
+  "complaint": "We had an emergency in the night and the first check was set for the same minute she walked in. It should be an hour later.",
+  "what_really_happens": "add() with one hour returns the start time again right after the autumn clock change.",
+  "checked": "Issue 1682; wrong in 2.11.0, right in 2.14.0, the first release after it was closed."
+ }
+]

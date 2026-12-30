@@ -6,3 +6,4 @@
 - 30 Dec 2026: agent reworked for Gemini's free tier and tuned on 8 practice bugs. Retest pass mark committed before the run.
 - 30 Dec 2026: retest run once on 12 unseen bugs. Agent: 11 right, 0 wrong, 1 no answer. Script: 6 right, 5 wrong, 1 no answer. **Passed the pass mark.**
   - t16: the agent named the right setting but pointed to a different screen from the one the bug was planted in.
+- 30 Dec 2026: 15 real public bugs added by a fresh helper. Agent now tries a second setting when one is needed but not enough, and drops a setting that is not needed. Pass mark for the real-bug test committed before the run.
