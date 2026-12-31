@@ -113,7 +113,7 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 - When its checks disagree, it says it couldn't find the cause.
 - It finds causes made of one or two settings, not three or more.
 - It doesn't write fixes, and the AI doesn't write to customers. We tested both and they failed our pass marks, so we left them out (`eval/dropped/`, `CHANGELOG.md`). The message on the page is a fixed template filled in by code.
-- A workaround has a cost, such as a different language or time zone, and the page says so. It found one for 12 of its 14 answers. To confirm it, the demo compares the screen with the fixed release, which a real team wouldn't have yet.
+- A workaround has a cost, such as a different language or time zone, and the page says so. It found one for 12 of its 14 answers, though 6 of those are last resorts that show times in another time zone. To confirm it, the demo compares the screen with the fixed release, which a real team wouldn't have yet.
 
 ## Prior work
 
