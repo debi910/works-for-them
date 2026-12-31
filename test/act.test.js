@@ -1,6 +1,6 @@
 // node --test : the whole job, on a scratch copy of this repository, with GitHub played by a stand-in and the AI's answers recorded from real runs
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), at = f => path.join(__dirname, "..", f), read = f => JSON.parse(fs.readFileSync(at(f)));
-const model = require("../engine/model"); let q = []; model.ask = async (s, u, sc, log) => { const x = q.shift(); if (!x) return null; log.push({ a: x.a }); return x.a; };
+const model = require("../engine/model"); let q = [], cheats = false; model.ask = async (s, u, sc, log) => { if (sc.properties.removes_check) return { reasoning: "", removes_check: cheats, hard_coded: false }; const x = q.shift(); if (!x) return null; log.push({ a: x.a }); return x.a; };
 const github = require("../engine/github"), { act, confirm } = require("../engine/act"), { guard, report } = require("../engine/guard"), { open } = require("../engine/connect");
 const sh = (dir, ...a) => execFileSync(a[0], a.slice(1), { cwd: dir, stdio: ["pipe", "pipe", "pipe"] }).toString().trim(), scratch = [];
 function copy() { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wft-")), work = path.join(dir, "work"); scratch.push(dir); fs.mkdirSync(work);
@@ -21,6 +21,11 @@ test("one ticket, start to finish: fix, test, pull request, reply, a warning to 
   assert.equal(g.comments.length, 1); sh(work, "git", "merge", "-q", "origin/" + g.pulls[0].head); delete require.cache[file]; delete require.cache[path.join(work, "demo/clinic/app.js")];
   const c = await confirm({ file, ticket: 1 }); assert.ok(c.ok); assert.deepEqual(g.closed, [h.number]); assert.match(g.comments.find(x => x.n === 1 && /live version/.test(x.text)).text, /it works/); });
 
+test("a repair that gets the right screen by taking out a check is thrown away", async () => {
+  hub(""); const r = replay("clinic"); q = q.slice(0, q.findIndex(l => l.a.edits) + 1); cheats = true; try { const o = await act({ file: path.join(copy(), "demo/clinic/product.js"), customer: r.customer, complaint: r.complaint }); assert.deepEqual([...o.found].sort(), ["currency", "network"]); assert.equal(o.fix, null); assert.match(o.tried[0].why, /takes out a check/); } finally { cheats = false; } });
+test("the sales app breaks exactly as we wrote down, and the recorded repairs still hold", () => {
+  const { smallest } = require("../eval/office_check"), told = read("eval/preregistration_office.json").tickets, runs = read("eval/office.json"); for (const t of told) { assert.deepEqual(smallest(t.customer, t.screen), [t.cause]); const r = runs.find(x => x.customer === t.customer); assert.deepEqual([...r.found].sort(), [...t.cause].sort()); assert.equal(r.screen, t.screen); }
+  assert.equal((sh(at(""), process.execPath, "eval/office_check.js").match(/cause right .* repair right/g) || []).length, 5); });
 test("a repair may leave a line that was right all along, but not leave everything as it was", () => {
   const lab = require("../engine/lab"), { everyone, judge } = require("../engine/fix"), C = require("../engine/customers"), who = "kathmandu_care", cause = ["timezone"], screen = "book_appointment", bad = require("../demo/clinic/app"), c = { ours: lab.DEFAULTS, theirs: C[who], customers: C }, people = everyone(c, who, cause);
   const all = app => Object.fromEntries(Object.entries(people).map(([n, e]) => [n, Object.fromEntries(lab.WORKFLOWS.map(w => [w, app.run(w, e)]))])), ours = bad.run(screen, {}).split("\n"), wrong = bad.run(screen, { timezone: "Asia/Kathmandu" }).split("\n").filter(l => !ours.includes(l)), before = all(bad);

@@ -6,12 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        This starts the real engineer on an invented clinic or shop. It finds the cause, drafts a repair and answers here. The ticket is public, so please don't write anything private.
+        This starts the real engineer on an invented customer. It finds the cause, drafts a repair and answers here. The ticket is public, so please don't write anything private.
   - type: input
     id: customer
     attributes:
       label: Which customer?
-      description: "Four have a bug waiting: kuwait_physio (a payment), new_york_family (the client list), kathmandu_care (a booking time) and istanbul_derma (the week calendar on a phone)."
+      description: "Some with a problem waiting: mumbai_motors (signing in), munich_tools (an Excel file), seoul_games (orders), nairobi_farms (contacts), oslo_energy (an invitation), kuwait_physio (a payment), new_york_family (the client list), istanbul_derma (the calendar on a phone)."
       placeholder: kuwait_physio
     validations: { required: true }
   - type: textarea

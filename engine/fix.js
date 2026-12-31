@@ -40,6 +40,12 @@ async function review(job, before, after, check) {
   for (const x of j.cases) { const p = pairs[x.case - 1]; if (p && x.right === (x.case % 2 ? "first" : "second")) return `it breaks ${p.w} for ${p.n}, which was right before: ${x.reasoning.slice(0, 250)}`; }
   return null;
 }
+// A repair can make the screen right by cheating, such as dropping the check that said no. The AI reads the change itself for that. Again, it can only stop a fix
+async function inspect({ c, why, cause, log }, edits) {
+  const v = await ask(`You review code changes to ${c.about || "an app"}. Be brief.`, `Mistake: ${why}\nIt happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nThe change:\n${edits.map(e => `BEFORE:\n${e.find}\nAFTER:\n${e.replace}`).join("\n\n")}\n\nAnswer both questions about the change.\n1. removes_check: does it delete or skip a check that decides who or what is allowed, such as a signature, a permission, an expiry or an invitation? Comparing against the right value instead of a damaged one is not removing the check, and neither is allowing a small fixed margin.\n2. hard_coded: does it type in one customer's answer, or add the damaged value to the values the app accepts?`,
+    obj({ reasoning: str, removes_check: { type: "boolean" }, hard_coded: { type: "boolean" } }), log);
+  if (!v) return "the AI didn't answer when asked to read the change"; const bad = [v.removes_check && "it takes out a check", v.hard_coded && "it types in the answer"].filter(Boolean); return bad.length ? `${bad.join(" and ")}: ${v.reasoning.slice(0, 250)}` : null;
+}
 const number = v => v.split(".").map(Number), newer = (a, b) => { const x = number(a), y = number(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 // The nearest later release that repairs this customer and changes nothing for anyone else
 async function upgrade(job) {
@@ -82,7 +88,7 @@ async function patch(job) {
       `Complaint: "${c.complaint}"\nScreen: ${screen}\nMistake: ${why}\nCause, proved by experiment: it happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nOur setup, correct:\n${before["Your own setup"][screen]}\n\nThe customer's setup, wrong:\n${before[who][screen]}\n\nWrong text:\n${job.wrong.join("\n")}\n\n${[...files.map(f => `File ${f}:\n${original[f]}`), ...reads].join("\n\n")}\n${tried.length ? "\nEarlier fixes that failed:\n" + tried.map(t => `${t.what}\nWhy it failed: ${t.why}`).join("\n") + "\nTry a different fix.\n" : ""}\nGive the edits. Each find must be copied exactly from the file and appear in it only once.`,
       obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0, true);
     if (!j) break;
-    try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(job, before, after, check); if (doubt) { check.ok = false; check.fail.push(doubt); }
+    try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && (await inspect(job, j.edits) || await review(job, before, after, check)); if (doubt) { check.ok = false; check.fail.push(doubt); }
       tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? (check.look.length ? `The fix works. It also changes ${check.look.length === 1 ? "one screen" : check.look.length + " screens"} for others who seem to have the same problem.` : "The fix works, and nobody else's screens change.") : `Rejected: ${check.fail[0].split("\n")[0]}`);
       if (check.ok) return { kind: "patch", title: short(j.summary), reason: j.reasoning, edits: j.edits, after, check, tried };
     } catch (e) { tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: false, why: e.message.slice(0, 400) }); say(`Rejected: ${e.message.split("\n")[0].slice(0, 160)}`); }
@@ -90,4 +96,4 @@ async function patch(job) {
   }
   restore(); return { tried };
 }
-module.exports = { edit, everyone, judge, upgrade, patch, probe, npm, sh, newer };
+module.exports = { inspect, edit, everyone, judge, upgrade, patch, probe, npm, sh, newer };

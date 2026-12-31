@@ -1,10 +1,10 @@
 // A ticket from anyone, answered on the spot. It finds the cause and drafts a repair, but it can't open a pull request, change an account or push code.
 const path = require("path"), github = require("./github"), { act, field, reply } = require("./act");
-const DAY = 864e5, MAX = +process.env.LIVE_PER_DAY || 40, EACH = +process.env.LIVE_PER_PERSON || 5, HOME = "https://github.com/debi910/works-for-them", FOOT = `\n\n---\n_Written by [Works For Them](${HOME}), an AI forward deployed engineer. The clinic and the shop are invented._`, safe = t => t.replace(/`{3,}/g, "''"), block = (t, kind = "") => "```" + kind + "\n" + safe(t) + "\n```";
+const DAY = 864e5, MAX = +process.env.LIVE_PER_DAY || 40, EACH = +process.env.LIVE_PER_PERSON || 5, HOME = "https://github.com/debi910/works-for-them", FOOT = `\n\n---\n_Written by [Works For Them](${HOME}), an AI forward deployed engineer. The customers are invented._`, safe = t => t.replace(/`{3,}/g, "''"), block = (t, kind = "") => "```" + kind + "\n" + safe(t) + "\n```";
 async function live({ ticket, run }) {
   const repo = github.repo(process.cwd()), i = await github.issue(repo, ticket), who = field(i.body, "Which customer").toLowerCase(), said = field(i.body, "What went wrong").slice(0, 600);
-  const [which, product] = ["clinic", "shop"].map(k => [k, require(`../demo/${k}/product`)]).find(([, p]) => Object.hasOwn(p.customers, who)) || [];
-  if (!said) return "not a ticket for the demo"; if (!which) { await github.comment(repo, ticket, `I don't know that customer. Please open a new ticket and use one of these: ${["clinic", "shop"].flatMap(k => Object.keys(require(`../demo/${k}/product`).customers)).map(n => "`" + n + "`").join(", ")}.${FOOT}`); return "unknown customer"; }
+  const [which, product] = ["clinic", "shop", "office"].map(k => [k, require(`../demo/${k}/product`)]).find(([, p]) => Object.hasOwn(p.customers, who)) || [];
+  if (!said) return "not a ticket for the demo"; if (!which) { await github.comment(repo, ticket, `I don't know that customer. Please open a new ticket and use one of these: ${["clinic", "shop", "office"].flatMap(k => Object.keys(require(`../demo/${k}/product`).customers)).map(n => "`" + n + "`").join(", ")}.${FOOT}`); return "unknown customer"; }
   const file = path.join(__dirname, "../demo", which, "product.js");
   // the free AI has a daily limit, so the tickets share it
   const today = (await github.recent(repo, "customer", new Date(Date.now() - DAY).toISOString())).filter(x => Date.now() - Date.parse(x.created_at) < DAY && x.number < i.number && !x.pull_request);
