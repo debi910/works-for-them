@@ -168,7 +168,7 @@ The AI reads and judges. Code runs the experiments: the suspect settings alone, 
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. If you also set `GROQ_API_KEY`, it goes on to three open models on Groq's free tier (gpt-oss-120b, Qwen 3.8 27B and gpt-oss-20b) when Google's are busy or used up. Repairs need a bigger model, so gpt-oss-120b writes those first when there's a Groq key, then the larger Gemini models. Of the results below, only the second run under "Everyday problems" used Groq. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. If you also set `GROQ_API_KEY`, it goes on to three open models on Groq's free tier (gpt-oss-120b, Qwen 3.8 27B and gpt-oss-20b) when Google's are busy or used up. Repairs need a bigger model, so gpt-oss-120b writes those first when there's a Groq key, then the larger Gemini models. Of the results below, only the second and third runs under "Everyday problems" used Groq. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
@@ -219,8 +219,9 @@ We wrote down the causes and a pass mark first (`eval/preregistration_office.jso
 |---|---|---|
 | First run | 5 of 5 | 2 of 5, 1 bad, 2 given up. **Failed the pass mark** |
 | Second run, after changes | 5 of 5 | 5 of 5, in 6 to 13 seconds each |
+| Third run, with the check for cheating | 5 of 5 | 5 of 5, in 5 to 33 seconds each |
 
-Between the runs, we gave repairs a bigger model, let it read the code around the fault, and showed it the screen each failed try produced. The second run used the same five tickets, so it shows that the changes helped, not how it does on new ones. One of the five trusts the customer's own clock, and a careful reviewer would send that back. Claude chose the faults and wrote the complaints.
+Between the runs, we gave repairs a bigger model, let it read the code around the fault, and showed it the screen each failed try produced. The later runs used the same five tickets, so they show that the changes helped, not how it does on new ones. One of the five trusts the customer's own clock, and a careful reviewer would send that back. Claude chose the faults and wrote the complaints.
 
 We then sent nine complaints in different words, such as "import broken!! cannot read my file". It named the right cause for all nine. For a customer with nothing wrong, it found nothing in one case, and in another it blamed two settings for an invoice that was right.
 
