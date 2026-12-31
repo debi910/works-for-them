@@ -11,7 +11,7 @@ function signIn(s) {
 
 function importContacts(s) {
   let rows;
-  try { rows = parse(world.spreadsheet(s), { columns: true, skip_empty_lines: true }); } catch (e) { return "Import contacts\nWe couldn't read this file\n0 contacts added"; }
+  try { rows = parse(world.spreadsheet(s), { columns: true, skip_empty_lines: true }); } catch (e) { return `Import contacts\nWe couldn't read this file\nReason: ${e.message}\n0 contacts added`; }
   const good = rows.filter(r => r.Email);
   return ["Import contacts", ...good.map(r => `${r.Name}, ${r.Company}`), `${good.length} contacts added`, ...(good.length < rows.length ? [`${rows.length - good.length} rows skipped because they have no email`] : [])].join("\n");
 }

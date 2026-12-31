@@ -15,9 +15,10 @@ async function groq(model, system, user, schema, temperature) {
   const { res, r, text } = await post("https://api.groq.com/openai/v1/chat/completions", { Authorization: `Bearer ${GROQ}` }, { model, temperature, max_completion_tokens: 2048, ...(/gpt-oss/.test(model) ? { reasoning_effort: "low" } : {}), messages: [{ role: "system", content: system }, { role: "user", content: user }], response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: strict(schema) } } });
   if (!res.ok) return { status: res.status, text, day: /per day/i.test(text) };
   const out = r.choices[0].message.content; if (tooLong(schema, JSON.parse(out))) throw Error("a list in the answer was too long"); return { out, tokens: r.usage && r.usage.total_tokens }; }
-async function ask(system, user, schema, log, temperature = 0) { // the model that has failed least goes first, in the order above
+const STRONG = [...MODELS].sort((a, b) => /flash$|120b/.test(b) - /flash$|120b/.test(a));   // writing code needs a bigger model. These have small free limits, so nothing else uses them first
+async function ask(system, user, schema, log, temperature = 0, strong = false) { // the model that has failed least goes first, in the order above
   const skip = new Set();   // models this question is too long for
-  for (let i = 0; i < 10; i++) { const left = MODELS.filter(m => !spent.has(m) && !skip.has(m)), n = m => fails.get(m) || 0; if (!left.length) break; const model = left.reduce((a, b) => n(b) < n(a) ? b : a), far = model.startsWith("groq:"); let status = 0; try {
+  for (let i = 0; i < 10; i++) { const left = (strong ? STRONG : MODELS).filter(m => !spent.has(m) && !skip.has(m)), n = m => fails.get(m) || 0; if (!left.length) break; const model = left.reduce((a, b) => n(b) < n(a) ? b : a), far = model.startsWith("groq:"); let status = 0; try {
     const x = await (far ? groq(model.slice(5), system, user, schema, temperature) : gemini(model, system, user, schema, temperature)); status = x.status || 200;
     if (x.day) { spent.add(model); log.push({ model, error: "daily limit reached" }); i--; continue; } if (status === 413) { skip.add(model); log.push({ model, error: "question too long for its free limit" }); i--; continue; } if (x.out === undefined) throw Error(status + " " + x.text.slice(0, 160));
     const a = JSON.parse(x.out); log.push({ model, user, a, tokens: x.tokens }); return a;
