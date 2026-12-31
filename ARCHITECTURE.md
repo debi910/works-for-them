@@ -93,6 +93,8 @@ The page runs this same file in the browser.
 | The free model is busy or down | It retries, then gives no answer. It never makes one up | `test/engine.test.js` |
 | A recorded answer no longer matches the experiments | The test suite fails, and the page tells the visitor | `test/engine.test.js` |
 | A workaround doesn't really work | It is dropped unless the customer's screen matches the fixed release | `engine/after.js` |
+| A repair gets the right screen by taking out a check, or by typing in the answer | The AI reads the change itself and it's rejected. It can stop a repair, never approve one | `engine/fix.js` |
+| It can't find the cause | One second look, starting with a different model | `engine/own.js` |
 | A repair changes something for an unaffected customer | Rejected, and the AI gets up to five tries | `engine/fix.js` |
 | A repair changes something for a customer who shares the cause | The pull request says "Please look at these" | [Pull request #7](https://github.com/debi910/works-for-them/pull/7) |
 | The AI goes quiet on a second run | It leaves the earlier pull request and reply as they are. The first version overwrote the reply, so we fixed that | `test/act.test.js` |

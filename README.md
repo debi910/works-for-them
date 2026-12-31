@@ -12,7 +12,9 @@ Open the [live page](https://debi910.github.io/works-for-them/). It needs no key
 
 The best proof that it acts is on GitHub. We filed [ticket #6](https://github.com/debi910/works-for-them/issues/6) and added the label "send the engineer". [GitHub started it](https://github.com/debi910/works-for-them/actions/runs/52886212118), and 27 seconds after the label it had opened [pull request #7](https://github.com/debi910/works-for-them/pull/7) and replied to the customer. The pull request also points out a second clinic with the same problem.
 
-**File your own ticket.** On the page, under "Send it a ticket yourself", pick a complaint and submit it on GitHub. The engineer answers there, usually within ten minutes. You need a GitHub account but no key. There's a limit of 40 tickets a day and 5 per person, so the free AI lasts. At first we tried it twice on an overloaded free AI: [#11](https://github.com/debi910/works-for-them/issues/11) got half the cause (the phone, but not that the clinic needs two branches) and a draft repair in 5 minutes, and [#10](https://github.com/debi910/works-for-them/issues/10) got the cause but no repair in 8. After we fixed a check that was too strict, the same problem as #10 got a draft repair in under a minute, in [#12](https://github.com/debi910/works-for-them/issues/12). The repair on #11 goes further than it should: it also shows phone users all seven days, which is why a person reviews every draft.
+**File your own ticket.** On the page, under "Everyday problems", send one of eight complaints, or pick any of our 22 invented customers, look at their screens and write your own. The engineer answers on GitHub. Our last tickets took from half a minute to two minutes, and longer when the free AI is busy. You need a GitHub account but no key. There's a limit of 40 tickets a day and 5 per person, so the free AI lasts.
+
+Our own trials are public, good and bad. [#15](https://github.com/debi910/works-for-them/issues/15) found why 1,900 contacts were missing and drafted a proper repair. [#16](https://github.com/debi910/works-for-them/issues/16) found the right cause, but its draft "repaired" the invitation by removing the check, so we added a step that throws such repairs away. [#14](https://github.com/debi910/works-for-them/issues/14) gave up, because one free model misread the client count. [#11](https://github.com/debi910/works-for-them/issues/11) got half the cause and a repair that goes further than it should. That's why a person reviews every draft.
 
 [Pull request #8](https://github.com/debi910/works-for-them/pull/8) shows the release check. It is a one-line tidy-up that looks the same on our own setup, and the engineer names the two customers whose calendar it breaks. You can try five changes like it on the front page, where each shop on the street is a customer.
 
@@ -24,7 +26,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 44" and "# fail 0", in about a minute
+npm test     # expected: "# pass 46" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
@@ -166,7 +168,7 @@ The AI reads and judges. Code runs the experiments: the suspect settings alone, 
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. If you also set `GROQ_API_KEY`, it goes on to three open models on Groq's free tier (gpt-oss-120b, Qwen 3.8 27B and gpt-oss-20b) when Google's are busy or used up. None of the results below used Groq. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. If you also set `GROQ_API_KEY`, it goes on to three open models on Groq's free tier (gpt-oss-120b, Qwen 3.8 27B and gpt-oss-20b) when Google's are busy or used up. Repairs need a bigger model, so gpt-oss-120b writes those first when there's a Groq key, then the larger Gemini models. Of the results below, only the second and third runs under "Everyday problems" used Groq. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
@@ -198,6 +200,32 @@ We ran the same agent on six real bugs in tools that have nothing to do with cli
 Claude built the agent and also chose these six and wrote their complaints, so this shows that it carries over, not how often it's right.
 
 Answers can change between runs, so we then ran each bug five more times: 29 of 30 right and 1 wrong. In 3 of those 29, a check in code dropped a setting the AI had wrongly added. We wrote that check after seeing the mistake in a trial run. The one wrong answer named half of a two-setting cause, so we added a second check, and that bug then came out right five times out of five.
+
+### Everyday problems
+
+We also built a sales app for businesses with five faults that software companies write help pages about. The app and its customers are invented. The faults run in the real jsonwebtoken 9.0.3, csv-parse 7.0.3 and Node, in `demo/office`.
+
+| The customer says | Cause | How common |
+|---|---|---|
+| Nobody here can sign in | Company sign-in, and their server's clock is 40 seconds ahead | [Atlassian](https://support.atlassian.com/atlassian-knowledge-base/kb/sso-saml-login-fails-with-received-invalid-saml-response-timing-issues-please-check-your-clock-settings-server-and-data-center/) has a page on sign-ins refused because of clocks |
+| Your app won't import our Excel file | German Excel separates columns with semicolons | [Affinity](https://support.affinity.co/s/article/Troubleshooting-CSV-file-formats) explains it to its customers |
+| Orders from our shop never arrive | The signature is checked on rewritten text, and Python writes it differently | [Stripe](https://docs.stripe.com/webhooks/signature) lists it under signature errors |
+| We have 2,400 contacts and you show 500 | A long list on a plan with a low request limit | [Virtuous](https://docs.virtuous.org/crm/rate-limits) tells developers to wait and try again |
+| The invite link says it isn't for us | A plus sign in the address turns into a space | [HubSpot](https://community.hubspot.com/t5/CMS-Development/URL-Encoding-issue-on-custom-url-with-email/m-p/258675) users reported it |
+
+We wrote down the causes and a pass mark first (`eval/preregistration_office.json`): at least 4 causes and 3 repairs right, none wrong or harmful.
+
+| | Causes right | Repairs right |
+|---|---|---|
+| First run | 5 of 5 | 2 of 5, 1 bad, 2 given up. **Failed the pass mark** |
+| Second run, after changes | 5 of 5 | 5 of 5, in 6 to 13 seconds each |
+| Third run, with the check for cheating | 5 of 5 | 5 of 5, in 5 to 33 seconds each |
+
+Between the runs, we gave repairs a bigger model, let it read the code around the fault, and showed it the screen each failed try produced. The later runs used the same five tickets, so they show that the changes helped, not how it does on new ones. One of the five trusts the customer's own clock, and a careful reviewer would send that back. Claude chose the faults and wrote the complaints.
+
+We then sent nine complaints in different words, such as "import broken!! cannot read my file". It named the right cause for all nine. For a customer with nothing wrong, it found nothing in one case, and in another it blamed two settings for an invoice that was right.
+
+To check the saved answers, run `node eval/office_check.js`.
 
 ### A bug reported two days before
 
@@ -276,7 +304,7 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 | Public bugs | Real tools at both releases. 10 of 15 run live on the page. The other 5 need a time zone or language a web page can't rely on, so their screens are saved from real runs |
 | AI answers | Real, recorded on 30 December 2026. Live with your own key |
 | Complaints | Rewritten from the public reports |
-| Clinic and shop, their customers, and the clinic's bugs | Invented. The shop's bug is a real one in qs 6.16.0 |
+| Clinic, shop and sales app, their customers, and the bugs in the clinic and the sales app | Invented. The shop's bug is a real one in qs 6.16.0, and the sales app's faults copy common ones |
 
 ## Where it stops
 
@@ -284,7 +312,8 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 - When its checks disagree, it says it couldn't find the cause.
 - The free AI can be busy or run out for the day. A second run on ticket #6 gave up for that reason.
 - It finds causes made of one or two settings, not three or more.
-- Its repairs are drafts for a person to read. See the failed test above.
+- Its repairs are drafts for a person to read. See the failed tests above.
+- If someone complains about a screen that's right, it can still blame a setting.
 - The AI doesn't write to customers. We tested that and it failed our pass mark (`eval/dropped/`), so replies are templates filled in by code. A customer (played by an AI) preferred a personal reply 4 times out of 5.
 - A workaround has a cost, such as a different language or time zone, and the page says so. It found one for 12 of its 14 answers, though 6 of those are last resorts that show times in another time zone. To confirm it, the demo compares the screen with the fixed release, which a real team wouldn't have yet.
 
