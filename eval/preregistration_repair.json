@@ -7,5 +7,5 @@
  "model": "gemini-3.5-flash-lite",
  "runs": "One run",
  "restart": "Stopped after 3 bugs (u01 to u03): none fixed, none harmed. Two faults in our checks: it rejected good fixes that also repaired customers in another time zone, and it couldn't apply edits containing \\\\b. Both changed, then the run started again from the beginning with the same pass mark. The three saved results are in eval/dropped/repair_first_try.json.",
- "second_restart": "Stopped again early, before any fix was accepted, because edits with a doubled backslash still couldn't be applied (eval/dropped/repair_second_try.json). Matching now allows for backslashes and spacing. No more restarts: the next run counts."
+ "second_restart": "Stopped again after 4 bugs (2 fixed, 2 gave up, none harmed), because edits with a doubled backslash still couldn't be applied (eval/dropped/repair_second_try.json). Matching now allows for backslashes and spacing. No more restarts: the next run counts."
 }

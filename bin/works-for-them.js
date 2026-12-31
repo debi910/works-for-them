@@ -33,7 +33,7 @@ Options
   --fixed fixed.js     a file exporting { screens } from your fixed version, to check the fix
 
 It uses Gemini's free tier. Put your key in GEMINI_API_KEY, or its file path in GEMINI_KEY_FILE.`); process.exit(file ? 0 : 1); }
-if (!process.env.MODELS) process.env.MODELS = "gemini-3.1-flash-lite,gemini-3.5-flash-lite";
+if (!process.env.MODELS) process.env.MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-4-helium,gemma-4-31b-it";   // each has its own free daily limit; a used-up one is skipped
 if (!confirmed && !process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
 const { act, confirm, field } = require("../engine/act"), github = require("../engine/github");
 // "demo" picks the clinic or the shop named in the GitHub issue

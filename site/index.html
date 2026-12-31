@@ -3,30 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Works For Them: find why it breaks for one customer</title>
-<meta name="description" content="An AI forward deployed engineer. It copies one customer's setup, runs hundreds of experiments and hands your team the exact settings that break the product.">
+<title>Works For Them</title>
+<meta name="description" content="An AI forward deployed engineer. It takes one customer's complaint, finds the settings that break your product, writes the fix, proves it for every customer and opens the pull request.">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300509d'/%3E%3Cpath d='M8 24V8l16 16z' fill='%23ffcc00'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#d9320f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d3bff'/%3E%3Cpath d='M8 16.5l5.5 5.5L24 10.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="sign">
-  <div class="wrap">
-    <nav><a class="name" href="#top">Works For Them</a><span><a href="#how">How it works</a><a href="#results">Results</a><a href="#yours">Your app</a><a href="#real">What's real</a></span></nav>
-    <h1 id="top">It works for you.<br>It doesn't work for them.</h1>
-    <p>An AI forward deployed engineer copies your customer's setup, runs hundreds of experiments and hands your team the exact settings that break the product.</p>
+<section id="stage" data-mood="broken" data-step="listen" data-kind="clinic">
+  <nav><a class="name" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works For Them</a><span><a href="#how">What it does</a><a href="#lab">Experiments</a><a href="#results">Results</a><a href="#yours">Your app</a><a class="gh" href="https://github.com/debi910/works-for-them">GitHub</a></span></nav>
+  <header id="top">
+    <div><h1>It works for you. It doesn't work for them.</h1>
+    <p>An AI engineer takes the complaint, finds the cause, writes the fix, opens the pull request and tells the customer.</p></div>
+    <div class="picks" role="group" aria-label="Choose a ticket"><button type="button" data-pick="clinic" aria-pressed="true"><b>A clinic</b>Charged 8, not 80</button><button type="button" data-pick="shop" aria-pressed="false"><b>A shop</b>No products found</button></div>
+  </header>
+  <div class="board">
+    <svg id="wires" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-on="0"><path d="M0 50H1000"/><path class="flow" d="M0 50H1000"/></svg>
+    <article class="cust"><h2 id="who"></h2><div id="device"></div><div id="chat" aria-live="off"></div></article>
+    <article class="lab_"><h2><b id="count">0</b> runs of the product</h2><ul id="chips" aria-label="Settings that differ"></ul><div class="gel"><div id="rows" aria-hidden="true"></div><div><canvas id="gel" role="img" aria-label="One bar for each run. Rows are screens, columns are combinations of settings. Brighter bars changed more."></canvas></div></div><p id="verdict"></p></article>
+    <article class="repo"><h2><b>Your code</b> on GitHub</h2><div id="workbench"></div></article>
   </div>
-</header>
-<main class="wrap">
-  <div class="cases" role="group" aria-label="Choose a complaint" id="tabs"></div>
-  <section id="case" aria-live="off"></section>
-  <section id="work" hidden></section>
-  <section id="how"></section>
-  <section id="results"></section>
-  <section id="yours"></section>
-  <section id="real"></section>
+  <footer><p id="caption" role="status"></p><button type="button" id="toggle"></button><ol id="line" aria-label="The job, step by step"></ol></footer>
+</section>
+<main>
+  <section id="how" class="wrap"></section>
+  <section id="tickets"><div class="wrap"></div></section>
+  <section id="lab" class="wrap">
+    <h2>Open up the experiments</h2>
+    <p class="lead">Seventeen complaints, fifteen of them real public bugs. Switch settings by hand, then send the engineer and watch every run. Or check whether one of these bugs would hit you.</p>
+    <div class="cases" role="group" aria-label="Choose a complaint" id="tabs"></div>
+    <div id="case" aria-live="off"></div>
+    <div id="work" hidden></div>
+  </section>
+  <section id="results"><div class="wrap"></div></section>
+  <section id="yours" class="wrap"></section>
+  <section id="real" class="wrap"></section>
 </main>
-<footer class="wrap"><p>The clinic app and its customers are invented. The public bugs, the tools and their releases are real.</p></footer>
+<footer class="end"><div class="wrap"><p>The clinic, the shop and their customers are invented. The public bugs, the tools, the tests and the pull requests are real.</p><a href="https://github.com/debi910/works-for-them">See the code</a></div></footer>
 <noscript><p class="wrap">This page runs its experiments in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="main.js"></script>
 </body>

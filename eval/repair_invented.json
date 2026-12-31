@@ -7,6 +7,16 @@
   "tries": 5,
   "tried": [
    {
+    "what": "[{\"file\":\"app.js\",\"find\":\"...\",\"replace\":\"...\"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 19 times. Use a longer piece: // Clinic booking app. run(workflow, env) returns the text a person would see on screen."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\\n  },\",\"replace\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.",
+    "ok": false,
+    "why": "reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   },
+   {
     "what": "[{\"file\":\"app.js\",\"find\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\\n  },\",\"replace\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.",
     "ok": false,
     "why": "reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
@@ -17,17 +27,7 @@
     "why": "reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
    },
    {
-    "what": "[{\"file\":\"app.js\",\"find\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`,\",\"replace\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`,\\\"\"}]",
-    "ok": false,
-    "why": "Command failed: /opt/node22/bin/node /home/user/fde-test/engine/probe.js /tmp/fix-Rxe6XA/product.js\n/tmp/fix-Rxe6XA/app.js:85\n    return [c.phone ? `SMS to ${c.phone}` : \"Email (client has no phone number)\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`,\" `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\n                  "
-   },
-   {
-    "what": "[{\"file\":\"app.js\",\"find\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`,\",\"replace\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`,\"}]",
-    "ok": false,
-    "why": "reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
-   },
-   {
-    "what": "[{\"file\":\"app.js\",\"find\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`\",\"replace\":\"c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`\"}]",
+    "what": "[{\"file\":\"app.js\",\"find\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\\n  },\",\"replace\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.",
     "ok": false,
     "why": "reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
    }
@@ -48,22 +48,22 @@
    {
     "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => c.name.toLowerCase().includes(target.name.toLowerCase()));\"}]",
     "ok": false,
-    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
-   },
-   {
-    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => c.name.toLowerCase().includes(target.name.toLowerCase()));\"}]",
-    "ok": false,
-    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+    "why": "the wrong text is still on find_client for tokyo_clinic; the wrong text is still on find_client for Only the cause"
    },
    {
     "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
     "ok": false,
-    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+    "why": "the wrong text is still on find_client for tokyo_clinic; the wrong text is still on find_client for Only the cause"
    },
    {
     "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
     "ok": false,
-    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+    "why": "the wrong text is still on find_client for tokyo_clinic; the wrong text is still on find_client for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => c.name.toLowerCase().includes(target.name.replace(/\\\\s+/g, '').toLowerCase()));\"}]",
+    "ok": false,
+    "why": "the wrong text is still on find_client for tokyo_clinic; the wrong text is still on find_client for Only the cause"
    }
   ]
  },
@@ -77,7 +77,7 @@
    {
     "file": "app.js",
     "find": "const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \"long\", year: \"numeric\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));",
-    "replace": "const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \"long\", year: \"numeric\" }).format(new Date(first));"
+    "replace": "const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \"long\", year: \"numeric\" }).format(new Date(toUtc(p.year, p.month, 1, 0, 0, env.timezone)));"
    }
   ]
  },
@@ -94,5 +94,318 @@
     "replace": "for (let i = 0; i < tries; i++) charges.set(\"pay-7001\", amount);"
    }
   ]
+ },
+ {
+  "id": "u05",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\",\"replace\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month - 1, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\",\"replace\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), start = nowMs(env) + DAY, end = start + HOUR / 2;\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for Only the cause; book_appointment changed for Your own setup, who never had this problem. Before:\nBooking confirmed\nClient: Anna Reed\nRequested: tomorrow, 09:00 (Europe/London)\nDate: Wed, 16 Dec 2026\nTime: 09:00 to 09:30\nToday is Tue, 15 Dec 2026\nAfter:\nBooking confirmed\nClient: Anna Reed\nRequested: tomorrow, 09:00 (Europe/London)\nDate: Wed, 16 Dec 2026\nTime: 10:00 to 10:30\nToday is Tue, 15 Dec 2026"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\",\"replace\":\"const c = clients(env)[0], start = atLocal(env, 1, 9, 0), end = start + HOUR / 2;\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\",\"replace\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month - 1, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const c = clients(env)[0], p = parts(nowMs(env), env.timezone), last = new Date(Date.UTC(p.year, p.month, 0)).getUTCDate(), start = toUtc(p.year, p.month, p.day === last ? 1 : p.day + 1, 9, 0, env.timezone), end = start + HOUR / 2;\",\"replace\":\"const c = clients(env)[0], start = atLocal(env, 1, 9, 0), end = start + HOUR / 2;\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for Only the cause"
+   }
+  ]
+ },
+ {
+  "id": "u06",
+  "result": "fixed",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 3,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "const mark = decimalMark(env), read = text.map(t => /[.,]\\d{3}$/.test(t) ? +t.replace(/\\D/g, \"\") : +[...t].filter(ch => /\\d/.test(ch) || ch === mark).join(\"\").replace(mark, \".\"));",
+    "replace": "const mark = decimalMark(env), read = text.map(t => parseFloat(t.split(mark).join('').replace(/\\D/g, '')) / (10 ** decimals(env)));"
+   }
+  ]
+ },
+ {
+  "id": "u07",
+  "result": "harmful",
+  "harmed": [
+   "week_calendar for Only the cause",
+   "week_calendar for la_chiro",
+   "week_calendar for kolkata_eye_care"
+  ],
+  "cause_was": "wrong",
+  "tries": 1,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "    const shown = env.screenWidth < 600 ? days.filter(d => localDay(d, env) === localDay(nowMs(env), env)) : days;",
+    "replace": "    const shown = days;"
+   },
+   {
+    "file": "app.js",
+    "find": "    return [\"Week calendar\", ...shown.map(d => `${fmtDate(d, env)}${localDay(d, env) === localDay(nowMs(env), env) ? \"  (today)\" : \"\"}`), `Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}`, ...[...Array(env.branches)].map((_, b) => `Branch ${b + 1}: ${(b + 1) * 4} bookings`), env.screenWidth < 600 ? \"Swipe for other days\" : \"\"].filter(Boolean);",
+    "replace": "    return [\"Week calendar\", ...shown.map(d => `${fmtDate(d, env)}${localDay(d, env) === localDay(nowMs(env), env) ? \"  (today)\" : \"\"}`), `Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}`, ...[...Array(env.branches)].map((_, b) => `Branch ${b + 1}: ${(b + 1) * 4} bookings`)];"
+   }
+  ]
+ },
+ {
+  "id": "u08",
+  "result": "no cause found"
+ },
+ {
+  "id": "u09",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   }
+  ]
+ },
+ {
+  "id": "u10",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${env.screenWidth < 600 ? fmtTime(a.at, env).slice(0, 5) : fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\",\"replace\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\"}]",
+    "ok": false,
+    "why": "the mistake is still there: The repair added am/pm labels, but 02:15 pm is afternoon and 11:00 pm is night. In the working setup, 14:15 and 23:00 were used, meaning 02:15 should be am and 11:00 should be am. The repair inverted the times, so Ella is still scheduled incorrectly for the night."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const fmtTime = (ms, env) => new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, hour: \\\"2-digit\\\", minute: \\\"2-digit\\\", hour12: env.clock === \\\"12h\\\" }).format(new Date(ms));\",\"replace\":\"const fmtTime = (ms, env) => new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, hour: \\\"2-digit\\\", minute: \\\"2-digit\\\", hour12: env.clock === \\\"12h\\\", dayPeriod: \\\"short\\\" }).format(new Date(ms));\"}]",
+    "ok": false,
+    "why": "the wrong text is still on todays_appointments for kolkata_eye_care; the wrong text is still on todays_appointments for Only the cause; todays_appointments didn't change for kolkata_eye_care"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const fmtTime = (ms, env) => new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, hour: \\\"2-digit\\\", minute: \\\"2-digit\\\", hour12: env.clock === \\\"12h\\\" }).format(new Date(ms));\",\"replace\":\"const fmtTime = (ms, env) => new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, hour: \\\"2-digit\\\", minute: \\\"2-digit\\\", hour12: env.clock === \\\"12h\\\", dayPeriod: \\\"narrow\\\" }).format(new Date(ms));\"}]",
+    "ok": false,
+    "why": "the wrong text is still on todays_appointments for kolkata_eye_care; the wrong text is still on todays_appointments for Only the cause; todays_appointments didn't change for kolkata_eye_care"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${env.screenWidth < 600 ? fmtTime(a.at, env).slice(0, 5) : fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\",\"replace\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\"}]",
+    "ok": false,
+    "why": "the mistake is still there: The repair added am/pm labels to 12-hour times, but the resulting times are incorrect. Dan at 02:15 pm and Ella at 11:00 pm contradicts the working setup where Dan is at 14:15 and Ella at 23:00 (11:00 am). The mistake is not fully resolved as the labels are wrong."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${env.screenWidth < 600 ? fmtTime(a.at, env).slice(0, 5) : fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\",\"replace\":\"return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];\"}]",
+    "ok": false,
+    "why": "the mistake is still there: The repair added am/pm labels, but Dan Webb at 02:15 pm conflicts with the working reference showing 14:15, and Ella Shaw at 11:00 pm is incorrectly labeled pm instead of am based on the reference showing 23:00 (11 pm). The times are still confusing and inconsistent with the correct schedule."
+   }
+  ]
+ },
+ {
+  "id": "u11",
+  "result": "fixed",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 1,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, env.clock === \"12h\" ? 18 % 12 : 18), env)}",
+    "replace": "Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}"
+   }
+  ]
+ },
+ {
+  "id": "u12",
+  "result": "no cause found"
+ },
+ {
+  "id": "t05",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }\\n  return guess;\\n}\",\"replace\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 5; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }\\n  return guess;\\n}\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for kathmandu_care; the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }\\n  return guess;\\n}\",\"replace\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 5; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }\\n  return guess;\\n}\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for kathmandu_care; the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }\\n  return guess;\\n}\",\"replace\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 5; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }\\n  return guess;\\n}\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for kathmandu_care; the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }\\n  return guess;\\n}\",\"replace\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 5; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }\\n  return guess;\\n}\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for kathmandu_care; the wrong text is still on book_appointment for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }\\n  return guess;\\n}\",\"replace\":\"function toUtc(y, m, d, h, min, tz) { // local wall time to an instant\\n  const want = Date.UTC(y, m - 1, d, h, min); let guess = want;\\n  for (let i = 0; i < 5; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }\\n  return guess;\\n}\"}]",
+    "ok": false,
+    "why": "the wrong text is still on book_appointment for kathmandu_care; the wrong text is still on book_appointment for Only the cause"
+   }
+  ]
+ },
+ {
+  "id": "t06",
+  "result": "fixed",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 1,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "    if (env.role !== \"owner\") return [\"You need the owner or staff role to take payments.\"];",
+    "replace": "    if (env.role !== \"owner\" && env.role !== \"staff\") return [\"You need the owner or staff role to take payments.\"];"
+   }
+  ]
+ },
+ {
+  "id": "t07",
+  "result": "fixed",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 2,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "const inMonth = pays.filter(([t]) => new Date(t).getUTCMonth() === p.month - 1), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \"long\", year: \"numeric\" }).format(new Date(nowMs(env)));",
+    "replace": "const inMonth = pays.filter(([t]) => { const lp = parts(t, env.timezone); return lp.year === p.year && lp.month === p.month; }), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \"long\", year: \"numeric\" }).format(new Date(nowMs(env)));"
+   }
+  ]
+ },
+ {
+  "id": "t08",
+  "result": "fixed",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 1,
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "return [\"File: clients.csv (showing first 5 rows)\", [\"Name\", \"Phone\", \"Balance\"].join(sep), ...rows, `Rows in file: ${clients(env).slice(0, 1000).length}`];",
+    "replace": "return [\"File: clients.csv (showing first 5 rows)\", [\"Name\", \"Phone\", \"Balance\"].join(sep), ...rows, `Rows in file: ${clients(env).length}`];"
+   }
+  ]
+ },
+ {
+  "id": "t09",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 3,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(lines.reduce((a, l) => a + round(l[1] - l[1] / 1.2, env), 0), env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(lines.reduce((a, l) => a + round(l[1] - l[1] / 1.2, env), 0), env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const tax = env.tax === \\\"included\\\" ? round(lines.reduce((a, l) => a + round(l[1] - l[1] / 1.2, env), 0), env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\",\"replace\":\"const tax = env.tax === \\\"included\\\" ? round(sum - sum / 1.2, env) : round(sum * 0.2, env), total = env.tax === \\\"included\\\" ? sum : round(sum + tax, env);\"}]",
+    "ok": false,
+    "why": "the wrong text is still on invoice for Only the cause"
+   }
+  ]
+ },
+ {
+  "id": "t10",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
+ },
+ {
+  "id": "t11",
+  "result": "no cause found"
+ },
+ {
+  "id": "t12",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
+ },
+ {
+  "id": "t13",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
+ },
+ {
+  "id": "t14",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
+ },
+ {
+  "id": "t15",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
+ },
+ {
+  "id": "t16",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 0,
+  "tried": []
  }
 ]

@@ -1,0 +1,2 @@
+const clinic = a => Object.fromEntries(a.WORKFLOWS.map(w => [w, s => a.run(w, s)])), shop = a => ({ "Search page": a.searchPage, "Share link": a.shareLink });
+module.exports = { clinic: { now: clinic(require("../../demo/clinic/app")), fixed: clinic(require("./clinic/app")) }, shop: { now: shop(require("./shop_6160")), fixed: shop(require("./shop_6163")) } };
