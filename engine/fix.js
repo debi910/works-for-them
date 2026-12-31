@@ -82,7 +82,7 @@ async function patch(job) {
       obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0);
     if (!j) break;
     try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(job, before, after, check); if (doubt) { check.ok = false; check.fail.push(doubt); }
-      tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? "The fix works, and nobody else's screens change." : `Rejected: ${check.fail[0].split("\n")[0]}`);
+      tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? (check.look.length ? `The fix works. It also changes ${check.look.length === 1 ? "one screen" : check.look.length + " screens"} for others who seem to have the same problem.` : "The fix works, and nobody else's screens change.") : `Rejected: ${check.fail[0].split("\n")[0]}`);
       if (check.ok) return { kind: "patch", title: short(j.summary), reason: j.reasoning, edits: j.edits, after, check, tried };
     } catch (e) { tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: false, why: e.message.slice(0, 400) }); say(`Rejected: ${e.message.split("\n")[0].slice(0, 160)}`); }
     restore();
