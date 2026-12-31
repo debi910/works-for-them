@@ -18,7 +18,7 @@ const VIEW = {
     settings: { comma: "Short links", interpretNumericEntities: "Special letters", allowDots: "Dotted links", duplicates: "Last value wins", parameterLimit: "200 filters", depth: "Two levels" },
     protect: "Switched one setting off on their account. Their shop works again.", fix: "A package the shop uses had the bug. It tried each later release and stopped at the first that works.",
     device(text) { const n = +(text.match(/(\d+) products found/) || [])[1] || 0; return el("div", { class: "phone" }, el("div", { class: "glass " + (n ? "ok" : "bad") }, el("small", {}, "Harbour Market"), el("div", { class: "filters" }, el("span", {}, el("i", { style: "background:#d9320f" }), "Red"), el("span", {}, el("i", { style: "background:#1d3bff" }), "Blue")), n ? el("div", { class: "goods" }, ["#d9320f", "#1d3bff", "#d9320f", "#1d3bff"].map(c => el("i", { style: `color:${c}` }, icon("shirt", true)))) : el("div", { class: "empty" }, icon("cross"), "No products match your filters"), n ? el("b", { class: "count" }, `${n} products`) : null)); } } };
-const STEPS = [["listen", "Listen"], ["copy", "Copy their setup"], ["find", "Find the cause"], ["protect", "Protect them now"], ["repair", "Repair it"], ["prove", "Prove it"], ["ship", "Open the fix"], ["reply", "Write back"]];
+const STEPS = [["listen", "Listen"], ["copy", "Copy their setup"], ["find", "Find the cause"], ["protect", "Protect them"], ["repair", "Repair it"], ["prove", "Prove it"], ["ship", "Open the fix"], ["reply", "Write back"]];
 
 export default function stage(root) {
   let kind = "clinic", A, V, P, ks, turn = 0, at = 0, playing = false, merged = false, left = 0, waiter = null, cells = null, drawn = null;
