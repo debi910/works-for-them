@@ -93,7 +93,7 @@ const W = {
   },
   week_calendar(env) { // this week, with opening hours and bookings per branch
     const p = parts(nowMs(env), env.timezone), dow = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), first = { monday: 1, sunday: 0, saturday: 6 }[env.weekStart];
-    const back = (dow - first + 7) % 7, days = [...Array(7)].map((_, i) => atLocal(env, i - back, 12));
+    const back = dow - first, days = [...Array(7)].map((_, i) => atLocal(env, i - back, 12));
     const shown = env.screenWidth < 600 ? days.filter(d => localDay(d, env) === localDay(nowMs(env), env)) : days;
     return ["Week calendar", ...shown.map(d => `${fmtDate(d, env)}${localDay(d, env) === localDay(nowMs(env), env) ? "  (today)" : ""}`), `Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}`, ...[...Array(env.branches)].map((_, b) => `Branch ${b + 1}: ${(b + 1) * 4} bookings`), env.screenWidth < 600 ? "Swipe for other days" : ""].filter(Boolean);
   },
