@@ -1,6 +1,6 @@
 {
   "comma": true,
-  "interpretNumericEntities": true,
+  "interpretNumericEntities": false,
   "allowDots": true,
   "duplicates": "last",
   "parameterLimit": 200,
