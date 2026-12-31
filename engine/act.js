@@ -1,0 +1,73 @@
+// The whole job, done rather than reported: find the cause, protect the customer, repair the product, prove it for everyone, open the pull request, and write back.
+const fs = require("fs"), os = require("os"), path = require("path"), own = require("./own"), github = require("./github"), { everyone, upgrade, patch, probe, npm, sh } = require("./fix");
+const FOOT = "\n\n---\n_Written by [Works For Them](https://github.com/debi910/works-for-them), an AI forward deployed engineer. A person decides whether to merge._";
+const block = t => "```\n" + t + "\n```", low = t => t[0].toLowerCase() + t.slice(1), words = c => Object.assign((ks, env) => ks.map(k => { const id = `${k}=${own.show(env[k])}`; return (c.words || {})[id] || id; }).join(" and "), { screen: w => (c.words || {})[w] || w }), pretty = n => n.split(/[_-]/).map(x => x[0].toUpperCase() + x.slice(1)).join(" ");
+// "### Which customer?\n\nkuwait_physio" as written by GitHub's issue form
+const field = (body, name) => ((body || "").split(/^### /m).find(s => s.startsWith(name)) || "").split("\n").slice(1).join("\n").trim();
+
+async function act({ file, customer, complaint, ticket, ship = false, say = () => {}, step = () => {} }) {
+  const root = sh(path.dirname(path.resolve(file)), "git", ["rev-parse", "--show-toplevel"]).trim(), rel = path.relative(root, path.resolve(file)), home = sh(root, "git", ["rev-parse", "--abbrev-ref", "HEAD"]).trim(), repo = ticket || ship ? github.repo(root) : null, log = [], out = { started: new Date().toISOString(), repo, ticket };
+  // 1. listen
+  step("listen"); if (ticket) { const i = await github.issue(repo, ticket); complaint = field(i.body, "What went wrong") || i.body; customer = customer || field(i.body, "Which customer"); out.ticketUrl = i.html_url; }
+  const product = require(path.resolve(file)), theirs = product.theirs || (product.customers || {})[customer]; complaint = complaint || product.complaint;
+  if (!theirs) throw Error(`I don't know the customer "${customer}". Known: ${Object.keys(product.customers || {}).join(", ")}`); if (!complaint) throw Error("There is no complaint to work on.");
+  const who = customer || "This customer", c = { ...product, complaint, theirs, canChange: Object.keys(product.canSwitch || {}) }, name = words(c); Object.assign(out, { customer: who, complaint }); say(`${pretty(who)}: "${complaint}"`);
+  // 2. copy their setup, 3. find the cause
+  step("copy"); const ks = own.differing(c); say(`Their setup differs from ours in ${ks.length} ways: ${ks.join(", ")}.`);
+  step("find"); const r = await own.investigate(c, log); out.runs = r.runs; if (!r.found) { say("I couldn't find the cause, so I'm not touching anything."); out.found = null; if (ticket && ship) await github.comment(repo, ticket, `I ran the product ${r.runs} times with your settings and couldn't prove what causes this, so I haven't changed anything. A person on the team will take it from here.${FOOT}`); return Object.assign(out, { log }); }
+  const w = r.screen, cause = r.found, because = name(cause, theirs); Object.assign(out, { found: cause, screen: w, why: r.why, wrong: r.wrong, because }); say(`Found it after ${r.runs} runs: ${name.screen(w)} breaks with ${because}${cause.length > 1 ? ", only when both are on" : ""}.`);
+  // 4. protect the customer now: change a setting on their account if the product lets us, or ask them
+  step("protect"); const slug = `${who}-${cause.join("-")}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"), ask = cause.find(k => (c.canAsk || {})[k]), flip = r.ways[0];
+  if (flip && c.switchSetting) { out.protected = { setting: flip, from: theirs[flip], to: c.ours[flip], cost: c.canSwitch[flip] };
+    if (ship) { c.switchSetting(who, flip, c.ours[flip]); sh(root, "git", ["add", "-A", path.dirname(rel)]); sh(root, "git", ["commit", "-qm", `Switch ${flip} to ${own.show(c.ours[flip])} for ${who} until the fix is live${ticket ? `\n\nFor #${ticket}` : ""}`]); sh(root, "git", ["push", "-q", "origin", home]); out.protected.commit = sh(root, "git", ["rev-parse", "HEAD"]).trim(); }
+    say(`${ship ? "Switched" : "Would switch"} ${flip} to ${own.show(c.ours[flip])} on their account. We tested that on their setup and the mistake goes away.`); }
+  else if (ask) { out.protected = { ask: c.canAsk[ask] }; say(`Their own way round it: ${c.canAsk[ask]}.`); } else say("There's no safe setting to change, so they have to wait for the fix.");
+  // 5. repair, in a separate copy of the repository
+  step("repair"); const copy = fs.mkdtempSync(path.join(os.tmpdir(), "engineer-")); sh(root, "git", ["worktree", "add", "-q", "--detach", copy, "HEAD"]);
+  try {
+    const place = path.join(copy, rel), dir = path.dirname(place); if (c.dependencies) npm(dir, "install");
+    const people = everyone(c, who, cause), job = { c, who, cause, screen: w, why: r.why, wrong: r.wrong, dir, file: place, people, before: probe(place, people), say, log };
+    let fix = await upgrade(job); if (!fix.kind) { const p = await patch(job); fix = { ...p, tried: [...fix.tried, ...p.tried] }; } out.tried = fix.tried;
+    if (!fix.kind) { say("None of my repairs passed every check, so I'm handing this to a person."); out.fix = null; }
+    else { // 6. prove it: a new test that fails on today's code and passes on the repaired code
+      step("prove"); const good = fix.after["Only the cause"][w].split("\n"), was = job.before["Only the cause"][w].split("\n"), gone = was.filter(l => l.trim() && !good.includes(l)), now = good.filter(l => l.trim() && !was.includes(l)), testFile = path.join(dir, "regressions", slug + ".test.js"), js = x => JSON.stringify(x);
+      const test = `// ${who} said: ${js(complaint)}\nconst test = require("node:test"), assert = require("node:assert"), { ours, screens } = require("../${path.basename(rel)}");\ntest(${js(`${name.screen(w)} is right with ${because}`)}, async () => {\n  const text = await screens[${js(w)}]({ ...ours, ${cause.map(k => `${k}: ${js(theirs[k])}`).join(", ")} });\n${gone.map(l => `  assert.ok(!text.includes(${js(l)}));`).join("\n")}\n${now.map(l => `  assert.ok(text.includes(${js(l)}));`).join("\n")}\n});\n`;
+      fs.mkdirSync(path.dirname(testFile), { recursive: true }); fs.writeFileSync(testFile, test); const passes = () => { try { sh(dir, process.execPath, ["--test", testFile], { env: { ...process.env, NODE_TEST_CONTEXT: "" } }); return true; } catch { return false; } };
+      const after = passes(), diff = sh(copy, "git", ["diff", "--", path.dirname(rel)]); fs.mkdirSync(path.join(path.dirname(path.resolve(file)), "regressions"), { recursive: true }); const today = path.join(path.dirname(path.resolve(file)), "regressions", slug + ".test.js"), had = fs.existsSync(today); if (!had) fs.writeFileSync(today, test); const before = (() => { try { sh(path.dirname(path.resolve(file)), process.execPath, ["--test", today], { env: { ...process.env, NODE_TEST_CONTEXT: "" } }); return true; } catch { return false; } })(); if (!had) fs.rmSync(today); try { fs.rmdirSync(path.dirname(today)); } catch {}
+      let theirTests = null; if (c.test) try { sh(dir, "sh", ["-c", c.test]); theirTests = true; } catch { theirTests = false; }
+      say(`The new test ${before ? "passes" : "fails"} on today's code and ${after ? "passes" : "fails"} with the fix.`); say(`Checked ${fix.check.screens} screens for ${fix.check.people} setups: ${fix.check.same} are exactly the same as before.`);
+      out.fix = { kind: fix.kind, title: fix.title, reason: fix.reason, edits: fix.edits, diff, check: { ...fix.check, fail: undefined }, test, testBefore: before, testAfter: after, before: { theirs: job.before[who][w], cause: job.before["Only the cause"][w] }, after: { theirs: fix.after[who][w], cause: fix.after["Only the cause"][w] } };
+      if (before || !after || theirTests === false) { say("The tests don't agree with the fix, so I'm handing this to a person."); out.fix.rejected = true; }
+      else if (ship) { // 7. ship it as a pull request. A person merges
+        step("ship"); if (out.protected && out.protected.setting) require(place).switchSetting(who, flip, theirs[flip]);
+        const branch = `engineer/${slug}${ticket ? "-" + ticket : ""}`; sh(copy, "git", ["checkout", "-q", "-B", branch]); sh(copy, "git", ["add", "-A", path.dirname(rel)]); sh(copy, "git", ["commit", "-qm", `${fix.title}\n\n${pretty(who)}: ${name.screen(w)} breaks with ${because}.${ticket ? `\nFixes #${ticket}` : ""}`]); sh(copy, "git", ["push", "-q", "-f", "origin", branch]);
+        const k = fix.check, pr = await github.pull(repo, { title: fix.title, head: branch, base: home, body: `${ticket ? `Fixes #${ticket}. ` : ""}${pretty(who)} said: "${complaint}"
+
+**Cause:** ${name.screen(w)} breaks with ${because}${cause.length > 1 ? ", only when both are on" : ""}. I ran the product ${r.runs} times to prove it.
+
+**Fix:** ${fix.reason}
+
+| Check | Result |
+|---|---|
+| Their screen | The wrong text is gone |
+| New test in \`${path.join(path.dirname(rel), "regressions")}\` | Fails without the fix, passes with it |
+| ${k.people} setups, ${k.screens} screens | ${k.same} exactly the same, ${k.screens - k.same} changed |
+| Customers who never had this problem | No screens changed |${k.helped.length ? `\n| Also repaired | ${k.helped.map(pretty).join(", ")} |` : ""}${out.protected && out.protected.setting ? `\n\nMerging this also puts \`${flip}\` back on for ${pretty(who)}, which I switched off today.` : ""}
+
+**Before, on their setup**
+${block(job.before[who][w])}
+
+**After**
+${block(fix.after[who][w])}${FOOT}` }); out.pr = pr.html_url; out.prNumber = pr.number; say(`Opened a pull request: ${pr.html_url}`); } } }
+  finally { sh(root, "git", ["worktree", "remove", "--force", copy]); }
+  // 8. write back to the customer
+  step("reply"); const p = out.protected, todo = p && p.setting ? `We've switched one setting on your account, so it should work again now.${p.cost ? " " + p.cost : ""}` : p ? `Until the fix is live, please ${p.ask}.` : "";
+  out.reply = [`Hi, thanks for telling us. We copied your setup and saw the same thing: ${low(name.screen(w))} goes wrong with ${because}.`, todo, out.fix && !out.fix.rejected ? `We've written a fix and tested it on your setup and ${out.fix.check.people - 3} other customers'. ${out.pr ? `A person is checking it now (#${out.prNumber}), and` : "A person will check it, and"} we'll write again when it's live.` : "We haven't got a safe fix yet, so a person on the team is taking it from here."].filter(Boolean).join("\n\n");
+  if (ticket && ship) { const m = await github.comment(repo, ticket, out.reply + FOOT); out.replyUrl = m.html_url; say(`Wrote back to them: ${m.html_url}`); } else say("Reply ready:\n" + out.reply);
+  out.calls = log.filter(l => l.a).length; out.finished = new Date().toISOString(); return Object.assign(out, { log }); }
+
+// After the merge: run their setup on the live code, and tell them only if it really works
+async function confirm({ file, ticket }) { const root = path.dirname(path.resolve(file)), repo = github.repo(root), i = await github.issue(repo, ticket), who = field(i.body, "Which customer"), dir = path.join(root, "regressions"), test = fs.readdirSync(dir).find(f => f.startsWith(who.toLowerCase().replace(/[^a-z0-9]+/g, "-")));
+  if (!test) throw Error("I can't find the test for " + who); let ok = true; try { sh(root, process.execPath, ["--test", path.join(dir, test)]); } catch { ok = false; }
+  const m = await github.comment(repo, ticket, (ok ? "The fix is live. We ran your setup on the live version and it works. Please try it again, and tell us here if anything still looks wrong." : "The fix was merged, but your setup still fails on the live version. A person on the team is looking at it now.") + FOOT); return { ok, url: m.html_url }; }
+module.exports = { act, confirm, field };

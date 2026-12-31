@@ -30,4 +30,4 @@ async function investigate(c, log = [], tick) { check(c); const ks = differing(c
 async function checkFix(c, fixed) { const people = { "this customer": c.theirs, ...c.customers }, out = []; let runs = 0;
   for (const [who, env] of Object.entries(people)) for (const w of Object.keys(c.screens)) { const e = { ...c.ours, ...env }, a = await run(c.screens, w, e), b = await run(fixed, w, e); runs += 2; if (a !== b) out.push({ who, screen: w, before: a, after: b }); }
   return { runs, people: Object.keys(people).length, screens: Object.keys(c.screens).length, changed: out }; }
-module.exports = { investigate, experiments, wrap, checkFix, differing, run, say, pick };
+module.exports = { investigate, experiments, wrap, checkFix, differing, run, say, show, pick };

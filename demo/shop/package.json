@@ -1,0 +1,5 @@
+{
+  "name": "demo-shop",
+  "private": true,
+  "dependencies": { "qs": "6.16.0" }
+}

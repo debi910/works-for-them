@@ -1,0 +1,8 @@
+{
+  "comma": true,
+  "interpretNumericEntities": true,
+  "allowDots": true,
+  "duplicates": "last",
+  "parameterLimit": 200,
+  "depth": 2
+}

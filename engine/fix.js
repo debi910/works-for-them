@@ -1,0 +1,77 @@
+// Finds a repair and proves it. Two ways: move to a later release of a dependency, or let the AI edit the product's own code.
+// Everything happens in a separate copy of the repository, and nothing is accepted until every check in judge() passes.
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { ask, str, arr, obj } = require("./model"), { pick } = require("./own");
+
+const sh = (dir, cmd, args, opt = {}) => execFileSync(cmd, args, { cwd: dir, stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1 << 26, ...opt }).toString();
+const probe = (file, people) => JSON.parse(sh(path.dirname(file), process.execPath, [path.join(__dirname, "probe.js"), file], { input: JSON.stringify(people) }));
+const npm = (dir, ...args) => sh(dir, "npm", [...args, "--no-audit", "--no-fund", "--ignore-scripts"]);
+
+// Everyone the fix is checked on: the developer's setup, this customer, the cause on its own, and every other customer
+function everyone(c, who, cause) {
+  return { "Your own setup": c.ours, [who]: { ...c.ours, ...c.theirs }, "Only the cause": { ...c.ours, ...pick(c.theirs, cause) },
+    ...Object.fromEntries(Object.entries(c.customers || {}).filter(([n]) => n !== who).map(([n, s]) => [n, { ...c.ours, ...s }])) };
+}
+// Compares what everyone saw before with what they see now. Code decides; there is no AI here.
+function judge(before, after, { c, who, cause, screen, wrong }) {
+  const people = everyone(c, who, cause), fail = [], helped = [], also = []; let same = 0;
+  const shares = n => cause.every(k => JSON.stringify(people[n][k]) === JSON.stringify(c.theirs[k]));
+  for (const n of [who, "Only the cause"]) if (after[n][screen].split("\n").some(l => wrong.includes(l) && before[n][screen].split("\n").includes(l))) fail.push(`the wrong text is still on ${screen} for ${n}`);
+  if (after[who][screen] === before[who][screen]) fail.push(`${screen} didn't change for ${who}`);
+  for (const n of Object.keys(people)) for (const w of Object.keys(before[n])) {
+    if (after[n][w] === before[n][w]) { same++; continue; }
+    if (after[n][w].startsWith("Error:") && !before[n][w].startsWith("Error:")) fail.push(`${w} now crashes for ${n}: ${after[n][w].slice(0, 160)}`);
+    else if (!shares(n)) fail.push(`${w} changed for ${n}, who never had this problem. Before:\n${before[n][w]}\nAfter:\n${after[n][w]}`);
+    else if (n === who || n === "Only the cause") { if (w !== screen) also.push(`${w} for ${n}`); }
+    else helped.push(n);
+  }
+  return { ok: !fail.length, fail, helped: [...new Set(helped)], also, same, screens: Object.keys(people).length * Object.keys(before[who]).length, people: Object.keys(people).length };
+}
+// A second opinion on the repaired screen. It can only stop a fix, never approve one that failed judge()
+async function review(c, screen, why, before, after, reference, log) {
+  const v = await ask(`You check repairs to ${c.about || "an app"}. Be brief.`, `Complaint: "${c.complaint}"\nMistake: ${why}\n\nThe customer's screen before the repair:\n${before}\n\nAfter the repair:\n${after}\n\nThe same screen on a setup that always worked:\n${reference}\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself?`, obj({ reasoning: str, mistake_gone: { type: "boolean" } }), log);
+  return v && !v.mistake_gone ? v.reasoning : null;
+}
+const number = v => v.split(".").map(Number), newer = (a, b) => { const x = number(a), y = number(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+// The nearest later release that repairs this customer and changes nothing for anyone else
+async function upgrade(job) {
+  const { c, dir, file, before, say, log } = job, tried = [];
+  for (const dep of c.dependencies || []) {
+    const now = JSON.parse(fs.readFileSync(path.join(dir, "node_modules", dep, "package.json"))).version;
+    const later = [JSON.parse(sh(dir, "npm", ["view", dep, "versions", "--json"]))].flat().filter(v => /^\d+\.\d+\.\d+$/.test(v) && newer(v, now) > 0).sort(newer);
+    say(`${dep} is on ${now}. ${later.length} later releases to try, nearest first.`);
+    for (const v of later.slice(0, 12)) {
+      npm(dir, "install", `${dep}@${v}`, "--save-exact"); const after = probe(file, job.people), check = judge(before, after, job);
+      const doubt = check.ok && await review(c, job.screen, job.why, before[job.who][job.screen], after[job.who][job.screen], after["Your own setup"][job.screen], log); if (doubt) { check.ok = false; check.fail.push(doubt); }
+      tried.push({ what: `${dep} ${v}`, ok: check.ok, why: check.fail[0] }); say(`${dep} ${v}: ${check.ok ? "repairs it, and nobody else's screens change" : check.fail[0].split("\n")[0]}`);
+      if (check.ok) return { kind: "upgrade", title: `Move ${dep} from ${now} to ${v}`, reason: `${dep} ${v} is the first release after ${now} that gets this right.`, after, check, tried };
+    }
+    npm(dir, "install", `${dep}@${now}`, "--save-exact");
+  }
+  return { tried };
+}
+const nearest = (code, find) => { const words = t => new Set(t.match(/\w+/g) || []), f = words(find); return code.split("\n").map(l => [[...words(l)].filter(x => f.has(x)).length, l.trim()]).sort((a, b) => b[0] - a[0])[0][1]; };
+function edit(dir, files, edits) {
+  const code = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")])); if (!edits.length) throw Error("no edit given");
+  for (const { file, find, replace } of edits) { if (!(file in code)) throw Error(`${file} is not one of the files you may change`); const n = find ? code[file].split(find).length - 1 : 0;
+    if (n !== 1) throw Error(`the find text must match ${file} exactly once, and it matched ${n} times. ${n ? "Use a longer piece" : "The closest line is"}: ${nearest(code[file], find)}`); code[file] = code[file].replace(find, () => replace); }
+  for (const f of files) fs.writeFileSync(path.join(dir, f), code[f]);
+}
+// The AI edits only the files the product allows. Up to five tries, each told why the last one failed
+async function patch(job) {
+  const { c, dir, file, before, who, cause, screen, why, say, log } = job, files = c.files || [], tried = []; if (!files.length) return { tried };
+  const original = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")])), restore = () => { for (const f of files) fs.writeFileSync(path.join(dir, f), original[f]); };
+  for (let round = 0; round < 5; round++) {
+    say(round ? `Try ${round + 1}: writing a different fix.` : "Reading the code and writing a fix.");
+    const j = await ask(`You are a forward deployed engineer fixing ${c.about || "an app"}. Fix the root cause with the smallest change. Never special-case one customer, country or currency by name. Be brief.`,
+      `Complaint: "${c.complaint}"\nScreen: ${screen}\nMistake: ${why}\nCause, proved by experiment: it happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nOur setup, correct:\n${before["Your own setup"][screen]}\n\nThe customer's setup, wrong:\n${before[who][screen]}\n\nWrong text:\n${job.wrong.join("\n")}\n\n${files.map(f => `File ${f}:\n${original[f]}`).join("\n\n")}\n${tried.length ? "\nEarlier fixes that failed:\n" + tried.map(t => `${t.what}\nWhy it failed: ${t.why}`).join("\n") + "\nTry a different fix.\n" : ""}\nGive the edits. Each find must be copied exactly from the file and appear in it only once.`,
+      obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0);
+    if (!j) break;
+    try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(c, screen, why, before[who][screen], after[who][screen], after["Your own setup"][screen], log); if (doubt) { check.ok = false; check.fail.push(doubt); }
+      tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? "The fix works, and nobody else's screens change." : `Rejected: ${check.fail[0].split("\n")[0]}`);
+      if (check.ok) return { kind: "patch", title: j.summary.replace(/\.$/, "").slice(0, 70), reason: j.reasoning, edits: j.edits, after, check, tried };
+    } catch (e) { tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: false, why: e.message.slice(0, 400) }); say(`Rejected: ${e.message.split("\n")[0].slice(0, 160)}`); }
+    restore();
+  }
+  restore(); return { tried };
+}
+module.exports = { everyone, judge, upgrade, patch, probe, npm, sh, newer };
