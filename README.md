@@ -74,7 +74,7 @@ With `--ship` in a GitHub repository, it does the rest of the job too. Add these
 npx github:debi910/works-for-them my-product.js --ticket 12 --ship
 ```
 
-Use `--fix` instead to see the repair without changing anything. To have GitHub start it whenever someone adds a label, copy `.github/workflows/engineer.yml` and the issue form next to it, and change the last command. We've run this on the two products in `demo/`, not yet on anyone else's.
+Use `--fix` instead to see the repair without changing anything. To have GitHub start it whenever someone adds a label, copy `.github/workflows/engineer.yml` and the issue form next to it, and change the last command. We've run this label on the clinic and the shop in `demo/`. The engineer has also answered live tickets and drafted repairs for the sales app there. It hasn't run on anyone else's product yet.
 
 ## Check every change for every customer
 
