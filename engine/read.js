@@ -9,7 +9,9 @@ function dayTable(env) { return cached("d" + env.locale + env.timezone + env.now
 function timeTable(env) { return cached("t" + env.locale + env.clock, () => {
   const f = new Intl.DateTimeFormat(env.locale, { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: env.clock === "12h" }), out = [];
   for (let m = 0; m < 1440; m++) out.push([lat(f.format(new Date(m * 6e4))), m]); return out.sort((a, b) => b[0].length - a[0].length); }); }
-function read(line, env) {
+const ok = f => { try { f(); return true; } catch { return false; } };
+const usable = e => cached("e" + [e.locale, e.timezone, e.now, e.clock], () => ({ locale: ok(() => new Intl.NumberFormat(e.locale)) ? e.locale : "en-GB", timezone: ok(() => new Intl.DateTimeFormat("en", { timeZone: e.timezone })) ? e.timezone : "UTC", now: isNaN(new Date(e.now)) ? 0 : e.now, clock: e.clock }));   // another app may name these differently
+function read(line, given) { const env = usable(given);
   let s = lat(line); const days = [], times = [], nums = [];
   for (const [t, i] of dayTable(env)) if (s.includes(t) && !/\d/.test(s[s.indexOf(t) - 1] || "")) { days.push([s.indexOf(t), i]); s = s.replace(t, "#".repeat(t.length)); }
   for (const [t, m] of timeTable(env)) { let k; while ((k = s.indexOf(t)) >= 0) { times.push([k, m]); s = s.slice(0, k) + "~".repeat(t.length) + s.slice(k + t.length); } }

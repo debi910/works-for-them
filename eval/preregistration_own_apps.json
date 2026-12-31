@@ -1,0 +1,11 @@
+{
+ "written": "2026-12-31, before the agent or the plain model saw any of these bugs",
+ "question": "Does the engineer find the cause in apps that have nothing to do with clinics, through the case file a developer would write?",
+ "bugs": "The 6 files in examples/: qs, js-yaml (twice), csv-stringify, papaparse and prettier. Real public bugs, faulty and fixed releases. Two need two settings together.",
+ "true_cause": "The smallest sets of settings where the faulty and fixed releases show different screens, worked out by code (node examples/run.js)",
+ "pass_mark": "At least 5 of 6 right and none wrong",
+ "comparison": "The same model with the same screens but no experiments, reported as it comes. It isn't part of the pass mark.",
+ "model": "gemini-3.5-flash-lite",
+ "runs": "One run. The result is reported whatever it is.",
+ "limits": "Claude, which also built the agent, chose the bugs, wrote the case files and the complaints. Six is a small number. One candidate was dropped before any run: qs 6.9.6 (comma lists with encodeValuesOnly), because one setting alone shows the same text."
+}

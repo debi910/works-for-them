@@ -18,10 +18,10 @@ const others = (app, fixed, customer) => Object.entries(CUSTOMERS).filter(([n]) 
 function checkFix(app, fixed, env, w, found, rest) { const mine = changed(app, fixed, env), hit = rest.filter(o => o.screens.length);
   return { mine, hit, setups: rest.length + 1, runs: (rest.length + 1) * WORKFLOWS.length * 2, same: (rest.length + 1) * WORKFLOWS.length - mine.length - hit.reduce((n, o) => n + o.screens.length, 0),
     holds: app.run(w, pick(env, found)) !== fixed.run(w, pick(env, found)) }; }   // false when the named cause was not the real one
-function issue({ complaint, app, env, w, found, runs, differ, test, way }) { const run = s => app.run(w, s), block = t => "```\n" + t + "\n```", rest = Object.fromEntries(Object.entries(env).filter(([k]) => !found.includes(k)));
-  return { title: `${SCREEN[w]} is wrong with ${cause(found, env)}`, body: `**Customer's words:** "${complaint}"
+function issue({ complaint, app, env, w, found, runs, differ, test, way, say = cause, name = SCREEN[w] }) { const run = s => app.run(w, s), block = t => "```\n" + t + "\n```", rest = Object.fromEntries(Object.entries(env).filter(([k]) => !found.includes(k)));
+  return { title: `${name} is wrong with ${say(found, env)}`, body: `**Customer's words:** "${complaint}"
 
-**Cause:** it breaks with ${cause(found, env)}${found.length > 1 ? ", only when both are on" : ""}. Found after ${runs} app runs, out of ${differ} settings that differ from ours.
+**Cause:** it breaks with ${say(found, env)}${found.length > 1 ? ", only when both are on" : ""}. Found after ${runs} app runs, out of ${differ} settings that differ from ours.
 
 **With only that switched on (broken):**
 ${block(run(pick(env, found)))}

@@ -14,10 +14,10 @@ function source(bug) { // the app's code as this customer runs it
   return s;
 }
 const build = s => { const m = { exports: {} }; new Function("module", "require", s)(m, require); return m.exports; };
-const load = bug => bug.real ? real(bug, "bad") : build(source(bug));
+const load = bug => bug.app ? bug.app : bug.real ? real(bug, "bad") : build(source(bug));
 const pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
 const setup = bug => bug.env || CUSTOMERS[bug.customer], fixedApp = bug => bug.real ? real(bug, "good") : clean;
-const differing = bug => { const c = setup(bug); return Object.keys(c).filter(k => c[k] !== DEFAULTS[k]); };
+const differing = bug => { const c = setup(bug); return Object.keys(c).filter(k => c[k] !== (bug.defaults || DEFAULTS)[k]); };
 function truth(bug) { // smallest sets of settings that make the bug appear
   const app = load(bug), good = fixedApp(bug), env = setup(bug), ks = differing(bug), min = [];
   const shows = s => app.run(bug.workflow, pick(env, s)) !== good.run(bug.workflow, pick(env, s));

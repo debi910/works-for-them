@@ -1,6 +1,6 @@
 // One place that talks to the free model. Tries again when it is busy; every failure is recorded.
 const fs = require("fs"), MODELS = (process.env.MODELS || "gemini-3.5-flash-lite").split(",");
-const KEY = () => fs.readFileSync(process.env.GEMINI_KEY_FILE || "/root/.secrets/gemini", "utf8").trim();   // never stored in this repo
+const KEY = () => process.env.GEMINI_API_KEY || fs.readFileSync(process.env.GEMINI_KEY_FILE || "/root/.secrets/gemini", "utf8").trim();   // never stored in this repo
 const spent = new Set();   // models whose free daily quota is used up
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function ask(system, user, schema, log, temperature = 0) { // tries each free model in turn; every failure is recorded

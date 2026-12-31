@@ -1,8 +1,24 @@
 {
   "name": "works-for-them",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "dependencies": {
+  "bin": {
+    "works-for-them": "bin/works-for-them.js"
+  },
+  "files": [
+    "bin",
+    "engine/*.js",
+    "examples"
+  ],
+  "scripts": {
+    "page": "node build.js",
+    "test": "node build.js && node --test test/*.test.js",
+    "start": "node -e \"require('./test/serve')(8080).then(s=>console.log(s.url))\""
+  },
+  "devDependencies": {
+    "@fontsource/overpass": "^6.0.2",
+    "@fontsource/overpass-mono": "^6.0.2",
     "co1110": "npm:croner@11.1.0",
     "co1120": "npm:croner@11.2.0",
     "cp550": "npm:cron-parser@5.5.0",
@@ -26,6 +42,7 @@
     "dj1114": "npm:dayjs@1.11.4",
     "dj1834": "npm:dayjs@1.8.34",
     "dj1835": "npm:dayjs@1.8.35",
+    "esbuild": "^0.28.2",
     "i2021": "npm:i18next@20.2.1",
     "i2022": "npm:i18next@20.2.2",
     "in3610": "npm:@internationalized/number@3.6.10",
@@ -39,8 +56,21 @@
     "mz0524": "npm:moment-timezone@0.5.24",
     "mz0537": "npm:moment-timezone@0.5.37",
     "mz0538": "npm:moment-timezone@0.5.38",
+    "pp553": "npm:papaparse@^5.5.3",
+    "pp554": "npm:papaparse@^5.5.4",
+    "pr310": "npm:prettier@^3.1.0",
+    "pr311": "npm:prettier@^3.1.1",
+    "puppeteer-core": "^26.3.0",
+    "qs6160": "npm:qs@^6.16.0",
+    "qs6170": "npm:qs@^6.17.0",
+    "st683": "npm:csv-stringify@^6.8.3",
+    "st690": "npm:csv-stringify@^6.9.0",
     "ta204": "npm:timeago.js@2.0.4",
-    "ta205": "npm:timeago.js@2.0.5"
+    "ta205": "npm:timeago.js@2.0.5",
+    "yl3131": "npm:js-yaml@^3.13.1",
+    "yl3140": "npm:js-yaml@^3.14.0",
+    "yl550": "npm:js-yaml@^5.5.0",
+    "yl551": "npm:js-yaml@^5.5.1"
   },
   "overrides": {
     "mz0523": {
@@ -55,16 +85,5 @@
     "mz0538": {
       "moment": "2.29.4"
     }
-  },
-  "devDependencies": {
-    "@fontsource/overpass": "^6.0.2",
-    "@fontsource/overpass-mono": "^6.0.2",
-    "esbuild": "^0.28.2",
-    "puppeteer-core": "^26.3.0"
-  },
-  "scripts": {
-    "build": "node build.js",
-    "test": "node build.js && node --test test/*.test.js",
-    "start": "node -e \"require('./test/serve')(8080).then(s=>console.log(s.url))\""
   }
 }
