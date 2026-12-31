@@ -1,0 +1,20 @@
+name: It doesn't work for us
+description: Tell us what went wrong in your own words. The engineer copies your setup and gets to work.
+title: "It doesn't work for us"
+labels: ["customer"]
+body:
+  - type: dropdown
+    id: product
+    attributes: { label: Which product?, options: [clinic, shop] }
+    validations: { required: true }
+  - type: dropdown
+    id: customer
+    attributes:
+      label: Which customer?
+      description: Clinics first, then shops. All of them are invented.
+      options: [kuwait_physio, tokyo_clinic, sao_paulo_dental, riyadh_vision, la_chiro, berlin_praxis, kolkata_eye_care, paris_kine, auckland_vet, istanbul_derma, new_york_family, kathmandu_care, harbour-market, north-street-books, lodz-ceramics, paper-and-pine]
+    validations: { required: true }
+  - type: textarea
+    id: complaint
+    attributes: { label: What went wrong?, description: "Say it the way you'd say it to a colleague." }
+    validations: { required: true }

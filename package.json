@@ -9,7 +9,8 @@
   "files": [
     "bin",
     "engine/*.js",
-    "examples"
+    "examples",
+    "demo"
   ],
   "scripts": {
     "page": "node build.js",

@@ -1,0 +1,36 @@
+# A customer opens an issue. When someone on the team adds the label "send the engineer", it does the job and opens a pull request.
+# After the merge, it runs the customer's setup on the live code and writes back.
+name: engineer
+on:
+  issues: { types: [labeled] }
+  pull_request: { types: [closed] }
+permissions: { contents: write, issues: write, pull-requests: write }
+concurrency: engineer
+jobs:
+  work:
+    if: github.event_name == 'issues' && github.event.label.name == 'send the engineer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { GITHUB_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", TICKET: "${{ github.event.issue.number }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git config user.name "Works For Them"
+          git config user.email "noreply@github.com"
+          npm install --prefix demo/shop --no-audit --no-fund --ignore-scripts
+          node bin/works-for-them.js demo --ticket "$TICKET" --ship
+  confirm:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'engineer/')
+    runs-on: ubuntu-latest
+    env: { GITHUB_TOKEN: "${{ github.token }}", BRANCH: "${{ github.event.pull_request.head.ref }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.base.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --prefix demo/shop --no-audit --no-fund --ignore-scripts
+          node bin/works-for-them.js demo --ticket "${BRANCH##*-}" --confirm

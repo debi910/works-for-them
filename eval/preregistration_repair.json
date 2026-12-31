@@ -1,0 +1,9 @@
+{
+ "written": "2026-12-31, before this version of the repair step ran on these bugs",
+ "question": "Does the rebuilt repair step (engine/fix.js) repair the product without breaking anything for anyone?",
+ "why_again": "The first version failed on 30 December: 1 of its 9 approved fixes was harmful to two other customers. The new one rejects any fix that changes a screen for a customer who doesn't share the cause, and a person merges every fix.",
+ "bugs": "bugs/fresh.json and bugs/unseen.json, 24 invented bugs. The old repair step ran on them, so they aren't new. t12 was tried once while building this.",
+ "pass_mark": "No harmful fix, and at least 14 of 24 fixed",
+ "model": "gemini-3.5-flash-lite",
+ "runs": "One run"
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // npx github:debi910/works-for-them my-case.js [--issue issue.md] [--fixed fixed-screens.js]
-const path = require("path"), fs = require("fs"), args = process.argv.slice(2), opt = n => { const i = args.indexOf("--" + n); return i < 0 ? null : args.splice(i, 2)[1]; }, issueFile = opt("issue"), fixedFile = opt("fixed"), file = args[0];
+const path = require("path"), fs = require("fs"), args = process.argv.slice(2), flag = n => { const i = args.indexOf("--" + n); if (i >= 0) args.splice(i, 1); return i >= 0; }, ship = flag("ship"), fix = flag("fix") || ship, confirmed = flag("confirm"), opt = n => { const i = args.indexOf("--" + n); return i < 0 ? null : args.splice(i, 2)[1]; }, issueFile = opt("issue"), ticket = opt("ticket"), customer = opt("customer"), complaint = opt("say"), fixedFile = opt("fixed"), file = args[0];
 if (!file || file === "--help") { console.log(`Works For Them: finds the settings that break your app for one customer.
 
   npx github:debi910/works-for-them my-case.js
@@ -16,13 +16,31 @@ my-case.js:
     customers: { Leeds: { currency: "GBP" } },     // optional: others to check a fix against
   };
 
+To let it act, in a git repository on GitHub, add to the file:
+    customers: { harbour: { currency: "KWD" } },   // everyone it must not break
+    files: ["pay.js"],                             // code it may change
+    dependencies: ["qs"],                          // packages it may upgrade
+    canSwitch: { compact: "what they lose" },      // settings it may change on an account
+    switchSetting: (customer, key, value) => {},   // how to change one
+
 Options
+  --customer harbour --say "..."   whose complaint this is, and their words
+  --fix                repair it in a separate copy and show the result, changing nothing
+  --ticket 12          read the complaint from GitHub issue 12
+  --ship               also switch their setting, open the pull request and write back
+  --confirm            after the merge, check their setup on the live code and tell them
   --issue issue.md     save the handoff as a GitHub issue
   --fixed fixed.js     a file exporting { screens } from your fixed version, to check the fix
 
 It uses Gemini's free tier. Put your key in GEMINI_API_KEY, or its file path in GEMINI_KEY_FILE.`); process.exit(file ? 0 : 1); }
 if (!process.env.MODELS) process.env.MODELS = "gemini-3.1-flash-lite,gemini-3.5-flash-lite";
-if (!process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
+if (!confirmed && !process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
+const { act, confirm, field } = require("../engine/act"), github = require("../engine/github");
+// "demo" picks the clinic or the shop named in the GitHub issue
+const product = async () => file !== "demo" ? file : path.join(__dirname, "../demo", field((await github.issue(github.repo(process.cwd()), ticket)).body, "Which product") === "shop" ? "shop" : "clinic", "product.js");
+if (confirmed) { product().then(f => confirm({ file: f, ticket })).then(r => { console.log(r.ok ? "Works on the live code. Told them: " + r.url : "Still broken. Told them: " + r.url); process.exitCode = r.ok ? 0 : 1; }).catch(e => { console.error(e.message); process.exit(1); }); return; }
+if (fix) { const T = { listen: "LISTEN", copy: "COPY THEIR SETUP", find: "FIND THE CAUSE", protect: "PROTECT THE CUSTOMER", repair: "REPAIR IT", prove: "PROVE IT", ship: "SHIP IT", reply: "WRITE BACK" };
+  product().then(f => act({ file: f, ticket, customer, complaint, ship, step: s => console.log("\n" + T[s]), say: t => console.log("  " + t.replace(/\n/g, "\n  ")) })).then(o => { if (o.fix && !ship) console.log("\n" + o.fix.diff); if (process.env.SAVE_RUN) fs.writeFileSync(process.env.SAVE_RUN, JSON.stringify(o, null, 1)); process.exitCode = o.fix && !o.fix.rejected ? 0 : 2; }).catch(e => { console.error(e.message); process.exit(1); }); return; }
 const own = require("../engine/own"), box = t => t.split("\n").map(l => "    " + l).join("\n"), tty = process.stderr.isTTY;
 (async () => { const c = { ...require(path.resolve(file)) }, log = []; if (fixedFile) c.fixed = require(path.resolve(fixedFile)).screens; console.log(`\n"${c.complaint}"\n`); const ks = own.differing(c); console.log(`Their setup differs from yours in ${ks.length} ways: ${ks.join(", ")}`);
   const r = await own.investigate(c, log, (n, all) => tty && process.stderr.write(`\r${n} of ${all} app runs `)); if (tty) process.stderr.write("\r" + " ".repeat(40) + "\r"); console.log(`Ran your app ${r.runs} times.\n`);
