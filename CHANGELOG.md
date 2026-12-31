@@ -38,3 +38,4 @@
 - 31 Dec 2026, 14:09: repairs now go to a bigger model, which can read the code around the fault. Second run on the same tickets: 5 of 5 causes, 5 of 5 repairs. Not a new test.
 - 31 Dec 2026, 14:15: the page has eight tickets to send and a form for your own words. Ticket #16 got a repair that removed the invitation check, so the AI now reads each change and throws such repairs away. Tests: 46.
 - 31 Dec 2026, 14:20: third run on the five tickets, with the check for cheating: 5 of 5 causes, 5 of 5 repairs (`eval/office.json`).
+- 31 Dec 2026, 18:36: one page test failed on GitHub after a README-only change. The test read the clock twice, and when the minute changed in between it expected one bug too many. It now reads the clock once. The page was right.
