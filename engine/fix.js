@@ -13,9 +13,10 @@ function everyone(c, who, cause) {
 }
 // Compares what everyone saw before with what they see now. Code decides; there is no AI here.
 function judge(before, after, { c, who, cause, screen, wrong }) {
-  const people = everyone(c, who, cause), fail = [], helped = [], also = [], look = []; let same = 0;
+  const people = everyone(c, who, cause), fail = [], helped = [], also = [], look = [], stayed = []; let same = 0;
   const shares = n => cause.every(k => JSON.stringify(people[n][k]) !== JSON.stringify(c.ours[k]));   // someone on our own value for part of the cause can't have this problem
-  for (const n of [who, "Only the cause"]) if (after[n][screen].split("\n").some(l => wrong.includes(l) && before[n][screen].split("\n").includes(l))) fail.push(`the wrong text is still on ${screen} for ${n}`);
+  // "wrong" is every line the cause changes, and some of those may be right, such as the customer's own time zone. So a repair must remove at least one, and the rest are listed for the reviewer
+  for (const n of [who, "Only the cause"]) { const on = t => t[n][screen].split("\n"), had = wrong.filter(l => on(before).includes(l)), left = had.filter(l => on(after).includes(l)); if (had.length && left.length === had.length) fail.push(`the wrong text is still on ${screen} for ${n}`); if (n === who) stayed.push(...left); }
   if (after[who][screen] === before[who][screen]) fail.push(`${screen} didn't change for ${who}`);
   for (const n of Object.keys(people)) for (const w of Object.keys(before[n])) {
     if (after[n][w] === before[n][w]) { same++; continue; }
@@ -24,7 +25,7 @@ function judge(before, after, { c, who, cause, screen, wrong }) {
     else if (n === who || n === "Only the cause") { if (w !== screen) also.push(`${w} for ${n}`); }
     else { helped.push(n); look.push({ n, w, a: before[n][w], b: after[n][w] }); }
   }
-  return { ok: !fail.length, fail, helped: [...new Set(helped)], look, also, same, screens: Object.keys(people).length * Object.keys(before[who]).length, people: Object.keys(people).length };
+  return { ok: !fail.length, fail, helped: [...new Set(helped)], look, also, stayed, same, screens: Object.keys(people).length * Object.keys(before[who]).length, people: Object.keys(people).length };
 }
 // A second opinion from the AI. It can only stop a fix, never approve one that failed judge()
 async function review(job, before, after, check) {

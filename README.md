@@ -12,7 +12,7 @@ Open the [live page](https://debi910.github.io/works-for-them/). It needs no key
 
 The best proof that it acts is on GitHub. We filed [ticket #6](https://github.com/debi910/works-for-them/issues/6) and added the label "send the engineer". [GitHub started it](https://github.com/debi910/works-for-them/actions/runs/52886212118), and 27 seconds after the label it had opened [pull request #7](https://github.com/debi910/works-for-them/pull/7) and replied to the customer. The pull request also points out a second clinic with the same problem.
 
-**File your own ticket.** On the page, under "Send it a ticket yourself", pick a complaint and submit it on GitHub. The engineer answers there, usually within ten minutes. You need a GitHub account but no key. There's a limit of 40 tickets a day and 5 per person, so the free AI lasts. We tried it twice on an overloaded free AI: [#11](https://github.com/debi910/works-for-them/issues/11) got the cause and a draft repair in 5 minutes, and [#10](https://github.com/debi910/works-for-them/issues/10) got the cause but no repair in 8. The repair on #11 goes further than it should: it also shows phone users all seven days, which is why a person reviews every draft.
+**File your own ticket.** On the page, under "Send it a ticket yourself", pick a complaint and submit it on GitHub. The engineer answers there, usually within ten minutes. You need a GitHub account but no key. There's a limit of 40 tickets a day and 5 per person, so the free AI lasts. We tried it twice on an overloaded free AI: [#11](https://github.com/debi910/works-for-them/issues/11) got half the cause (the phone, but not that the clinic needs two branches) and a draft repair in 5 minutes, and [#10](https://github.com/debi910/works-for-them/issues/10) got the cause but no repair in 8. The repair on #11 goes further than it should: it also shows phone users all seven days, which is why a person reviews every draft.
 
 [Pull request #8](https://github.com/debi910/works-for-them/pull/8) shows the release check. It is a one-line tidy-up that looks the same on our own setup, and the engineer names the two customers whose calendar it breaks. You can try five changes like it on the front page, where each shop on the street is a customer.
 
@@ -24,7 +24,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 39" and "# fail 0", in about a minute
+npm test     # expected: "# pass 40" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
@@ -134,7 +134,7 @@ flowchart LR
   D --> E[Code: switch only the suspect on, then only the suspect off]
   E --> F{AI: does the mistake follow the suspect?}
   F -- yes --> G[Code: cause, four-screen proof, failing test, GitHub issue]
-  G --> W[Code: tested workaround for the customer]
+  G --> W[Code: a way round it, if one was tested]
   G --> X[AI: write a repair, in a separate copy]
   X --> Y{Code: every screen, every customer. Did it only change what was broken?}
   Y -- no, up to five tries --> X
@@ -148,7 +148,7 @@ flowchart LR
 
 [ARCHITECTURE.md](ARCHITECTURE.md) covers the design, and what happens when the AI is wrong.
 
-The AI reads and judges. Code runs the experiments, so an answer counts only when the mistake appears with just those settings on and disappears with just those settings off.
+The AI reads and judges. Code runs the experiments: the suspect settings alone, and their full setup without them. The AI then says whether the mistake is on each of those screens, and code rejects an answer that contradicts itself or changes nothing. When it adds a second setting, that pair isn't checked again. So "proved" can still be wrong, as it was once in 15.
 
 | Part | File |
 |---|---|
@@ -203,6 +203,19 @@ Answers can change between runs, so we then ran each bug five more times: 29 of 
 
 sql-formatter 15.10.1, the latest release on 31 December 2026, can turn a working Postgres query into one the database refuses. [Someone reported it](https://github.com/sql-formatter-org/sql-formatter/pull/962) and proposed a fix. We put it in a customer's words, ran the tidied query on a real Postgres engine (PGlite), and wrote the pass mark before the run (`eval/preregistration_open_bug.json`). The engineer ran it 116 times and named `denseOperators`, one setting out of seven. That's the setting in the report. It's one bug and one run, and Claude picked it. The case file is `examples/open/report-query.js`.
 
+### Against an engineer
+
+We also asked a much stronger AI (Claude) to play a forward deployed engineer, with the code and a shell, on five of our tickets and the same 15 bugs. Another AI played the customer. Neither saw the answers. **The engineer did better.**
+
+| | Engineer | Works For Them | Customer alone |
+|---|---|---|---|
+| Right cause, 5 tickets | 5 | 4 | 3 |
+| Correct repair, 5 tickets | 5 | 3 | 0 |
+| Right cause, 15 real bugs | 15 | 11 | not tried |
+| Reply the customer preferred, not knowing who wrote it | 4 | 1 | |
+
+It's one run with AIs in roles, not real people, and ours used a free model that sees screens and not code. We rewrote our reply template afterwards and it still lost 4 to 1. The use of this tool isn't that it beats an engineer. It starts by itself on every ticket, and compares every screen for every customer each time. Everything is in `eval/engineer_contest.json`.
+
 ### Repairs
 
 This is the weaker half, and it **failed its pass mark** (no harmful fix, and at least 14 of 24 fixed, in `eval/preregistration_repair.json`). On 24 invented bugs:
@@ -212,6 +225,8 @@ This is the weaker half, and it **failed its pass mark** (no harmful fix, and at
 | 7 | 1 | 13 | 3 |
 
 Six of the 13 were never tried, because the free AI ran out for the day. The harmful one came from a wrong cause. We also restarted the test twice after finding faults in our own checks, and the file says why. So the engineer never merges, and its pull request lists every screen that changed for someone else.
+
+The contest above also showed that one of our checks was too strict: it threw away correct repairs because a harmless line, such as the customer's own time zone, was still on the screen. We fixed that. Replaying the recorded repairs, the new check lets through correct ones for 5 more of the 24 bugs, and no wrong ones. That's a replay on bugs we had already seen, not a new test, so the score above stays.
 
 To run the real-bug test again with your own free key saved in a file:
 
@@ -260,7 +275,7 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 - The free AI can be busy or run out for the day. A second run on ticket #6 gave up for that reason.
 - It finds causes made of one or two settings, not three or more.
 - Its repairs are drafts for a person to read. See the failed test above.
-- The AI doesn't write to customers. We tested that and it failed our pass mark (`eval/dropped/`), so replies are templates filled in by code.
+- The AI doesn't write to customers. We tested that and it failed our pass mark (`eval/dropped/`), so replies are templates filled in by code. A customer (played by an AI) preferred a personal reply 4 times out of 5.
 - A workaround has a cost, such as a different language or time zone, and the page says so. It found one for 12 of its 14 answers, though 6 of those are last resorts that show times in another time zone. To confirm it, the demo compares the screen with the fixed release, which a real team wouldn't have yet.
 
 ## Prior work

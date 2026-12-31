@@ -3,6 +3,14 @@ const fs = require("fs"), os = require("os"), path = require("path"), own = requ
 const FOOT = "\n\n---\n_Written by [Works For Them](https://github.com/debi910/works-for-them), an AI forward deployed engineer. A person decides whether to merge._";
 const block = t => "```\n" + t + "\n```", low = t => t[0].toLowerCase() + t.slice(1), words = c => Object.assign((ks, env) => ks.map(k => { const id = `${k}=${own.show(env[k])}`; return (c.words || {})[id] || (c.words || {})[k] || id; }).join(" and "), { screen: w => (c.words || {})[w] || w }), pretty = n => n.split(/[_-]/).map(x => x[0].toUpperCase() + x.slice(1)).join(" ");
 // "### Which customer?\n\nkuwait_physio" as written by GitHub's issue form
+// The reply says sorry, shows the mistake, and says what to do today. Code fills it in, because replies the AI wrote failed our test
+function reply(out, screen) {
+  const f = out.fix && !out.fix.rejected ? out.fix : null, p = out.protected, was = f ? f.before.theirs.split("\n") : [], now = f ? f.after.theirs.split("\n") : [], gone = was.filter(l => !now.includes(l)), come = now.filter(l => !was.includes(l)), line = l => `"${l.trim()}"`;
+  return [`Hi, we're sorry about this. The fault is in our product, not in anything you did. We copied your setup and saw the same thing: ${low(screen)} goes wrong with ${out.because}.`,
+    gone.length && gone.length === come.length ? `You see ${line(gone.at(-1))}. It should say ${line(come.at(-1))}.` : "",
+    p && p.setting ? `**Today:** we've switched one setting on your account, so it should work again now.${p.cost ? " " + p.cost : ""}` : p ? `**Today:** until the fix is live, please ${p.ask}.` : "**Today:** we don't have a safe way round it yet, so please don't rely on that screen until you hear from us.",
+    "If this has already cost you money or time, tell us here. A person will help you put it right.",
+    f ? `**Next:** we've written a fix and tested it on your setup and ${f.check.people - 3} other customers'. ${out.pr ? `A person is checking it now (#${out.prNumber}), and` : "A person will check it, and"} we'll write again when it's live.` : "**Next:** we haven't got a safe fix yet, so a person on the team is taking it from here."].filter(Boolean).join("\n\n"); }
 const field = (body, name) => ((body || "").split(/^### /m).find(s => s.startsWith(name)) || "").split("\n").slice(1).join("\n").split(/^---$/m)[0].trim();   // stop at a rule, where signatures start
 
 async function act(job) { const product = { ...require(path.resolve(job.file)) }, apps = await open(product.connect); try { if (typeof product.customers === "function") product.customers = await product.customers(apps); return await work({ ...job, product, apps }); } finally { await apps.close(); } }
@@ -13,14 +21,14 @@ async function work({ product, apps, file, customer, complaint, ticket, ship = f
   const tell = async (kind, text, url) => { if (ship && product.tell) try { await product.tell({ kind, customer, text, url }, apps); } catch (e) { say(`Couldn't tell your other apps: ${e.message}`); } };
   const theirs = product.theirs || (product.customers || {})[customer]; complaint = complaint || product.complaint;
   if (!theirs) throw Error(`I don't know the customer "${customer}". Known: ${Object.keys(product.customers || {}).join(", ")}`); if (!complaint) throw Error("There is no complaint to work on.");
-  const who = customer || "This customer", c = { ...product, complaint, theirs, canChange: Object.keys(product.canSwitch || {}) }, name = words(c); Object.assign(out, { customer: who, complaint }); say(`${pretty(who)}: "${complaint}"`);
+  const who = customer || "This customer", c = { ...product, complaint, theirs, canChange: [...Object.keys(product.canSwitch || {}), ...Object.keys(product.canAsk || {})] }, name = words(c); Object.assign(out, { customer: who, complaint }); say(`${pretty(who)}: "${complaint}"`);
   if (complaint.split(/\s+/).length < 4) { say("That isn't enough to go on, so I'm asking what they saw."); out.found = null; out.reply = "Hi, thanks for telling us. What did you see on the screen, and what did you expect to see instead?"; if (ticket && ship) await github.comment(repo, ticket, out.reply + FOOT); return Object.assign(out, { log }); }
   // 2. copy their setup, 3. find the cause
   step("copy"); const ks = own.differing(c); say(`Their setup differs from ours in ${ks.length} ways: ${ks.join(", ")}.`);
   step("find"); const r = await own.investigate(c, log); out.runs = r.runs; if (!r.found) { say("I couldn't find the cause, so I'm not touching anything."); out.found = null; if (ticket && ship) await github.comment(repo, ticket, `I ran the product ${r.runs} times with your settings and couldn't prove what causes this, so I haven't changed anything. A person on the team will take it from here.${FOOT}`); return Object.assign(out, { log }); }
   const w = r.screen, cause = r.found, because = name(cause, theirs); Object.assign(out, { found: cause, screen: w, why: r.why, wrong: r.wrong, because }); say(`Found it after ${r.runs} runs: ${name.screen(w)} breaks with ${because}${cause.length > 1 ? ", only when both are on" : ""}.`);
   // 4. protect the customer now: change a setting on their account if the product lets us, or ask them
-  step("protect"); const slug = `${who}-${cause.join("-")}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"), ask = cause.find(k => (c.canAsk || {})[k]), flip = r.ways[0];
+  step("protect"); const slug = `${who}-${cause.join("-")}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"), ask = r.ways.find(k => (c.canAsk || {})[k]), flip = r.ways.find(k => (c.canSwitch || {})[k]);   // only ways round it that made the wrong text go away
   if (flip && c.switchSetting) { out.protected = { setting: flip, from: theirs[flip], to: c.ours[flip], cost: c.canSwitch[flip] };
     if (ship) { await c.switchSetting(who, flip, c.ours[flip], apps); sh(root, "git", ["add", "-A", path.dirname(rel)]); out.protected.live = !sh(root, "git", ["status", "--porcelain", path.dirname(rel)]).trim();   // nothing to commit: the setting lives in another app, such as a database
       if (!out.protected.live) { sh(root, "git", ["commit", "-qm", `Switch ${flip} to ${own.show(c.ours[flip])} for ${who} until the fix is live${ticket ? `\n\nFor #${ticket}` : ""}`]); sh(root, "git", ["push", "-q", "origin", home]); out.protected.commit = sh(root, "git", ["rev-parse", "HEAD"]).trim(); } await tell("switched", `${pretty(who)}: switched ${flip} to ${own.show(c.ours[flip])} so they can work today.`, out.ticketUrl); }
@@ -53,7 +61,7 @@ async function work({ product, apps, file, customer, complaint, ticket, ship = f
 
 | Check | Result |
 |---|---|
-| Their screen | The wrong text is gone |
+| Their screen | ${k.stayed && k.stayed.length ? `The mistake is gone. These lines also differ from ours and stayed. Are they right? ${k.stayed.map(l => "`" + l + "`").join(", ")}` : "The wrong text is gone"} |
 | New test in \`${path.join(path.dirname(rel), "regressions")}\` | Fails without the fix, passes with it |
 | ${k.people} setups, ${k.screens} screens | ${k.same} exactly the same, ${k.screens - k.same} changed |
 | Customers who never had this problem | No screens changed |${k.helped.length ? `\n| **Please look at these** | Their screens changed too, probably because they had the same problem: ${k.look.map(x => `${name.screen(x.w)} for ${pretty(x.n)}`).join(", ")} |` : ""}${out.protected && out.protected.setting ? `\n\nMerging this also puts \`${flip}\` back on for ${pretty(who)}, which I switched off today.` : ""}
@@ -71,9 +79,8 @@ ${block(fix.after[who][w])}${FOOT}` }); out.pr = pr.html_url; out.prNumber = pr.
   finally { sh(root, "git", ["worktree", "remove", "--force", copy]); }
   // 8. write back to the customer
   step("reply"); const earlier = ticket && ship && !(out.fix && !out.fix.rejected) && await github.fixFor(repo, ticket); if (earlier) { say(`An earlier run already opened a pull request for this ticket, so I'm leaving that and the reply as they are: ${earlier.html_url}`); out.pr = earlier.html_url; return Object.assign(out, { log }); }
-  const p = out.protected, todo = p && p.setting ? `We've switched one setting on your account, so it should work again now.${p.cost ? " " + p.cost : ""}` : p ? `Until the fix is live, please ${p.ask}.` : "";
-  out.reply = [`Hi, thanks for telling us. We copied your setup and saw the same thing: ${low(name.screen(w))} goes wrong with ${because}.`, todo, out.fix && !out.fix.rejected ? `We've written a fix and tested it on your setup and ${out.fix.check.people - 3} other customers'. ${out.pr ? `A person is checking it now (#${out.prNumber}), and` : "A person will check it, and"} we'll write again when it's live.` : "We haven't got a safe fix yet, so a person on the team is taking it from here."].filter(Boolean).join("\n\n");
-  if (ticket && ship) { const mine = (await github.comments(repo, ticket)).find(x => x.body.startsWith("Hi, thanks for telling us. We copied") && x.body.includes(FOOT.trim())), m = await (mine ? github.edit(repo, mine.id, out.reply + FOOT) : github.comment(repo, ticket, out.reply + FOOT)); out.replyUrl = m.html_url; say(`Wrote back to them: ${m.html_url}`); await tell("replied", out.reply, m.html_url); } else say("Reply ready:\n" + out.reply);
+  out.reply = reply(out, name.screen(w));
+  if (ticket && ship) { const mine = (await github.comments(repo, ticket)).find(x => /^Hi, (thanks for telling us|we're sorry about this)\. .*We copied/.test(x.body) && x.body.includes(FOOT.trim())), m = await (mine ? github.edit(repo, mine.id, out.reply + FOOT) : github.comment(repo, ticket, out.reply + FOOT)); out.replyUrl = m.html_url; say(`Wrote back to them: ${m.html_url}`); await tell("replied", out.reply, m.html_url); } else say("Reply ready:\n" + out.reply);
   out.calls = log.filter(l => l.a).length; out.finished = new Date().toISOString(); return Object.assign(out, { log }); }
 
 // After the merge: run their setup on the live code, and tell them only if it really works
@@ -83,4 +90,4 @@ async function confirm({ file, ticket }) { const root = path.dirname(path.resolv
   const back = path.join(dir, test.replace(".test.js", ".restore.json")), product = require(path.resolve(file)); if (ok && fs.existsSync(back)) { const { customer, setting, value } = JSON.parse(fs.readFileSync(back)), apps = await open(product.connect); try { await product.switchSetting(customer, setting, value, apps); } finally { await apps.close(); } }
   if (ok) for (const h of await github.labelled(repo, "heads-up")) if (h.body.includes(`Same problem as #${ticket}.`)) { await github.comment(repo, h.number, `The fix is live, so this should look right now. Tell us here if it doesn't.${FOOT}`); await github.close(repo, h.number); }
   const m = await github.comment(repo, ticket, (ok ? "The fix is live. We ran your setup on the live version and it works. Please try it again, and tell us here if anything still looks wrong." : "The fix was merged, but your setup still fails on the live version. A person on the team is looking at it now.") + FOOT); return { ok, url: m.html_url }; }
-module.exports = { act, confirm, field };
+module.exports = { act, confirm, field, reply };

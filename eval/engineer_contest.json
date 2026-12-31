@@ -1,0 +1,355 @@
+{
+ "what": "One run, 31 December 2026. An AI (Claude) playing a forward deployed engineer, with the code and a shell, against our agent's recorded runs on the same complaints. Another AI played the customer, tried the five tickets without code, then judged both replies without knowing who wrote them. Nobody saw the answers. These are AIs in roles, not real people.",
+ "tickets": [
+  {
+   "ticket": 1,
+   "true_cause": [
+    "currency",
+    "network"
+   ],
+   "engineer": {
+    "cause": [
+     "currency",
+     "network"
+    ],
+    "fix": "correct",
+    "reply": "Hello,\n\nI'm sorry, this was our mistake, not yours. Your connection dropped during the payment, and when our app tried again it sent the wrong amount: KWD 8 instead of KWD 80. The patient was charged once, for KWD 8, so KWD 72 is still owed.\n\nThe rest will not be taken automatically. Please contact the patient, explain that the mistake was ours, and take a separate payment of KWD 72 (not 80) when they agree or at their next visit.\n\nUntil our fix is live, please take card payments only on a stable connection, and check that \"Card charged\" matches the amount before the patient leaves. If you saw \"Connection lost, trying again\" on earlier payments, please check those too, as they may also be short. We have a fix written and tested, and I will tell you when it is live."
+   },
+   "ours": {
+    "cause": [
+     "currency",
+     "network"
+    ],
+    "fix": "correct",
+    "seconds": 25,
+    "where": "#2, #4"
+   },
+   "customer_alone": {
+    "cause": [
+     "currency",
+     "network"
+    ],
+    "working_now": false,
+    "what_i_changed": "On a good connection (network=fast) the card is charged the full 80. Switching to US dollars also charged 80, but that is the wrong money for Kuwait. Neither gets back the 72 I am still owed."
+   },
+   "judged": {
+    "preferred": "engineer",
+    "ours": 2,
+    "engineer": 5,
+    "why": "The engineer tells me exactly how to get my 72 back and to check earlier payments, while Our agent never answers the question I asked."
+   }
+  },
+  {
+   "ticket": 2,
+   "true_cause": [
+    "comma",
+    "interpretNumericEntities"
+   ],
+   "engineer": {
+    "cause": [
+     "comma",
+     "interpretNumericEntities"
+    ],
+    "fix": "correct",
+    "reply": "Hello,\n\nYou're right, and I'm sorry. This is a fault on our side; your products are fine. When a shopper ticks two colours, our search reads \"red,blue\" as one colour with that name, so nothing matches. It happens because two options on your account, short links and special letters in city names, don't work properly together.\n\nWe can get it working before the fix is live by switching off the special letters option for you. Two colours will then work, but city names with special letters will show as codes for now. Would you like us to do that?\n\nWe have written and tested a proper fix that keeps both options on. I will tell you when it is live."
+   },
+   "ours": {
+    "cause": [
+     "comma",
+     "interpretNumericEntities"
+    ],
+    "fix": "correct",
+    "seconds": 15,
+    "where": "#3, #5"
+   },
+   "customer_alone": {
+    "cause": [
+     "comma"
+    ],
+    "working_now": true,
+    "what_i_changed": "Turned comma off (comma=false). Red and blue together now finds 4 products."
+   },
+   "judged": {
+    "preferred": "ours",
+    "ours": 4,
+    "engineer": 3,
+    "why": "Our agent says my shop is already working again; The engineer explains it far better and asks first, but I lose sales until I write back."
+   }
+  },
+  {
+   "ticket": 3,
+   "true_cause": [
+    "clientCount"
+   ],
+   "engineer": {
+    "cause": [
+     "clientCount"
+    ],
+    "fix": "correct",
+    "reply": "Hello,\n\nI'm sorry about this. No clients have been lost: all 5,000 are still in the app. The download stops after the first 1,000 people, and it should have told you so. That is our fault.\n\nPlease don't use that file as your full mailing list, because 4,000 people are missing from it. There is no setting you can change to get the whole list today. We have a fix written and tested that puts everyone in the file. I will tell you when it is live, and then you can download the list again. If your letters have a deadline, tell me the date so we can plan around it."
+   },
+   "ours": {
+    "cause": [
+     "clientCount"
+    ],
+    "fix": "correct",
+    "seconds": 27,
+    "where": "#6, #7"
+   },
+   "customer_alone": {
+    "cause": [
+     "clientCount"
+    ],
+    "working_now": false,
+    "what_i_changed": "Tried the owner role and a different connection speed; still 1000 rows out of 5000. My guess is that it stops at 1000 because we have so many clients, and I can't change that."
+   },
+   "judged": {
+    "preferred": "engineer",
+    "engineer": 4,
+    "ours": 2,
+    "why": "The engineer tells me nobody is lost, not to use that file, and asks about my deadline, though I still have no full list; Our agent just repeats my problem."
+   }
+  },
+  {
+   "ticket": 4,
+   "true_cause": [
+    "timezone"
+   ],
+   "engineer": {
+    "cause": [
+     "timezone"
+    ],
+    "fix": "correct",
+    "reply": "Hello,\n\nI'm sorry, this is our mistake and you did nothing wrong. Nepal's clock is offset by 45 minutes, and our app rounds it to the nearest half hour, so a 9:00 booking is saved as 9:15.\n\nIt affects more than this one booking: your day list, reminders and opening hours are also 15 minutes late. There is no setting that puts it right today, so please tell your patients the correct time yourself, starting with tomorrow's 9:00, and don't rely on the time in the confirmation or reminder.\n\nWe have a fix written and tested. I will tell you when it is live, and we should then check the appointments you have already booked together, in case any still show the later time."
+   },
+   "ours": {
+    "cause": [
+     "timezone"
+    ],
+    "fix": "none",
+    "seconds": 468,
+    "where": "#10"
+   },
+   "customer_alone": {
+    "cause": [
+     "timezone"
+    ],
+    "working_now": false,
+    "what_i_changed": "Fast connection and 12-hour clock did nothing. Setting the time zone to India (Asia/Kolkata) shows 09:00, but we are in Nepal."
+   },
+   "judged": {
+    "preferred": "engineer",
+    "ours": 1,
+    "engineer": 4,
+    "why": "The engineer explains the 15 minutes and what to tell my patients, though I must do the calling; Our agent talks about me, not to me, and leaves me with nothing."
+   }
+  },
+  {
+   "ticket": 5,
+   "true_cause": [
+    "screenWidth",
+    "branches"
+   ],
+   "engineer": {
+    "cause": [
+     "screenWidth",
+     "branches"
+    ],
+    "fix": "correct",
+    "reply": "Hello,\n\nI'm sorry about that. Your second branch's bookings are safe. On narrow screens such as a phone, our week calendar shows only the first branch, which is a mistake on our side.\n\nFor now, please open the week calendar on a computer, where both branches appear. We have a fix written and tested that shows both on your phone too, and I will tell you when it is live."
+   },
+   "ours": {
+    "cause": [
+     "screenWidth"
+    ],
+    "fix": "changes more than it should",
+    "seconds": 294,
+    "where": "#11"
+   },
+   "customer_alone": {
+    "cause": [
+     "screenWidth"
+    ],
+    "working_now": true,
+    "what_i_changed": "Used a wider screen: the computer, or the phone turned sideways (screenWidth=667). Both branches and the whole week appear."
+   },
+   "judged": {
+    "preferred": "engineer",
+    "ours": 1,
+    "engineer": 4,
+    "why": "The engineer says my bookings are safe and to use the computer for now, though it missed that turning the phone sideways works; Our agent is meant for a technician."
+   }
+  }
+ ],
+ "real_bugs": {
+  "engineer": "15 right, 0 wrong",
+  "ours": "11 right, 1 wrong, 3 no answer",
+  "engineer_answers": [
+   {
+    "case": "c01",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "reminder_message",
+    "why": "The day-before rule is off by an hour when the clocks change between send day and visit day (Sat 7 Mar, Toronto): 16:00 not 17:00."
+   },
+   {
+    "case": "c02",
+    "found": [
+     "locale"
+    ],
+    "screen": "take_payment",
+    "why": "For sd-PK the number reader drops the Arabic decimal mark in the amount box, so 1250.50 is read as 125050."
+   },
+   {
+    "case": "c03",
+    "found": [
+     "locale"
+    ],
+    "screen": "import_spreadsheet",
+    "why": "The Estonian date reader rejects some month names written in full (juuni, jaanuar), so those rows are skipped."
+   },
+   {
+    "case": "c04",
+    "found": [
+     "locale",
+     "clock"
+    ],
+    "screen": "todays_appointments",
+    "why": "Arabic (Saudi) morning/evening marks are swapped, and only show with the 12-hour clock."
+   },
+   {
+    "case": "c05",
+    "found": [
+     "now",
+     "locale"
+    ],
+    "screen": "week_calendar",
+    "why": "Dutch week numbering gives week 1 on 30 Dec 2026; the ISO week is 53. Other dates are right."
+   },
+   {
+    "case": "c06",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "monthly_report",
+    "why": "Cairo's clocks change at midnight on 24 Apr 2026, so end of yesterday runs past midnight and the 150 payment is counted on both days."
+   },
+   {
+    "case": "c07",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "reminder_message",
+    "why": "02:30 does not exist in Los Angeles on 8 Mar 2026 (clocks go forward), and the whole night is skipped instead of moved."
+   },
+   {
+    "case": "c08",
+    "found": [
+     "now",
+     "locale"
+    ],
+    "screen": "find_client",
+    "why": "Polish plural is wrong for 12 to 14 hours (13 godziny, should be godzin); only late enough in the day."
+   },
+   {
+    "case": "c09",
+    "found": [
+     "locale"
+    ],
+    "screen": "find_client",
+    "why": "For Kazakh the text library always picks the singular text, whatever the count."
+   },
+   {
+    "case": "c10",
+    "found": [
+     "timezone"
+    ],
+    "screen": "todays_appointments",
+    "why": "The library's time zone data for Amman is out of date: winter shown as +2, but it is +3 all year."
+   },
+   {
+    "case": "c11",
+    "found": [
+     "timezone"
+    ],
+    "screen": "export_spreadsheet",
+    "why": "Half-hour offset is written as +10.5:30 instead of +10:30, so the date is invalid."
+   },
+   {
+    "case": "c12",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "invoice",
+    "why": "The clocks went back on the night of 1 Nov 2026 in Chicago; the stay was 11 real hours but the library counts 10."
+   },
+   {
+    "case": "c13",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "book_appointment",
+    "why": "27 Sep 2026 is the day Auckland's clocks go forward; the 10:00 slot is missed on that day, so it shows no free places."
+   },
+   {
+    "case": "c14",
+    "found": [
+     "now",
+     "timezone"
+    ],
+    "screen": "book_appointment",
+    "why": "Beirut's clocks go forward at midnight on 29 Mar 2026; adding a day to the start of today lands back on today."
+   },
+   {
+    "case": "c15",
+    "found": [
+     "locale"
+    ],
+    "screen": "monthly_report",
+    "why": "For pt-BR the schedule text defaults to a 12-hour clock, although the customer's clock is 24h."
+   }
+  ]
+ },
+ "engineer_seconds_for_all_20": 123,
+ "after_we_rewrote_our_replies": {
+  "what": "A fresh AI customer judged the engineer's replies against our new templates, again without knowing who wrote them. For tickets 4 and 5 our reply had no fix and no way round the problem to offer.",
+  "judged": [
+   {
+    "ticket": 1,
+    "preferred": "engineer",
+    "engineer": 5,
+    "ours": 2
+   },
+   {
+    "ticket": 2,
+    "preferred": "ours",
+    "ours": 4,
+    "engineer": 3
+   },
+   {
+    "ticket": 3,
+    "preferred": "engineer",
+    "engineer": 5,
+    "ours": 2
+   },
+   {
+    "ticket": 4,
+    "preferred": "engineer",
+    "engineer": 5,
+    "ours": 1
+   },
+   {
+    "ticket": 5,
+    "preferred": "engineer",
+    "ours": 1,
+    "engineer": 5
+   }
+  ]
+ }
+}

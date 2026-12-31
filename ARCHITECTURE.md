@@ -50,7 +50,7 @@ flowchart LR
 
 - **What it may touch is listed in the product file:** which files, which packages and which settings. It can't edit anything else.
 - **The repair happens in a separate copy** of the repository, so a rejected try leaves nothing behind.
-- **A repair is rejected** if a screen changes for a customer who doesn't have the cause. If others have it too, a second AI check looks at those screens without knowing which is new. It can only stop a repair, never approve one.
+- **A repair is rejected** if it leaves all of the wrong text in place, or if a screen changes for a customer who doesn't have the cause. If others have it too, a second AI check looks at those screens without knowing which is new. It can only stop a repair, never approve one.
 - **It never merges.** The workflow can open pull requests, and a person decides.
 
 ## Tickets from strangers
