@@ -1,8 +1,13 @@
 name: It doesn't work for us
-description: Tell us what went wrong in your own words. The engineer copies your setup and gets to work.
+description: A live demo. File a ticket as one of our invented customers, and the engineer answers in about a minute.
 title: "It doesn't work for us"
 labels: ["customer"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This starts the real engineer on an invented clinic or shop. It finds the cause, drafts a repair and answers here. The ticket is public, so please don't write anything private.
+        The product has four bugs waiting. Try `kuwait_physio` (a payment), `new_york_family` (the client list), `kathmandu_care` (a booking time) or `istanbul_derma` (the week calendar on a phone).
   - type: dropdown
     id: product
     attributes: { label: Which product?, options: [clinic, shop] }

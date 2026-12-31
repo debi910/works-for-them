@@ -11,7 +11,7 @@ jobs:
     if: github.event_name == 'issues' && github.event.label.name == 'send the engineer'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env: { GITHUB_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", TICKET: "${{ github.event.issue.number }}" }
+    env: { GITHUB_TOKEN: "${{ github.token }}", BOX: "node:22-slim", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", TICKET: "${{ github.event.issue.number }}" }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

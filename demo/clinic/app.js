@@ -16,7 +16,7 @@ function parts(ms, tz) {
 }
 function toUtc(y, m, d, h, min, tz) { // local wall time to an instant
   const want = Date.UTC(y, m - 1, d, h, min); let guess = want;
-  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); }
+  for (let i = 0; i < 3; i++) { const p = parts(guess, tz); guess += Math.round((want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / (HOUR / 2)) * (HOUR / 2); }
   return guess;
 }
 const fmtDate = (ms, env) => new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(ms));
@@ -50,7 +50,7 @@ const W = {
   todays_appointments(env) {
     const cs = clients(env), slots = [[-1, 23, 30], [0, 0, 30], [0, 9, 0], [0, 14, 15], [0, 23, 0], [1, 0, 15]];
     const mine = slots.map(([d, h, m], i) => ({ at: atLocal(env, d, h, m), c: cs[i % cs.length] })).filter(a => localDay(a.at, env) === localDay(nowMs(env), env)).sort((a, b) => a.at - b.at);
-    return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];
+    return [`Appointments for ${fmtDate(nowMs(env), env)}`, ...mine.map(a => `${env.screenWidth < 600 ? fmtTime(a.at, env).slice(0, 5) : fmtTime(a.at, env)}  ${a.c.name}`), `${mine.length} appointments today`];
   },
   invoice(env) { // three services, tax 20%
     const lines = SERVICES.map(([n, p]) => [n, round(p, env)]), sum = round(lines.reduce((a, l) => a + l[1], 0), env);
@@ -95,7 +95,7 @@ const W = {
     const p = parts(nowMs(env), env.timezone), dow = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), first = { monday: 1, sunday: 0, saturday: 6 }[env.weekStart];
     const back = (dow - first + 7) % 7, days = [...Array(7)].map((_, i) => atLocal(env, i - back, 12));
     const shown = env.screenWidth < 600 ? days.filter(d => localDay(d, env) === localDay(nowMs(env), env)) : days;
-    return ["Week calendar", ...shown.map(d => `${fmtDate(d, env)}${localDay(d, env) === localDay(nowMs(env), env) ? "  (today)" : ""}`), `Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}`, ...[...Array(env.branches)].map((_, b) => `Branch ${b + 1}: ${(b + 1) * 4} bookings`), env.screenWidth < 600 ? "Swipe for other days" : ""].filter(Boolean);
+    return ["Week calendar", ...shown.map(d => `${fmtDate(d, env)}${localDay(d, env) === localDay(nowMs(env), env) ? "  (today)" : ""}`), `Open ${fmtTime(atLocal(env, 0, 8), env)} to ${fmtTime(atLocal(env, 0, 18), env)}`, ...[...Array(env.screenWidth < 600 ? 1 : env.branches)].map((_, b) => `Branch ${b + 1}: ${(b + 1) * 4} bookings`), env.screenWidth < 600 ? "Swipe for other days" : ""].filter(Boolean);
   },
 };
 function run(workflow, env) { const e = { ...DEFAULTS, ...env }; try { return W[workflow](e).join("\n"); } catch (err) { return "Something went wrong. Please try again.\n(" + err.message + ")"; } }

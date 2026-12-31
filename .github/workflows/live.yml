@@ -1,0 +1,18 @@
+# Anyone can file a ticket for the invented clinic or shop and get an answer. This job can only read the code and write comments.
+# Code that the AI drafts runs in a container with no network and no keys (engine/box.js). There is a daily limit (engine/live.js).
+name: live ticket
+on: { issues: { types: [opened] } }
+permissions: { contents: read, issues: write }
+jobs:
+  answer:
+    if: contains(github.event.issue.labels.*.name, 'customer') && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: docker pull -q node:22-slim & npm ci --prefix demo/shop --no-audit --no-fund --ignore-scripts && wait
+      - run: git config --global user.name "Works For Them" && git config --global user.email "noreply@github.com" && node engine/live.js
+        env: { BOX: "node:22-slim", GITHUB_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", TICKET: "${{ github.event.issue.number }}", RUN: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }

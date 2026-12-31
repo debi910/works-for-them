@@ -44,7 +44,6 @@ if (job === "check") { const { guard, report, post } = require("../engine/guard"
   (async () => { const rs = []; for (const f of files) rs.push(await guard({ file: f, base: base || "main" })); const shown = rs.filter(r => r.hits.length), text = (shown.length ? shown : rs.slice(0, 1)).map(report).join("\n\n"); console.log(text); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
     if (pr) try { console.log("\nSaid so on the pull request: " + (await post(require("../engine/github").repo(process.cwd()), pr, text)).html_url); } catch (e) { console.log("\nCouldn't comment on the pull request: " + e.message); }
     if (rs.some(r => r.hits.some(h => h.crash))) process.exitCode = 1; })().catch(e => { console.error(e.message); process.exit(1); }); return; }
-if (!process.env.MODELS) process.env.MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-31b-it";   // each has its own free daily limit; a used-up one is skipped
 if (!confirmed && !process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
 const { act, confirm, field } = require("../engine/act"), github = require("../engine/github");
 // "demo" picks the clinic or the shop named in the GitHub issue

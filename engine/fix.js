@@ -1,9 +1,9 @@
 // Finds a repair and proves it. Two ways: move to a later release of a dependency, or let the AI edit the product's own code.
 // Everything happens in a separate copy of the repository, and nothing is accepted until every check in judge() passes.
-const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { ask, str, arr, obj } = require("./model"), { pick } = require("./own");
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { ask, str, arr, obj } = require("./model"), { pick } = require("./own"), { node } = require("./box");
 
 const sh = (dir, cmd, args, opt = {}) => execFileSync(cmd, args, { cwd: dir, stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1 << 26, ...opt }).toString();
-const probe = (file, people) => JSON.parse(sh(path.dirname(file), process.execPath, [path.join(__dirname, "probe.js"), file], { input: JSON.stringify(people) }));
+const probe = (file, people) => JSON.parse(node(path.dirname(file), [path.join(__dirname, "probe.js"), file], JSON.stringify(people)));
 const npm = (dir, ...args) => sh(dir, "npm", [...args, "--no-audit", "--no-fund", "--ignore-scripts"]);
 
 // Everyone the fix is checked on: the developer's setup, this customer, the cause on its own, and every other customer
