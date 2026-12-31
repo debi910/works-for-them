@@ -26,4 +26,5 @@ async function ask(system, user, schema, log, temperature = 0) { // the model th
 }
 const str = { type: "string" }, arr = (items, n) => ({ type: "array", items, maxItems: n });
 const obj = p => ({ type: "object", properties: p, required: Object.keys(p) });
-module.exports = { ask, str, arr, obj };
+const another = model => fails.set(model, (fails.get(model) || 0) + 1);   // next time, start with a different model
+module.exports = { ask, str, arr, obj, another };

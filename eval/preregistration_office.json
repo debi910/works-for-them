@@ -1,0 +1,14 @@
+{
+ "written": "2026-12-31, before the engineer ran on this app",
+ "why": "Debi asked for bigger problems that companies meet every day. Claude picked five that software companies document publicly, and planted each one in an invented sales app that runs on the real csv-parse 7.0.3, jsonwebtoken 9.0.3 and Node.",
+ "limits": "Claude built the engineer, wrote the app, chose the faults and wrote the complaints. This is a demonstration on common problems, not a measurement.",
+ "tickets": [
+  { "customer": "mumbai_motors", "complaint": "Nobody here can sign in. It says to ask our administrator, but that's me, and I can't get in either.", "screen": "Sign in", "cause": ["signIn", "clockAhead"] },
+  { "customer": "munich_tools", "complaint": "We saved our customer list from Excel and your app won't import it.", "screen": "Import contacts", "cause": ["spreadsheet"] },
+  { "customer": "seoul_games", "complaint": "New orders from our shop never arrive in your app.", "screen": "New order", "cause": ["ordersFrom"] },
+  { "customer": "nairobi_farms", "complaint": "We have 2,400 contacts, but your app only has 500 of them and says it's up to date.", "screen": "Contacts", "cause": ["contacts", "plan"] },
+  { "customer": "oslo_energy", "complaint": "I invited our office address, and the link says the invitation isn't for us.", "screen": "Invitation", "cause": ["teamEmails"] }
+ ],
+ "pass_mark": "At least 4 of 5 causes exactly right and none wrong. At least 3 of 5 repairs right for every customer, and none harmful",
+ "runs": "One run each. If the free AI doesn't answer at all, that ticket is run again, and we say so. Results are recorded either way."
+}

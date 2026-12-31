@@ -1,5 +1,5 @@
 // Runs the engineer on any app. The app is a "case file": what the customer said, your settings, their settings, and one function per screen.
-const { agent } = require("./agent"), after = require("./after");
+const { agent } = require("./agent"), { another } = require("./model"), after = require("./after");
 const BASE = { now: "2026-12-15T10:00:00Z", timezone: "UTC", locale: "en-GB", clock: "24h" };   // only used to read dates and amounts when the app has no such setting
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
 const visible = t => t.replace(/\t/g, "⇥").replace(/\ufeff/g, "");
@@ -15,10 +15,11 @@ async function experiments(c, ks, tick = () => {}) { const sets = [[], ...ks.map
 // The app as the agent sees it, with every answer already in hand
 function wrap(c, ks, cache) { const app = { run: (w, env) => visible(cache.get(w + "|" + ks.filter(k => k in env).sort())) };
   return { app, env: pick(c.theirs, ks), defaults: { ...BASE, ...c.ours }, workflows: Object.keys(c.screens), complaint: c.complaint, budget: Infinity, exact: true,
-    role: `You are a forward deployed engineer. A customer says ${c.about || "an app"} misbehaves for them. It works on the developer's default setup. You can only run the app and read its screens; you cannot see its code. Be brief. On screens, ⇥ stands for a tab.` }; }
+    role: `You are a forward deployed engineer. A customer says ${c.about || "an app"} misbehaves for them. It works on the developer's default setup. You can only run the app and read its screens; you cannot see its code. Be brief. On screens, ⇥ stands for a tab. The customer's settings are facts about them, not mistakes. If a setting says how much they have, such as 5000 clients, a screen that shows fewer is missing some, even when it shows more than the developer's.` }; }
 async function investigate(c, log = [], tick) { check(c); const ks = differing(c); if (!ks.length) throw Error("`ours` and `theirs` are the same, so there is nothing to compare."); if (ks.length > 20) throw Error(`${ks.length} settings differ. Please leave out the ones that can't matter, down to 20.`);
   const cache = await experiments(c, ks, tick), runs = cache.size, get = (w, s) => cache.get(w + "|" + [...s].sort()); 
-  const r = await agent(wrap(c, ks, cache), log);
+  let r = await agent(wrap(c, ks, cache), log);
+  if (!r.found && log.some(l => l.a)) { another(log.filter(l => l.a).at(-1).model); r = await agent(wrap(c, ks, cache), log); }   // one second look, with a different model
   if (!r.found) return { found: null, runs, ks };
   const w = r.workflow, f = r.found, L = s => get(w, s).split("\n"), seen = new Set(f.flatMap(k => L(f.filter(x => x !== k)))), then = c.fixed && (await run(c.fixed, w, { ...c.ours, ...pick(c.theirs, f) })).split("\n"), wrong = L(f).filter(l => l.trim() && !seen.has(l) && !(then && then.includes(l)));   // with a fixed version at hand, keep only the lines it changes
   // put one part of the cause back on their full setup: does the wrong text go away? (With a single cause, the proof has shown that already.)

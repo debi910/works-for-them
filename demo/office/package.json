@@ -1,0 +1,8 @@
+{
+  "name": "demo-office",
+  "private": true,
+  "dependencies": {
+    "csv-parse": "7.0.3",
+    "jsonwebtoken": "9.0.3"
+  }
+}
