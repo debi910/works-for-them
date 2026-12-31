@@ -21,6 +21,7 @@ jobs:
           git config user.name "Works For Them"
           git config user.email "noreply@github.com"
           npm install --prefix demo/shop --no-audit --no-fund --ignore-scripts
+          npm install --prefix demo/office --no-audit --no-fund --ignore-scripts
           node bin/works-for-them.js demo --ticket "$TICKET" --ship
   confirm:
     if: github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'engineer/')
@@ -33,4 +34,5 @@ jobs:
         with: { node-version: 22 }
       - run: |
           npm install --prefix demo/shop --no-audit --no-fund --ignore-scripts
+          npm install --prefix demo/office --no-audit --no-fund --ignore-scripts
           node bin/works-for-them.js demo --ticket "${BRANCH##*-}" --confirm

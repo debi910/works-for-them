@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "page": "npm run -s shop && node build.js",
-    "shop": "npm ci --prefix demo/shop --no-audit --no-fund --ignore-scripts --silent",
+    "shop": "npm ci --prefix demo/shop --no-audit --no-fund --ignore-scripts --silent && npm ci --prefix demo/office --no-audit --no-fund --ignore-scripts --silent",
     "test": "npm run -s shop && node build.js && node --test test/*.test.js",
     "start": "node -e \"require('./test/serve')(8080).then(s=>console.log(s.url))\""
   },
