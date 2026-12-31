@@ -22,7 +22,7 @@ async function ask(system, user, schema, log, temperature = 0, strong = false) {
     const x = await (far ? groq(model.slice(5), system, user, schema, temperature) : gemini(model, system, user, schema, temperature)); status = x.status || 200;
     if (x.day) { spent.add(model); log.push({ model, error: "daily limit reached" }); i--; continue; } if (status === 413) { skip.add(model); log.push({ model, error: "question too long for its free limit" }); i--; continue; } if (x.out === undefined) throw Error(status + " " + x.text.slice(0, 160));
     const a = JSON.parse(x.out); log.push({ model, user, a, tokens: x.tokens }); return a;
-  } catch (e) { fails.set(model, n(model) + 1); log.push({ model, error: String(e).slice(0, 220) }); const fresh = left.some(m => m !== model && n(m) < n(model)); await sleep(fresh ? 500 : status === 429 ? 15000 : status === 503 ? Math.min(20000, 1500 * 1.6 ** i) : 1500); } }
+  } catch (e) { fails.set(model, n(model) + 1); log.push({ model, error: String(e).replace(/org_\w+/g, "org").slice(0, 220) }); const fresh = left.some(m => m !== model && n(m) < n(model)); await sleep(fresh ? 500 : status === 429 ? 15000 : status === 503 ? Math.min(20000, 1500 * 1.6 ** i) : 1500); } }
   return null;
 }
 const str = { type: "string" }, arr = (items, n) => ({ type: "array", items, maxItems: n });
