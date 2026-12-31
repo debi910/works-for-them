@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path"), esbuild = require("esbuild"), { source, load, fixedApp, setup, differing, pick, DEFAULTS } = require("./engine/lab"), { hash } = require("./site/model");
 const G = "site/gen", read = f => JSON.parse(fs.readFileSync(f)); fs.rmSync(G, { recursive: true, force: true }); fs.mkdirSync(G, { recursive: true }); fs.rmSync("docs", { recursive: true, force: true }); fs.mkdirSync("docs");
 const SAVED = { r08: "zone", r11: "zone", r12: "zone", r13: "zone", r02: "language" };   // a web page can't change the computer's time zone, and Chrome has no Sindhi, so these screens are saved from Node
-const evals = read("eval/agent_real.json"), plain = read("eval/plain_real.json"), script = read("eval/script_real.json"), demo = read("eval/demo_recordings.json"), pkg = read("package.json").dependencies;
+const evals = read("eval/agent_real.json"), plain = read("eval/plain_real.json"), script = read("eval/script_real.json"), demo = read("eval/demo_recordings.json");
 const cases = [], own = [], after = require("./engine/after");
 // one clinic screen on the real tool, faulty and fixed, running live in the browser
 function liveCode(bug) { const seen = new Set(), { screen } = require("./real/" + bug.id), env = setup(bug); // which files of the tool the screen loads
@@ -29,6 +29,8 @@ exports.bad = app(${JSON.stringify(bad)}); exports.good = app(${JSON.stringify(g
     result: rec.result, plain: of(plain), script: of(script), ticket: bug.id === "t12" ? "https://github.com/debi910/works-for-them/issues/1" : undefined, live: !SAVED[bug.id], saved: SAVED[bug.id], peers: SAVED[bug.id] && after.others(load(bug), fixedApp(bug), bug.customer), recorded: (rec.recorded || "2026-12-30").slice(0, 10), answers: rec.log.filter(l => l.a).map(l => ({ model: l.model, a: l.a, h: hash(l.user) })) });
 }
 fs.writeFileSync(`${G}/cases.json`, JSON.stringify(cases));
+const alone = read("eval/plain_own_apps.json"), head = f => fs.readFileSync(`examples/${f}`, "utf8").match(/Real bug: (.+?), fixed in (.+?)\. (https\S+)/);   // the six bugs run through a case file
+fs.writeFileSync(`${G}/apps.json`, JSON.stringify(read("eval/agent_own_apps.json").map(r => { const [, tool, , link] = head(r.id), c = require("./examples/" + r.id); return { tool, link, about: c.about, complaint: c.complaint, truth: r.true_causes[0].split("+"), result: r.result, plain: alone.find(x => x.id === r.id).result }; })));
 fs.writeFileSync(`${G}/load.js`, `export default { ${cases.map(c => `${c.id}: () => import("./${c.id}.js")`).join(", ")} };\nexport const own = { ${own.map(([id, f]) => `${id}: () => import("./${f}.js")`).join(", ")} };`);
 const swap = { name: "swap", setup(b) {
   b.onResolve({ filter: /^\.\/(lab|model)$/ }, a => a.importer.includes(`${path.sep}engine${path.sep}`) ? { path: path.resolve("site", a.path + ".js") } : undefined);

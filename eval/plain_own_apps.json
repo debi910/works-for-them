@@ -1,0 +1,176 @@
+[
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Negative amounts are treated as text due to formula escaping, so spreadsheet sums ignore them.",
+  "runs": 2,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The totals in our spreadsheet are too high. Money we gave back isn't being taken off.\"\n\nThe customer's settings that differ from the developer's:\ndelimiter=; instead of ,\nheader=true instead of false\nescape_formulas=true instead of false\nquoted_string=true instead of false\nbom=true instead of false\nrecord_delimiter=\r\n instead of \n\n\n<Exported file, developer's setup>\n2026-12-01,Payment,120\n2026-12-03,Refund,-45.5\n2026-12-04,Payment,80\n\n<Exported file, customer's full setup>\n\"date\";\"what\";\"amount\"\r\n\"2026-12-01\";\"Payment\";120\r\n\"2026-12-03\";\"Refund\";'-45.5\r\n\"2026-12-04\";\"Payment\";80\r\n\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The customer's escape_formulas setting causes minus signs at the start of negative numbers (like refunds) to be treated as formula triggers and escaped with a single quote, turning them into text strings instead of numbers in the spreadsheet. This causes spreadsheet sum formulas to ignore the negative refund amounts, making totals too high.",
+     "mistake": "Negative amounts are treated as text due to formula escaping, so spreadsheet sums ignore them.",
+     "screen": "Exported file",
+     "settings": [
+      "escape_formulas"
+     ]
+    },
+    "tokens": 460
+   }
+  ]
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "wrong",
+  "found": [
+   "useTabs",
+   "tabWidth"
+  ],
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation on nested ternary lines",
+  "runs": 2,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"Your tidier leaves a mess in some lines, and our checker rejects the file for mixed indentation.\"\n\nThe customer's settings that differ from the developer's:\nuseTabs=true instead of false\ntabWidth=4 instead of 2\nsemi=false instead of true\nsingleQuote=true instead of false\nprintWidth=100 instead of 80\ntrailingComma=none instead of all\n\n<Tidied code, developer's setup>\nconst message = isError\n  ? `Something went very wrong here: ${error}`\n  : isWarning\n    ? `Please check this before you go: ${warning}`\n    : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n<Tidied code, customer's full setup>\nconst message = isError\n⇥? `Something went very wrong here: ${error}`\n⇥: isWarning\n⇥  ? `Please check this before you go: ${warning}`\n⇥  : 'Everything is fine, nothing to see here'\nfunction total(items) {\n⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n}\n\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The customer's checker rejects the file for mixed indentation, which is caused by the combination of useTabs and tabWidth when formatting nested ternary expressions.",
+     "mistake": "Mixed indentation on nested ternary lines",
+     "screen": "Tidied code",
+     "settings": [
+      "useTabs",
+      "tabWidth"
+     ]
+    },
+    "tokens": 487
+   }
+  ]
+ },
+ {
+  "id": "member-list.js",
+  "result": "wrong",
+  "found": [
+   "quoteChar",
+   "quotes"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O''Brien, Aoife",
+  "runs": 4,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"One of our members keeps getting the name spelled wrong when we download the list and load it back.\"\n\nThe customer's settings that differ from the developer's:\ndelimiter=; instead of ,\nquoteChar=' instead of \"\nquotes=true instead of false\nheader=false instead of true\nnewline=\r\n instead of \n\nescapeFormulae=true instead of false\n\n<Downloaded list, developer's setup>\nName,Note\n\"Khan, Sara\",Prefers mornings\n\"O'Brien, Aoife\",New\n\"Lund, Per\",\n<Downloaded list, customer's full setup>\n'Khan, Sara';'Prefers mornings'\r\n'O\"\"Brien, Aoife';'New'\r\n'Lund, Per';''\n<Uploaded again, developer's setup>\nName / Note\nKhan, Sara / Prefers mornings\nO'Brien, Aoife / New\nLund, Per / \n<Uploaded again, customer's full setup>\nKhan, Sara / Prefers mornings\nO\"\"Brien, Aoife / New\nLund, Per / \n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The customer's quoteChar is set to single quote (') while their data contains names with single quotes like O'Brien. With quotes=true, the app escapes the internal single quote by doubling it (O''Brien), which fails to parse back correctly upon upload.",
+     "mistake": "O''Brien, Aoife",
+     "screen": "Uploaded again",
+     "settings": [
+      "quoteChar",
+      "quotes"
+     ]
+    },
+    "tokens": 450
+   }
+  ]
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Unidentified alias error due to key reordering.",
+  "runs": 4,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The file saves without any warning, but then it refuses to open.\"\n\nThe customer's settings that differ from the developer's:\nindent=4 instead of 2\nsortKeys=true instead of false\nlineWidth=40 instead of 80\nquoteStyle=double instead of single\nforceQuotes=true instead of false\nseqInlineFirst=false instead of true\n\n<Saved file, developer's setup>\nweb: &ref_0\n  region: eu\n  size: 2\napi: *ref_0\ndb:\n  region: us\n  size: 4\n\n<Saved file, customer's full setup>\napi: *ref_0\ndb:\n    region: \"us\"\n    size: 4\nweb: &ref_0\n    region: \"eu\"\n    size: 2\n\n<Opened again, developer's setup>\nweb: eu, size 2\napi: eu, size 2\ndb: us, size 4\n<Opened again, customer's full setup>\nError: unidentified alias \"ref_0\" (1:7)\n\n 1 | api: *ref_0\n-----------^\n 2 | db:\n 3 |     region: \"us\"\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "Sorting keys puts the reference usage before its definition, causing the parser to fail when reopening.",
+     "mistake": "Unidentified alias error due to key reordering.",
+     "screen": "Opened again",
+     "settings": [
+      "sortKeys"
+     ]
+    },
+    "tokens": 443
+   }
+  ]
+ },
+ {
+  "id": "shop-search.js",
+  "result": "wrong",
+  "found": [
+   "comma",
+   "allowDots"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Query string parsing differs due to array serialization and dot notation settings.",
+  "runs": 4,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I tick two colours and the shop tells me nothing matches. With one colour it finds plenty.\"\n\nThe customer's settings that differ from the developer's:\ncomma=true instead of false\ninterpretNumericEntities=true instead of false\nallowDots=true instead of false\nstrictNullHandling=true instead of false\nduplicates=last instead of combine\nparameterLimit=200 instead of 1000\ndepth=2 instead of 5\n\n<Search page, developer's setup>\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n<Search page, customer's full setup>\nColours ticked: red,blue\nBoxes ticked: 1\nHighest price: 50\nSorted by: new\nCity: Leeds\nGift: yes\n<Shared link, developer's setup>\ntags[0]=red&tags[1]=blue&price[max]=50&gift=\n<Shared link, customer's full setup>\ntags=red,blue&price.max=50&gift\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The customer's comma setting serializes multiple array values into a comma-separated string rather than duplicate keys, and allowDots flattens nested object parameters.",
+     "mistake": "Query string parsing differs due to array serialization and dot notation settings.",
+     "screen": "Search page",
+     "settings": [
+      "comma",
+      "allowDots"
+     ]
+    },
+    "tokens": 439
+   }
+  ]
+ },
+ {
+  "id": "site-settings.js",
+  "result": "wrong",
+  "found": [
+   "flowLevel"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "Error: missed comma between flow collection entries at line 1, column 30",
+  "runs": 4,
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I saved the settings for my site, and now the file won't open.\"\n\nThe customer's settings that differ from the developer's:\nindent=4 instead of 2\nflowLevel=0 instead of -1\ncondenseFlow=true instead of false\nsortKeys=true instead of false\nlineWidth=-1 instead of 80\nnoCompatMode=true instead of false\n\n<Saved file, developer's setup>\nname: web\nports:\n  - 80\n  - 443\nowner:\n  team: Site\n  email: site@example.com\n\n<Saved file, customer's full setup>\n{\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\":site@example.com}}\n\n<Opened again, developer's setup>\nname: \"web\"\nports: [80,443]\nowner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n<Opened again, customer's full setup>\nError: missed comma between flow collection entries at line 1, column 30:\n    {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\": ... \n                                 ^\n\nMost differences are normal. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. Leave settings empty if you are not sure.",
+    "a": {
+     "reasoning": "The customer's saved file contains invalid JSON/YAML formatting with misplaced quotes due to specific serialization settings, leading to a parsing error when opened again.",
+     "mistake": "Error: missed comma between flow collection entries at line 1, column 30",
+     "screen": "Opened again",
+     "settings": [
+      "flowLevel"
+     ]
+    },
+    "tokens": 465
+   }
+  ]
+ }
+]

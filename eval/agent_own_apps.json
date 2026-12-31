@@ -1,0 +1,259 @@
+[
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Refund amount is treated as text due to escape formula character",
+  "runs": 44,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The totals in our spreadsheet are too high. Money we gave back isn't being taken off.\"\n\n<Exported file, developer's setup>\n2026-12-01,Payment,120\n2026-12-03,Refund,-45.5\n2026-12-04,Payment,80\n\n<Exported file, customer's full setup>\n\"date\";\"what\";\"amount\"\r\n\"2026-12-01\";\"Payment\";120\r\n\"2026-12-03\";\"Refund\";'-45.5\r\n\"2026-12-04\";\"Payment\";80\r\n\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Exported file, delimiter=; instead of ,\n   now shows: 2026-12-01;Payment;120\n   now shows: 2026-12-03;Refund;-45.5\n   now shows: 2026-12-04;Payment;80\n   no longer shows: 2026-12-01,Payment,120\n   no longer shows: 2026-12-03,Refund,-45.5\n   no longer shows: 2026-12-04,Payment,80\n2. Exported file, header=true instead of false\n   now shows: date,what,amount\n3. Exported file, escape_formulas=true instead of false\n   now shows: 2026-12-03,Refund,'-45.5\n   no longer shows: 2026-12-03,Refund,-45.5\n4. Exported file, quoted_string=true instead of false\n   now shows: \"2026-12-01\",\"Payment\",120\n   now shows: \"2026-12-03\",\"Refund\",-45.5\n   now shows: \"2026-12-04\",\"Payment\",80\n   no longer shows: 2026-12-01,Payment,120\n   no longer shows: 2026-12-03,Refund,-45.5\n   no longer shows: 2026-12-04,Payment,80\n5. Exported file, record_delimiter=\r\n instead of \n\n   now shows: 2026-12-01,Payment,120\r\n   now shows: 2026-12-03,Refund,-45.5\r\n   now shows: 2026-12-04,Payment,80\r\n   no longer shows: 2026-12-01,Payment,120\n   no longer shows: 2026-12-03,Refund,-45.5\n   no longer shows: 2026-12-04,Payment,80\n6. Exported file, delimiter=; instead of , AND header=true instead of false\n   now shows: date;what;amount\n7. Exported file, delimiter=; instead of , AND escape_formulas=true instead of false\n   now shows: 2026-12-03;Refund;'-45.5\n8. Exported file, delimiter=; instead of , AND quoted_string=true instead of false\n   now shows: \"2026-12-01\";\"Payment\";120\n   now shows: \"2026-12-03\";\"Refund\";-45.5\n   now shows: \"2026-12-04\";\"Payment\";80\n9. Exported file, delimiter=; instead of , AND record_delimiter=\r\n instead of \n\n   now shows: 2026-12-01;Payment;120\r\n   now shows: 2026-12-03;Refund;-45.5\r\n   now shows: 2026-12-04;Payment;80\r\n10. Exported file, header=true instead of false AND quoted_string=true instead of false\n   now shows: \"date\",\"what\",\"amount\"\n11. Exported file, header=true instead of false AND record_delimiter=\r\n instead of \n\n   now shows: date,what,amount\r\n12. Exported file, escape_formulas=true instead of false AND quoted_string=true instead of false\n   now shows: \"2026-12-03\",\"Refund\",'-45.5\n13. Exported file, escape_formulas=true instead of false AND record_delimiter=\r\n instead of \n\n   now shows: 2026-12-03,Refund,'-45.5\r\n14. Exported file, quoted_string=true instead of false AND record_delimiter=\r\n instead of \n\n   now shows: \"2026-12-01\",\"Payment\",120\r\n   now shows: \"2026-12-03\",\"Refund\",-45.5\r\n   now shows: \"2026-12-04\",\"Payment\",80\r\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "The customer complains that refunds are not subtracted. In the customer's full setup, the refund amount '-45.5 has a leading single quote due to escape_formulas being enabled, which causes spreadsheet applications to treat the negative number as text rather than a numeric value, ignoring it in totals. Combining delimiter and escape_formulas settings replicates this format.",
+     "mistake": "Refund amount is treated as text due to escape formula character",
+     "screen": "Exported file",
+     "settings": [
+      "delimiter",
+      "escape_formulas"
+     ]
+    },
+    "tokens": 1618
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The totals in our spreadsheet are too high. Money we gave back isn't being taken off.\"\nClaimed mistake: Refund amount is treated as text due to escape formula character\nClaimed cause: delimiter=; and escape_formulas=true\n\nA, developer's setup:\n2026-12-01,Payment,120\n2026-12-03,Refund,-45.5\n2026-12-04,Payment,80\n\n\nB, developer's setup with only the claimed cause switched on:\n2026-12-01;Payment;120\n2026-12-03;Refund;'-45.5\n2026-12-04;Payment;80\n\n\nC, customer's full setup:\n\"date\";\"what\";\"amount\"\r\n\"2026-12-01\";\"Payment\";120\r\n\"2026-12-03\";\"Refund\";'-45.5\r\n\"2026-12-04\";\"Payment\";80\r\n\n\nD, customer's setup with only the claimed cause switched back (delimiter=,, escape_formulas=false):\n\"date\",\"what\",\"amount\"\r\n\"2026-12-01\",\"Payment\",120\r\n\"2026-12-03\",\"Refund\",-45.5\r\n\"2026-12-04\",\"Payment\",80\r\n\n\nE, developer's setup with only delimiter=;:\n2026-12-01;Payment;120\n2026-12-03;Refund;-45.5\n2026-12-04;Payment;80\n\n\nF, developer's setup with only escape_formulas=true:\n2026-12-01,Payment,120\n2026-12-03,Refund,'-45.5\n2026-12-04,Payment,80\n\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "The symptom is that refunds are treated as text due to escape formula character ('-45.5), which prevents them from being subtracted in totals. This symptom occurs when escape_formulas=true, present in screens B, C, and F.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false,
+     "symptom_on_E": false,
+     "symptom_on_F": true
+    },
+    "tokens": 740
+   }
+  ]
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation of tabs and spaces on nested conditional lines.",
+  "runs": 44,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"Your tidier leaves a mess in some lines, and our checker rejects the file for mixed indentation.\"\n\n<Tidied code, developer's setup>\nconst message = isError\n  ? `Something went very wrong here: ${error}`\n  : isWarning\n    ? `Please check this before you go: ${warning}`\n    : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n<Tidied code, customer's full setup>\nconst message = isError\n⇥? `Something went very wrong here: ${error}`\n⇥: isWarning\n⇥  ? `Please check this before you go: ${warning}`\n⇥  : 'Everything is fine, nothing to see here'\nfunction total(items) {\n⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n}\n\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Tidied code, useTabs=true instead of false\n   now shows: ⇥? `Something went very wrong here: ${error}`\n   now shows: ⇥: isWarning\n   now shows: ⇥  ? `Please check this before you go: ${warning}`\n   now shows: ⇥  : \"Everything is fine, nothing to see here\";\n   now shows: ⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n   no longer shows:   ? `Something went very wrong here: ${error}`\n   no longer shows:   : isWarning\n   no longer shows:     ? `Please check this before you go: ${warning}`\n   no longer shows:     : \"Everything is fine, nothing to see here\";\n   no longer shows:   return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n2. Tidied code, tabWidth=4 instead of 2\n   now shows:     ? `Something went very wrong here: ${error}`\n   now shows:     : isWarning\n   now shows:       ? `Please check this before you go: ${warning}`\n   now shows:       : \"Everything is fine, nothing to see here\";\n   now shows:     return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n   no longer shows:   ? `Something went very wrong here: ${error}`\n   no longer shows:   : isWarning\n   no longer shows:     ? `Please check this before you go: ${warning}`\n   no longer shows:     : \"Everything is fine, nothing to see here\";\n   no longer shows:   return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n3. Tidied code, semi=false instead of true\n   now shows:     : \"Everything is fine, nothing to see here\"\n   now shows:   return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n   no longer shows:     : \"Everything is fine, nothing to see here\";\n   no longer shows:   return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n4. Tidied code, singleQuote=true instead of false\n   now shows:     : 'Everything is fine, nothing to see here';\n   no longer shows:     : \"Everything is fine, nothing to see here\";\n5. Tidied code, useTabs=true instead of false AND semi=false instead of true\n   now shows: ⇥  : \"Everything is fine, nothing to see here\"\n   now shows: ⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n6. Tidied code, useTabs=true instead of false AND singleQuote=true instead of false\n   now shows: ⇥  : 'Everything is fine, nothing to see here';\n7. Tidied code, tabWidth=4 instead of 2 AND semi=false instead of true\n   now shows:       : \"Everything is fine, nothing to see here\"\n   now shows:     return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n8. Tidied code, tabWidth=4 instead of 2 AND singleQuote=true instead of false\n   now shows:       : 'Everything is fine, nothing to see here';\n9. Tidied code, semi=false instead of true AND singleQuote=true instead of false\n   now shows:     : 'Everything is fine, nothing to see here'\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "The customer complains of mixed indentation. Comparing the customer's full setup with the default setup, we see both tabs and spaces are used together on lines like '⇥  ?'. Experiment 1 (useTabs=true) changes spaces to tabs but leaves the nested indentation using spaces, resulting in mixed indentation.",
+     "mistake": "Mixed indentation of tabs and spaces on nested conditional lines.",
+     "screen": "Tidied code",
+     "settings": [
+      "useTabs",
+      "tabWidth"
+     ]
+    },
+    "tokens": 1442
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"Your tidier leaves a mess in some lines, and our checker rejects the file for mixed indentation.\"\nClaimed mistake: Mixed indentation of tabs and spaces on nested conditional lines.\nClaimed cause: useTabs=true and tabWidth=4\n\nA, developer's setup:\nconst message = isError\n  ? `Something went very wrong here: ${error}`\n  : isWarning\n    ? `Please check this before you go: ${warning}`\n    : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n\nB, developer's setup with only the claimed cause switched on:\nconst message = isError\n⇥? `Something went very wrong here: ${error}`\n⇥: isWarning\n⇥  ? `Please check this before you go: ${warning}`\n⇥  : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n\nC, customer's full setup:\nconst message = isError\n⇥? `Something went very wrong here: ${error}`\n⇥: isWarning\n⇥  ? `Please check this before you go: ${warning}`\n⇥  : 'Everything is fine, nothing to see here'\nfunction total(items) {\n⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n}\n\n\nD, customer's setup with only the claimed cause switched back (useTabs=false, tabWidth=2):\nconst message = isError\n  ? `Something went very wrong here: ${error}`\n  : isWarning\n    ? `Please check this before you go: ${warning}`\n    : 'Everything is fine, nothing to see here'\nfunction total(items) {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n}\n\n\nE, developer's setup with only useTabs=true:\nconst message = isError\n⇥? `Something went very wrong here: ${error}`\n⇥: isWarning\n⇥  ? `Please check this before you go: ${warning}`\n⇥  : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n⇥return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n\nF, developer's setup with only tabWidth=4:\nconst message = isError\n    ? `Something went very wrong here: ${error}`\n    : isWarning\n      ? `Please check this before you go: ${warning}`\n      : \"Everything is fine, nothing to see here\";\nfunction total(items) {\n    return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "Screen B shows mixed indentation of tabs and spaces on the second nested conditional line, matching the symptom.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false,
+     "symptom_on_E": true,
+     "symptom_on_F": false
+    },
+    "tokens": 913
+   }
+  ]
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O'Brien, Aoife is loaded back as O\"\"Brien, Aoife",
+  "runs": 88,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"One of our members keeps getting the name spelled wrong when we download the list and load it back.\"\n\n<Downloaded list, developer's setup>\nName,Note\n\"Khan, Sara\",Prefers mornings\n\"O'Brien, Aoife\",New\n\"Lund, Per\",\n<Downloaded list, customer's full setup>\n'Khan, Sara';'Prefers mornings'\r\n'O\"\"Brien, Aoife';'New'\r\n'Lund, Per';''\n<Uploaded again, developer's setup>\nName / Note\nKhan, Sara / Prefers mornings\nO'Brien, Aoife / New\nLund, Per / \n<Uploaded again, customer's full setup>\nKhan, Sara / Prefers mornings\nO\"\"Brien, Aoife / New\nLund, Per / \n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Downloaded list, delimiter=; instead of ,\n   now shows: Name;Note\n   now shows: Khan, Sara;Prefers mornings\n   now shows: O'Brien, Aoife;New\n   now shows: Lund, Per;\n   no longer shows: Name,Note\n   no longer shows: \"Khan, Sara\",Prefers mornings\n   no longer shows: \"O'Brien, Aoife\",New\n   no longer shows: \"Lund, Per\",\n2. Downloaded list, quoteChar=' instead of \"\n   now shows: 'Khan, Sara',Prefers mornings\n   now shows: 'O\"\"Brien, Aoife',New\n   now shows: 'Lund, Per',\n   no longer shows: \"Khan, Sara\",Prefers mornings\n   no longer shows: \"O'Brien, Aoife\",New\n   no longer shows: \"Lund, Per\",\n3. Downloaded list, quotes=true instead of false\n   now shows: \"Name\",\"Note\"\n   now shows: \"Khan, Sara\",\"Prefers mornings\"\n   now shows: \"O'Brien, Aoife\",\"New\"\n   now shows: \"Lund, Per\",\"\"\n   no longer shows: Name,Note\n   no longer shows: \"Khan, Sara\",Prefers mornings\n   no longer shows: \"O'Brien, Aoife\",New\n   no longer shows: \"Lund, Per\",\n4. Downloaded list, header=false instead of true\n   no longer shows: Name,Note\n5. Downloaded list, newline=\r\n instead of \n\n   now shows: Name,Note\r\n   now shows: \"Khan, Sara\",Prefers mornings\r\n   now shows: \"O'Brien, Aoife\",New\r\n   no longer shows: Name,Note\n   no longer shows: \"Khan, Sara\",Prefers mornings\n   no longer shows: \"O'Brien, Aoife\",New\n6. Downloaded list, delimiter=; instead of , AND quoteChar=' instead of \"\n   now shows: 'O\"\"Brien, Aoife';New\n7. Downloaded list, delimiter=; instead of , AND quotes=true instead of false\n   now shows: \"Name\";\"Note\"\n   now shows: \"Khan, Sara\";\"Prefers mornings\"\n   now shows: \"O'Brien, Aoife\";\"New\"\n   now shows: \"Lund, Per\";\"\"\n8. Downloaded list, delimiter=; instead of , AND newline=\r\n instead of \n\n   now shows: Name;Note\r\n   now shows: Khan, Sara;Prefers mornings\r\n   now shows: O'Brien, Aoife;New\r\n9. Downloaded list, quoteChar=' instead of \" AND quotes=true instead of false\n   now shows: 'Name','Note'\n   now shows: 'Khan, Sara','Prefers mornings'\n   now shows: 'O\"\"Brien, Aoife','New'\n   now shows: 'Lund, Per',''\n10. Downloaded list, quoteChar=' instead of \" AND newline=\r\n instead of \n\n   now shows: 'Khan, Sara',Prefers mornings\r\n   now shows: 'O\"\"Brien, Aoife',New\r\n11. Downloaded list, quotes=true instead of false AND newline=\r\n instead of \n\n   now shows: \"Name\",\"Note\"\r\n   now shows: \"Khan, Sara\",\"Prefers mornings\"\r\n   now shows: \"O'Brien, Aoife\",\"New\"\r\n12. Uploaded again, quoteChar=' instead of \"\n   now shows: O\"\"Brien, Aoife / New\n   no longer shows: O'Brien, Aoife / New\n13. Uploaded again, header=false instead of true\n   no longer shows: Name / Note\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "The customer uses single quotes and semicolons instead of commas and double quotes, causing O'Brien's name to be incorrectly parsed with double quotes when uploaded back.",
+     "mistake": "O'Brien, Aoife is loaded back as O\"\"Brien, Aoife",
+     "screen": "Uploaded again",
+     "settings": [
+      "delimiter",
+      "quoteChar"
+     ]
+    },
+    "tokens": 1367
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"One of our members keeps getting the name spelled wrong when we download the list and load it back.\"\nClaimed mistake: O'Brien, Aoife is loaded back as O\"\"Brien, Aoife\nClaimed cause: delimiter=; and quoteChar='\n\nA, developer's setup:\nName / Note\nKhan, Sara / Prefers mornings\nO'Brien, Aoife / New\nLund, Per / \n\nB, developer's setup with only the claimed cause switched on:\nName / Note\nKhan, Sara / Prefers mornings\nO\"\"Brien, Aoife / New\nLund, Per / \n\nC, customer's full setup:\nKhan, Sara / Prefers mornings\nO\"\"Brien, Aoife / New\nLund, Per / \n\nD, customer's setup with only the claimed cause switched back (delimiter=,, quoteChar=\"):\nKhan, Sara / Prefers mornings\nO'Brien, Aoife / New\nLund, Per / \n\nE, developer's setup with only delimiter=;:\nName / Note\nKhan, Sara / Prefers mornings\nO'Brien, Aoife / New\nLund, Per / \n\nF, developer's setup with only quoteChar=':\nName / Note\nKhan, Sara / Prefers mornings\nO\"\"Brien, Aoife / New\nLund, Per / \n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "Screen B and Screen F both show the exact symptom of the name being rendered as O\"\"Brien, Aoife due to the quoteChar settings, matching the customer's reported issue and claimed cause.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false,
+     "symptom_on_E": false,
+     "symptom_on_F": true
+    },
+    "tokens": 544
+   }
+  ]
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The file saves without any warning, but then it refuses to open.\"\n\n<Saved file, developer's setup>\nweb: &ref_0\n  region: eu\n  size: 2\napi: *ref_0\ndb:\n  region: us\n  size: 4\n\n<Saved file, customer's full setup>\napi: *ref_0\ndb:\n    region: \"us\"\n    size: 4\nweb: &ref_0\n    region: \"eu\"\n    size: 2\n\n<Opened again, developer's setup>\nweb: eu, size 2\napi: eu, size 2\ndb: us, size 4\n<Opened again, customer's full setup>\nError: unidentified alias \"ref_0\" (1:7)\n\n 1 | api: *ref_0\n-----------^\n 2 | db:\n 3 |     region: \"us\"\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Saved file, indent=4 instead of 2\n   now shows:     region: eu\n   now shows:     size: 2\n   now shows:     region: us\n   now shows:     size: 4\n   no longer shows:   region: eu\n   no longer shows:   size: 2\n   no longer shows:   region: us\n   no longer shows:   size: 4\n2. Saved file, forceQuotes=true instead of false\n   now shows:   region: 'eu'\n   now shows:   region: 'us'\n   no longer shows:   region: eu\n   no longer shows:   region: us\n3. Saved file, indent=4 instead of 2 AND forceQuotes=true instead of false\n   now shows:     region: 'eu'\n   now shows:     region: 'us'\n4. Saved file, quoteStyle=double instead of single AND forceQuotes=true instead of false\n   now shows:   region: \"eu\"\n   now shows:   region: \"us\"\n5. Opened again, sortKeys=true instead of false\n   now shows: Error: unidentified alias \"ref_0\" (1:7)\n   now shows: \n   now shows:  1 | api: *ref_0\n   now shows: -----------^\n   now shows:  2 | db:\n   now shows:  3 |   region: us\n   no longer shows: web: eu, size 2\n   no longer shows: api: eu, size 2\n   no longer shows: db: us, size 4\n6. Opened again, indent=4 instead of 2 AND sortKeys=true instead of false\n   now shows:  3 |     region: us\n7. Opened again, sortKeys=true instead of false AND forceQuotes=true instead of false\n   now shows:  3 |   region: 'us'\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "Sorting the keys alphabetically places the api block before the web block where the anchor ref_0 is defined, causing an unidentified alias error when reopening.",
+     "mistake": "Error: unidentified alias \"ref_0\"",
+     "screen": "Opened again",
+     "settings": [
+      "sortKeys"
+     ]
+    },
+    "tokens": 964
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"The file saves without any warning, but then it refuses to open.\"\nClaimed mistake: Error: unidentified alias \"ref_0\"\nClaimed cause: sortKeys=true\n\nA, developer's setup:\nweb: eu, size 2\napi: eu, size 2\ndb: us, size 4\n\nB, developer's setup with only the claimed cause switched on:\nError: unidentified alias \"ref_0\" (1:7)\n\n 1 | api: *ref_0\n-----------^\n 2 | db:\n 3 |   region: us\n\nC, customer's full setup:\nError: unidentified alias \"ref_0\" (1:7)\n\n 1 | api: *ref_0\n-----------^\n 2 | db:\n 3 |     region: \"us\"\n\nD, customer's setup with only the claimed cause switched back (sortKeys=false):\nweb: eu, size 2\napi: eu, size 2\ndb: us, size 4\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "Symptom is the error regarding the unidentified alias ref_0 caused by sorting keys, which puts references before definitions in YAML. Screen B shows the error, Screen C shows the error, while A and D successfully render the configuration.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false
+    },
+    "tokens": 457
+   }
+  ]
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Colours ticked as a single comma-separated string rather than array indexes fails to parse correctly on the backend, resulting in no matches.",
+  "runs": 116,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I tick two colours and the shop tells me nothing matches. With one colour it finds plenty.\"\n\n<Search page, developer's setup>\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n<Search page, customer's full setup>\nColours ticked: red,blue\nBoxes ticked: 1\nHighest price: 50\nSorted by: new\nCity: Leeds\nGift: yes\n<Shared link, developer's setup>\ntags[0]=red&tags[1]=blue&price[max]=50&gift=\n<Shared link, customer's full setup>\ntags=red,blue&price.max=50&gift\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Search page, strictNullHandling=true instead of false\n   now shows: Gift: yes\n   no longer shows: Gift: \n2. Search page, duplicates=last instead of combine\n   now shows: Sorted by: new\n   no longer shows: Sorted by: price | new\n3. Search page, comma=true instead of false AND interpretNumericEntities=true instead of false\n   now shows: Colours ticked: red,blue\n   now shows: Boxes ticked: 1\n4. Shared link, comma=true instead of false\n   now shows: tags=red,blue&price[max]=50&gift=\n   no longer shows: tags[0]=red&tags[1]=blue&price[max]=50&gift=\n5. Shared link, allowDots=true instead of false\n   now shows: tags[0]=red&tags[1]=blue&price.max=50&gift=\n   no longer shows: tags[0]=red&tags[1]=blue&price[max]=50&gift=\n6. Shared link, strictNullHandling=true instead of false\n   now shows: tags[0]=red&tags[1]=blue&price[max]=50&gift\n   no longer shows: tags[0]=red&tags[1]=blue&price[max]=50&gift=\n7. Shared link, comma=true instead of false AND allowDots=true instead of false\n   now shows: tags=red,blue&price.max=50&gift=\n8. Shared link, comma=true instead of false AND strictNullHandling=true instead of false\n   now shows: tags=red,blue&price[max]=50&gift\n9. Shared link, allowDots=true instead of false AND strictNullHandling=true instead of false\n   now shows: tags[0]=red&tags[1]=blue&price.max=50&gift\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "The customer complains that ticking two colors yields no matches, whereas the developer setup handles it using array indices in the query parameters. Experiment 3 shows that enabling comma parsing matches the customer's comma-separated format for colors and boxes.",
+     "mistake": "Colours ticked as a single comma-separated string rather than array indexes fails to parse correctly on the backend, resulting in no matches.",
+     "screen": "Search page",
+     "settings": [
+      "comma",
+      "interpretNumericEntities"
+     ]
+    },
+    "tokens": 965
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I tick two colours and the shop tells me nothing matches. With one colour it finds plenty.\"\nClaimed mistake: Colours ticked as a single comma-separated string rather than array indexes fails to parse correctly on the backend, resulting in no matches.\nClaimed cause: comma=true and interpretNumericEntities=true\n\nA, developer's setup:\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n\nB, developer's setup with only the claimed cause switched on:\nColours ticked: red,blue\nBoxes ticked: 1\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n\nC, customer's full setup:\nColours ticked: red,blue\nBoxes ticked: 1\nHighest price: 50\nSorted by: new\nCity: Leeds\nGift: yes\n\nD, customer's setup with only the claimed cause switched back (comma=false, interpretNumericEntities=false):\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: new\nCity: Leeds\nGift: yes\n\nE, developer's setup with only comma=true:\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n\nF, developer's setup with only interpretNumericEntities=true:\nColours ticked: red | blue\nBoxes ticked: 2\nHighest price: 50\nSorted by: price | new\nCity: Leeds\nGift: \n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "The symptom is that ticking two colors results in a no matches message. Screen B reproduces the comma-separated string behavior (Colours: red,blue) showing the symptom. Screen C is the customer's full setup which also shows it. Screens D, E, and F do not reproduce the exact symptom as either the colors are separated by pipes or only one flag is toggled.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false,
+     "symptom_on_E": false,
+     "symptom_on_F": false
+    },
+    "tokens": 647
+   }
+  ]
+ },
+ {
+  "id": "site-settings.js",
+  "result": "right",
+  "found": [
+   "flowLevel",
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "The file formatting produces an invalid syntax error when opened again due to flowLevel and condenseFlow settings.",
+  "runs": 88,
+  "ways": [],
+  "log": [
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I saved the settings for my site, and now the file won't open.\"\n\n<Saved file, developer's setup>\nname: web\nports:\n  - 80\n  - 443\nowner:\n  team: Site\n  email: site@example.com\n\n<Saved file, customer's full setup>\n{\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\":site@example.com}}\n\n<Opened again, developer's setup>\nname: \"web\"\nports: [80,443]\nowner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n<Opened again, customer's full setup>\nError: missed comma between flow collection entries at line 1, column 30:\n    {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\": ... \n                                 ^\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Saved file, indent=4 instead of 2\n   now shows:     - 80\n   now shows:     - 443\n   now shows:     team: Site\n   now shows:     email: site@example.com\n   no longer shows:   - 80\n   no longer shows:   - 443\n   no longer shows:   team: Site\n   no longer shows:   email: site@example.com\n2. Saved file, flowLevel=0 instead of -1\n   now shows: {name: web, ports: [80, 443], owner: {team: Site, email: site@example.com}}\n   no longer shows: name: web\n   no longer shows: ports:\n   no longer shows:   - 80\n   no longer shows:   - 443\n   no longer shows: owner:\n   no longer shows:   team: Site\n   no longer shows:   email: site@example.com\n3. Saved file, flowLevel=0 instead of -1 AND condenseFlow=true instead of false\n   now shows: {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\":site@example.com}}\n4. Opened again, sortKeys=true instead of false\n   now shows: owner: {\"email\":\"site@example.com\",\"team\":\"Site\"}\n   no longer shows: owner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n5. Opened again, flowLevel=0 instead of -1 AND condenseFlow=true instead of false\n   now shows: Error: missed comma between flow collection entries at line 1, column 30:\n   now shows:     {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\": ... \n   now shows:                                  ^\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+    "a": {
+     "reasoning": "Experiment 5 shows the exact syntax error reported by the customer when flowLevel and condenseFlow are set to values that break the JSON/YAML parser output.",
+     "mistake": "The file formatting produces an invalid syntax error when opened again due to flowLevel and condenseFlow settings.",
+     "screen": "Opened again",
+     "settings": [
+      "flowLevel",
+      "condenseFlow"
+     ]
+    },
+    "tokens": 980
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "user": "Complaint: \"I saved the settings for my site, and now the file won't open.\"\nClaimed mistake: The file formatting produces an invalid syntax error when opened again due to flowLevel and condenseFlow settings.\nClaimed cause: flowLevel=0 and condenseFlow=true\n\nA, developer's setup:\nname: \"web\"\nports: [80,443]\nowner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n\nB, developer's setup with only the claimed cause switched on:\nError: missed comma between flow collection entries at line 1, column 30:\n    {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\": ... \n                                 ^\n\nC, customer's full setup:\nError: missed comma between flow collection entries at line 1, column 30:\n    {\"name\":web\", ports\":[80,443]\", owner\":{\"team\":Site\", email\": ... \n                                 ^\n\nD, customer's setup with only the claimed cause switched back (flowLevel=-1, condenseFlow=false):\nname: \"web\"\nports: [80,443]\nowner: {\"email\":\"site@example.com\",\"team\":\"Site\"}\n\nE, developer's setup with only flowLevel=0:\nname: \"web\"\nports: [80,443]\nowner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n\nF, developer's setup with only condenseFlow=true:\nname: \"web\"\nports: [80,443]\nowner: {\"team\":\"Site\",\"email\":\"site@example.com\"}\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+    "a": {
+     "reasoning": "Setup B and C show the exact syntax error due to the claimed cause, while D, E, and F do not show this symptom.",
+     "symptom_on_B": true,
+     "symptom_on_C": true,
+     "symptom_on_D": false,
+     "symptom_on_E": false,
+     "symptom_on_F": false
+    },
+    "tokens": 612
+   }
+  ]
+ }
+]
