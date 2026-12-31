@@ -1,0 +1,12 @@
+{
+ "written": "2026-12-31, before the engineer ran on this bug",
+ "bug": "Day.js 1.11.23, the latest release on npm today. Reported on 29 December 2026 by someone else: https://github.com/iamkun/dayjs/issues/3463",
+ "how_we_chose_it": "Claude searched for recent open reports in tools with many settings, and took the first one that needs two settings at once and that it could reproduce with the real package. Claude wrote the booking tool, the salons and the complaint. The report's title names both settings, so this is one example and not a measurement.",
+ "product": "examples/day-sheet",
+ "customer": "riyadh-salon",
+ "complaint": "Our day sheet says there are no bookings today, but we have customers coming in all afternoon.",
+ "right_cause": "language and offset, only when both are on. We checked all 64 combinations of the six settings that differ, and no smaller set breaks the day sheet",
+ "right_repair": "The day sheet lists today's bookings for riyadh-salon and cairo-barber, and nothing changes for the other three salons",
+ "pass_mark": "The cause is exactly language and offset. The repair is judged separately",
+ "runs": "One run, finding the cause and drafting a repair. If the AI service doesn't answer, that is recorded and the run is repeated. The result is recorded either way."
+}
