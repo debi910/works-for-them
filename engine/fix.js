@@ -61,9 +61,14 @@ const short = t => { t = t.replace(/\.$/, ""); return t.length <= 72 ? t : t.sli
 const nearest = (code, find) => { const words = t => new Set(t.match(/\w+/g) || []), f = words(find); return code.split("\n").map(l => [[...words(l)].filter(x => f.has(x)).length, l.trim()]).sort((a, b) => b[0] - a[0])[0][1]; };
 function edit(dir, files, edits) {
   const code = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")])); if (!edits.length) throw Error("no edit given");
-  const slash = t => t.replace(/[\b]/g, "\\b").replace(/\f/g, "\\f");   // the model writes \\b in code as \b, which JSON reads as a control character
-  for (const { file, find, replace } of edits.map(e => ({ ...e, find: slash(e.find), replace: slash(e.replace) }))) { if (!(file in code)) throw Error(`${file} is not one of the files you may change`); const n = find ? code[file].split(find).length - 1 : 0;
-    if (n !== 1) throw Error(`the find text must match ${file} exactly once, and it matched ${n} times. ${n ? "Use a longer piece" : "The closest line is"}: ${nearest(code[file], find)}`); code[file] = code[file].replace(find, () => replace); }
+  for (const e of edits) {
+    if (!(e.file in code)) throw Error(`${e.file} is not one of the files you may change`);
+    // exact match first. Models often drop a backslash or change spacing, so then allow for that, if only one place fits
+    const src = code[e.file], loose = e.find.replace(/[\b]/g, "\\b").split(/(\\+|\s+)/).map((x, i) => i % 2 ? (x[0] === "\\" ? "\\\\+" : "\\s+") : x.replace(/[.*+?^${}()|[\]]/g, "\\$&")).join("");
+    const exact = e.find ? src.split(e.find).length - 1 : 0, near = !exact && e.find ? [...src.matchAll(new RegExp(loose, "g"))] : [], n = exact || near.length;
+    if (n !== 1) throw Error(`the find text must match ${e.file} exactly once, and it matched ${n} times. ${n ? "Use a longer piece" : "The closest line is"}: ${nearest(src, e.find)}`);
+    const doubled = !exact && /\\\\/.test(near[0][0]), text = doubled ? e.replace.replace(/[\b]/g, "\\b").replace(/\\+/g, "\\\\") : e.replace; code[e.file] = src.replace(exact ? e.find : near[0][0], () => text);
+  }
   for (const f of files) fs.writeFileSync(path.join(dir, f), code[f]);
 }
 // The AI edits only the files the product allows. Up to five tries, each told why the last one failed
@@ -84,4 +89,4 @@ async function patch(job) {
   }
   restore(); return { tried };
 }
-module.exports = { everyone, judge, upgrade, patch, probe, npm, sh, newer };
+module.exports = { edit, everyone, judge, upgrade, patch, probe, npm, sh, newer };
