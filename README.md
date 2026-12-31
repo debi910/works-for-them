@@ -1,6 +1,6 @@
 # Works For Them
 
-**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It reads the ticket, copies their setup, proves which settings break the product, protects the customer today, writes the fix and its test, checks every customer, opens the pull request and writes back. You decide whether to merge.
+**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It reads the ticket, copies their setup, proves which settings break the product, protects the customer today, writes the fix and its test, checks every customer, opens the pull request and writes back. You decide whether to merge. On every later change, it runs your product with every customer's settings and says who would break.
 
 ![The first screen: the engineer has fixed the payment in Kuwait and opened a pull request](media/home.png)
 
@@ -11,6 +11,8 @@ A receptionist in Kuwait charges 80 dinars and only 8 leaves the card. Support t
 Open the [live page](https://debi910.github.io/works-for-them/). It needs no key and no sign-in. The first screen replays the engineer working two real tickets in under a minute, with the faulty and the fixed product both running in your browser. Press **Merge the fix** at the end.
 
 The best proof that it acts is on GitHub. We filed [ticket #6](https://github.com/debi910/works-for-them/issues/6) and added the label "send the engineer". [GitHub started it](https://github.com/debi910/works-for-them/actions/runs/52886212118), and 27 seconds after the label it had opened [pull request #7](https://github.com/debi910/works-for-them/pull/7) and replied to the customer. The pull request also points out a second clinic with the same problem.
+
+[Pull request #8](https://github.com/debi910/works-for-them/pull/8) shows the release check. It is a one-line tidy-up that looks the same on our own setup, and the engineer names the two customers whose calendar it breaks. You can try five changes like it on the page.
 
 Further down the page, **Send the engineer** runs the experiments step by step. They run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
 
@@ -70,6 +72,42 @@ npx github:debi910/works-for-them my-product.js --ticket 12 --ship
 
 Use `--fix` instead to see the repair without changing anything. To have GitHub start it whenever someone adds a label, copy `.github/workflows/engineer.yml` and the issue form next to it, and change the last command. We've run this on the two products in `demo/`, not yet on anyone else's.
 
+## Check every change for every customer
+
+```bash
+npx github:debi910/works-for-them check my-product.js --base main
+```
+
+It runs the old and the new code with each customer's settings, lists everyone who would see something different, and names the settings behind it. It needs no key, because there's no AI in it. For our clinic that's 12 customers, 10 screens and 1,700 runs in about 3 seconds. `.github/workflows/release-check.yml` does it on every pull request.
+
+It can't tell a break from an improvement. It shows what changes for whom, and flags the changes you wouldn't see on your own setup.
+
+## Connect your other apps
+
+The product file can use any app that speaks [MCP](https://modelcontextprotocol.io), such as a database, Sentry, Linear or Slack:
+
+```js
+  connect: {
+    database: { command: "npx", args: ["-y", "@bytebase/dbhub@2.9.0"], env: { DSN: "$DATABASE_URL" } },
+    sentry: { url: "https://mcp.sentry.dev/mcp", token: "SENTRY_TOKEN" },   // the name of a secret, never the secret
+  },
+  customers: async ({ database }) => { /* read their real settings */ },
+  switchSetting: async (customer, key, value, { database }) => { /* change one, put back after the merge */ },
+  tell: async ({ kind, customer, text, url }, apps) => { /* pass on what the engineer did */ },
+```
+
+`demo/shop/connected.js` is a working example on Postgres. We tested that, one hosted-style server and GitHub. We haven't tried Sentry, Linear or Slack. The AI never sees these connections, so a ticket can't talk it into using one.
+
+## Let Claude use it
+
+Claude can write code for you. This tells it who that code breaks.
+
+```bash
+claude mcp add engineer -- npx github:debi910/works-for-them mcp my-product.js
+```
+
+It gets four tools: `who_breaks`, `find_cause`, `see_screen` and `list_customers`. Any app that speaks MCP can use them. Claude Code connects to it, and our tests call each tool except `find_cause` through MCP. We haven't measured how much it helps Claude.
+
 ## How it works
 
 | Step | Who does it | What it really does |
@@ -82,7 +120,9 @@ Use `--fix` instead to see the repair without changing anything. To have GitHub 
 | Prove it | Code | Writes a test that must fail before and pass after, and compares every screen for every customer |
 | Open the pull request | Code | Cause, proof, before and after, and what to look at twice |
 | Write back | Code | Replies on the ticket. After the merge, runs their setup on the live code and replies again |
+| Warn the others | Code | Opens a heads-up for each customer who has the same problem and hasn't complained |
 | Decide | You | Nothing merges by itself |
+| Guard | Code | Checks every later change for every customer |
 
 ```mermaid
 flowchart LR
@@ -114,6 +154,8 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 | Loads each faulty or fixed app, and works out the true cause for scoring | `engine/lab.js` |
 | Works a ticket from start to finish | `engine/act.js` |
 | Writes a repair, and rejects it if it touches anyone else | `engine/fix.js` |
+| Compares two versions for every customer, with no AI | `engine/compare.js`, `engine/guard.js` |
+| Connects to other apps, and lets Claude call the engineer | `engine/connect.js`, `engine/serve.js` |
 | Issues, pull requests and replies | `engine/github.js`, `.github/workflows/engineer.yml` |
 | Workaround, handoff issue and fix check on the page (no AI) | `engine/after.js` |
 | Reads dates, times and amounts in any language | `engine/read.js` |
@@ -208,6 +250,7 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 
 - It experiments on a copy, never on live customer data. The one thing it changes for a customer is a setting you allowed.
 - When its checks disagree, it says it couldn't find the cause.
+- The free AI can be busy or run out for the day. A second run on ticket #6 gave up for that reason.
 - It finds causes made of one or two settings, not three or more.
 - Its repairs are drafts for a person to read. See the failed test above.
 - The AI doesn't write to customers. We tested that and it failed our pass mark (`eval/dropped/`), so replies are templates filled in by code.

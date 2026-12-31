@@ -53,6 +53,24 @@ flowchart LR
 - **A repair is rejected** if a screen changes for a customer who doesn't have the cause. If others have it too, a second AI check looks at those screens without knowing which is new. It can only stop a repair, never approve one.
 - **It never merges.** The workflow can open pull requests, and a person decides.
 
+## The release check
+
+Finding a cause needs an AI, because only a reader can say which change on a screen is *wrong*. Comparing two versions doesn't: any difference is a fact. So `engine/compare.js` has no AI in it.
+
+1. Run every screen for every customer on the old and the new code.
+2. For each customer who sees a difference that our own setup doesn't show, switch on their settings one at a time, then in pairs, until the difference appears. That names the cause.
+
+The page runs this same file in the browser.
+
+## Other apps
+
+`engine/connect.js` is a small MCP client (local programs and hosted servers), and `engine/serve.js` is an MCP server.
+
+- **Only the product file calls connected apps.** The AI has no access to them, and customer text never becomes a command.
+- **A connected program gets a short list of environment variables**, so it never sees the engineer's own keys (`test/act.test.js`).
+- **A setting switched in another app is put back after the merge.** The pull request carries a small file that says what to restore, so a person reviews that too.
+- **The tools that Claude can call only read.** They can't open a pull request or change a customer's account.
+
 ## When something goes wrong
 
 | What goes wrong | What happens | Where to see it |
@@ -68,6 +86,7 @@ flowchart LR
 | A workaround doesn't really work | It is dropped unless the customer's screen matches the fixed release | `engine/after.js` |
 | A repair changes something for an unaffected customer | Rejected, and the AI gets up to five tries | `engine/fix.js` |
 | A repair changes something for a customer who shares the cause | The pull request says "Please look at these" | [Pull request #7](https://github.com/debi910/works-for-them/pull/7) |
+| The AI goes quiet on a second run | It leaves the earlier pull request and reply as they are. The first version overwrote the reply, so we fixed that | `test/act.test.js` |
 | No repair passes | It opens no pull request and gives the team the proof | `engine/act.js` |
 | A free model has used up its day | It moves on to the next one | `engine/model.js` |
 | **The cause is wrong, and so is the repair** | **Not always caught.** It approved 1 harmful repair in 24 invented bugs (u07). A person reading the pull request is the last check | `eval/repair_invented.json` |
