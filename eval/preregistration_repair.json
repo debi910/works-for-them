@@ -5,5 +5,6 @@
  "bugs": "bugs/fresh.json and bugs/unseen.json, 24 invented bugs. The old repair step ran on them, so they aren't new. t12 was tried once while building this.",
  "pass_mark": "No harmful fix, and at least 14 of 24 fixed",
  "model": "gemini-3.5-flash-lite",
- "runs": "One run"
+ "runs": "One run",
+ "restart": "Stopped after 3 bugs (u01 to u03): none fixed, none harmed. Two faults in our checks: it rejected good fixes that also repaired customers in another time zone, and it couldn't apply edits containing \\\\b. Both changed, then the run started again from the beginning with the same pass mark. The three saved results are in eval/dropped/repair_first_try.json."
 }

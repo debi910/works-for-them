@@ -20,5 +20,8 @@ module.exports = {
   issue: (r, n) => api("GET", `repos/${r}/issues/${n}`),
   comment: (r, n, body) => api("POST", `repos/${r}/issues/${n}/comments`, { body }),
   label: (r, n, labels) => api("POST", `repos/${r}/issues/${n}/labels`, { labels }),
-  pull: (r, pr) => api("POST", `repos/${r}/pulls`, pr),
+  pull: async (r, pr) => {   // a second run on the same ticket updates its pull request
+    const [open] = await api("GET", `repos/${r}/pulls?state=open&head=${r.split("/")[0]}:${encodeURIComponent(pr.head)}`);
+    return open ? api("PATCH", `repos/${r}/pulls/${open.number}`, { title: pr.title, body: pr.body }) : api("POST", `repos/${r}/pulls`, pr);
+  },
 };

@@ -18,6 +18,8 @@
     "start": "node -e \"require('./test/serve')(8080).then(s=>console.log(s.url))\""
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2",
     "@fontsource/overpass": "^6.0.2",
     "@fontsource/overpass-mono": "^6.0.2",
     "co1110": "npm:croner@11.1.0",
@@ -63,6 +65,7 @@
     "pr311": "npm:prettier@^3.1.1",
     "puppeteer-core": "^26.3.0",
     "qs6160": "npm:qs@^6.16.0",
+    "qs6163": "npm:qs@^6.16.3",
     "qs6170": "npm:qs@^6.17.0",
     "st683": "npm:csv-stringify@^6.8.3",
     "st690": "npm:csv-stringify@^6.9.0",

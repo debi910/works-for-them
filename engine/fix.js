@@ -13,8 +13,8 @@ function everyone(c, who, cause) {
 }
 // Compares what everyone saw before with what they see now. Code decides; there is no AI here.
 function judge(before, after, { c, who, cause, screen, wrong }) {
-  const people = everyone(c, who, cause), fail = [], helped = [], also = []; let same = 0;
-  const shares = n => cause.every(k => JSON.stringify(people[n][k]) === JSON.stringify(c.theirs[k]));
+  const people = everyone(c, who, cause), fail = [], helped = [], also = [], look = []; let same = 0;
+  const shares = n => cause.every(k => JSON.stringify(people[n][k]) !== JSON.stringify(c.ours[k]));   // someone on our own value for part of the cause can't have this problem
   for (const n of [who, "Only the cause"]) if (after[n][screen].split("\n").some(l => wrong.includes(l) && before[n][screen].split("\n").includes(l))) fail.push(`the wrong text is still on ${screen} for ${n}`);
   if (after[who][screen] === before[who][screen]) fail.push(`${screen} didn't change for ${who}`);
   for (const n of Object.keys(people)) for (const w of Object.keys(before[n])) {
@@ -22,14 +22,22 @@ function judge(before, after, { c, who, cause, screen, wrong }) {
     if (after[n][w].startsWith("Error:") && !before[n][w].startsWith("Error:")) fail.push(`${w} now crashes for ${n}: ${after[n][w].slice(0, 160)}`);
     else if (!shares(n)) fail.push(`${w} changed for ${n}, who never had this problem. Before:\n${before[n][w]}\nAfter:\n${after[n][w]}`);
     else if (n === who || n === "Only the cause") { if (w !== screen) also.push(`${w} for ${n}`); }
-    else helped.push(n);
+    else { helped.push(n); look.push({ n, w, a: before[n][w], b: after[n][w] }); }
   }
-  return { ok: !fail.length, fail, helped: [...new Set(helped)], also, same, screens: Object.keys(people).length * Object.keys(before[who]).length, people: Object.keys(people).length };
+  return { ok: !fail.length, fail, helped: [...new Set(helped)], look, also, same, screens: Object.keys(people).length * Object.keys(before[who]).length, people: Object.keys(people).length };
 }
-// A second opinion on the repaired screen. It can only stop a fix, never approve one that failed judge()
-async function review(c, screen, why, before, after, reference, log) {
-  const v = await ask(`You check repairs to ${c.about || "an app"}. Be brief.`, `Complaint: "${c.complaint}"\nMistake: ${why}\n\nThe customer's screen before the repair:\n${before}\n\nAfter the repair:\n${after}\n\nThe same screen on a setup that always worked:\n${reference}\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself?`, obj({ reasoning: str, mistake_gone: { type: "boolean" } }), log);
-  return v && !v.mistake_gone ? v.reasoning : null;
+// A second opinion from the AI. It can only stop a fix, never approve one that failed judge()
+async function review(job, before, after, check) {
+  const { c, screen, why, who, log } = job, role = `You check repairs to ${c.about || "an app"}. Be brief.`;
+  const v = await ask(role, `Complaint: "${c.complaint}"\nMistake: ${why}\n\nThe customer's screen before the repair:\n${before[who][screen]}\n\nAfter the repair:\n${after[who][screen]}\n\nThe same screen on a setup that always worked:\n${after["Your own setup"][screen]}\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself?`, obj({ reasoning: str, mistake_gone: { type: "boolean" } }), log);
+  if (!v) return "the AI didn't answer when asked to check the repair"; if (!v.mistake_gone) return "the mistake is still there: " + v.reasoning.slice(0, 300); if (!check.look.length) return null;
+  // customers who may have the same problem changed too: compare both versions without saying which one is the repair
+  const pairs = check.look.slice(0, 10).map((x, i) => ({ ...x, first: i % 2 ? x.b : x.a, second: i % 2 ? x.a : x.b }));
+  const j = await ask(role, `Two versions of the app differ. One of them has this mistake for some customers: ${why} (reported as: "${c.complaint}")\n\n${pairs.map((x, i) => `Case ${i + 1}, ${x.w}, for a customer with ${Object.entries(job.people[x.n]).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")}\nfirst:\n${x.first}\nsecond:\n${x.second}`).join("\n\n")}\n\nFor each case, judge by that customer's own settings which version of the screen is right.`,
+    obj({ cases: arr(obj({ case: { type: "integer" }, reasoning: str, right: { type: "string", enum: ["first", "second", "both", "unsure"] } }), 10) }), log);
+  if (!j) return "the AI didn't answer when asked to check the other customers";
+  for (const x of j.cases) { const p = pairs[x.case - 1]; if (p && x.right === (x.case % 2 ? "first" : "second")) return `it breaks ${p.w} for ${p.n}, which was right before: ${x.reasoning.slice(0, 250)}`; }
+  return null;
 }
 const number = v => v.split(".").map(Number), newer = (a, b) => { const x = number(a), y = number(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 // The nearest later release that repairs this customer and changes nothing for anyone else
@@ -41,7 +49,7 @@ async function upgrade(job) {
     say(`${dep} is on ${now}. ${later.length} later releases to try, nearest first.`);
     for (const v of later.slice(0, 12)) {
       npm(dir, "install", `${dep}@${v}`, "--save-exact"); const after = probe(file, job.people), check = judge(before, after, job);
-      const doubt = check.ok && await review(c, job.screen, job.why, before[job.who][job.screen], after[job.who][job.screen], after["Your own setup"][job.screen], log); if (doubt) { check.ok = false; check.fail.push(doubt); }
+      const doubt = check.ok && await review(job, before, after, check); if (doubt) { check.ok = false; check.fail.push(doubt); }
       tried.push({ what: `${dep} ${v}`, ok: check.ok, why: check.fail[0] }); say(`${dep} ${v}: ${check.ok ? "repairs it, and nobody else's screens change" : check.fail[0].split("\n")[0]}`);
       if (check.ok) return { kind: "upgrade", title: `Move ${dep} from ${now} to ${v}`, reason: `${dep} ${v} is the first release after ${now} that gets this right.`, after, check, tried };
     }
@@ -49,10 +57,12 @@ async function upgrade(job) {
   }
   return { tried };
 }
+const short = t => { t = t.replace(/\.$/, ""); return t.length <= 72 ? t : t.slice(0, 72).replace(/\s+\S*$/, ""); };
 const nearest = (code, find) => { const words = t => new Set(t.match(/\w+/g) || []), f = words(find); return code.split("\n").map(l => [[...words(l)].filter(x => f.has(x)).length, l.trim()]).sort((a, b) => b[0] - a[0])[0][1]; };
 function edit(dir, files, edits) {
   const code = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")])); if (!edits.length) throw Error("no edit given");
-  for (const { file, find, replace } of edits) { if (!(file in code)) throw Error(`${file} is not one of the files you may change`); const n = find ? code[file].split(find).length - 1 : 0;
+  const slash = t => t.replace(/[\b]/g, "\\b").replace(/\f/g, "\\f");   // the model writes \\b in code as \b, which JSON reads as a control character
+  for (const { file, find, replace } of edits.map(e => ({ ...e, find: slash(e.find), replace: slash(e.replace) }))) { if (!(file in code)) throw Error(`${file} is not one of the files you may change`); const n = find ? code[file].split(find).length - 1 : 0;
     if (n !== 1) throw Error(`the find text must match ${file} exactly once, and it matched ${n} times. ${n ? "Use a longer piece" : "The closest line is"}: ${nearest(code[file], find)}`); code[file] = code[file].replace(find, () => replace); }
   for (const f of files) fs.writeFileSync(path.join(dir, f), code[f]);
 }
@@ -66,9 +76,9 @@ async function patch(job) {
       `Complaint: "${c.complaint}"\nScreen: ${screen}\nMistake: ${why}\nCause, proved by experiment: it happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nOur setup, correct:\n${before["Your own setup"][screen]}\n\nThe customer's setup, wrong:\n${before[who][screen]}\n\nWrong text:\n${job.wrong.join("\n")}\n\n${files.map(f => `File ${f}:\n${original[f]}`).join("\n\n")}\n${tried.length ? "\nEarlier fixes that failed:\n" + tried.map(t => `${t.what}\nWhy it failed: ${t.why}`).join("\n") + "\nTry a different fix.\n" : ""}\nGive the edits. Each find must be copied exactly from the file and appear in it only once.`,
       obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0);
     if (!j) break;
-    try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(c, screen, why, before[who][screen], after[who][screen], after["Your own setup"][screen], log); if (doubt) { check.ok = false; check.fail.push(doubt); }
+    try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(job, before, after, check); if (doubt) { check.ok = false; check.fail.push(doubt); }
       tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? "The fix works, and nobody else's screens change." : `Rejected: ${check.fail[0].split("\n")[0]}`);
-      if (check.ok) return { kind: "patch", title: j.summary.replace(/\.$/, "").slice(0, 70), reason: j.reasoning, edits: j.edits, after, check, tried };
+      if (check.ok) return { kind: "patch", title: short(j.summary), reason: j.reasoning, edits: j.edits, after, check, tried };
     } catch (e) { tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: false, why: e.message.slice(0, 400) }); say(`Rejected: ${e.message.split("\n")[0].slice(0, 160)}`); }
     restore();
   }

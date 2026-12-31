@@ -4,7 +4,7 @@ const FOOT = "\n\n---\n_Written by [Works For Them](https://github.com/debi910/w
 const block = t => "```\n" + t + "\n```", low = t => t[0].toLowerCase() + t.slice(1), words = c => Object.assign((ks, env) => ks.map(k => { const id = `${k}=${own.show(env[k])}`; return (c.words || {})[id] || id; }).join(" and "), { screen: w => (c.words || {})[w] || w }), pretty = n => n.split(/[_-]/).map(x => x[0].toUpperCase() + x.slice(1)).join(" ");
 const clean = () => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; return e; };
 // "### Which customer?\n\nkuwait_physio" as written by GitHub's issue form
-const field = (body, name) => ((body || "").split(/^### /m).find(s => s.startsWith(name)) || "").split("\n").slice(1).join("\n").trim();
+const field = (body, name) => ((body || "").split(/^### /m).find(s => s.startsWith(name)) || "").split("\n").slice(1).join("\n").split(/^---$/m)[0].trim();   // stop at a rule, where signatures start
 
 async function act({ file, customer, complaint, ticket, ship = false, say = () => {}, step = () => {} }) {
   const root = sh(path.dirname(path.resolve(file)), "git", ["rev-parse", "--show-toplevel"]).trim(), rel = path.relative(root, path.resolve(file)), home = sh(root, "git", ["rev-parse", "--abbrev-ref", "HEAD"]).trim(), repo = ticket || ship ? github.repo(root) : null, log = [], out = { started: new Date().toISOString(), repo, ticket };
@@ -54,7 +54,7 @@ async function act({ file, customer, complaint, ticket, ship = false, say = () =
 | Their screen | The wrong text is gone |
 | New test in \`${path.join(path.dirname(rel), "regressions")}\` | Fails without the fix, passes with it |
 | ${k.people} setups, ${k.screens} screens | ${k.same} exactly the same, ${k.screens - k.same} changed |
-| Customers who never had this problem | No screens changed |${k.helped.length ? `\n| Also repaired | ${k.helped.map(pretty).join(", ")} |` : ""}${out.protected && out.protected.setting ? `\n\nMerging this also puts \`${flip}\` back on for ${pretty(who)}, which I switched off today.` : ""}
+| Customers who never had this problem | No screens changed |${k.helped.length ? `\n| **Please look at these** | Their screens changed too, probably because they had the same problem: ${k.look.map(x => `${name.screen(x.w)} for ${pretty(x.n)}`).join(", ")} |` : ""}${out.protected && out.protected.setting ? `\n\nMerging this also puts \`${flip}\` back on for ${pretty(who)}, which I switched off today.` : ""}
 
 **Before, on their setup**
 ${block(job.before[who][w])}

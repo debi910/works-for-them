@@ -1,0 +1,138 @@
+[
+ {
+  "id": "u01",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "wrong",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\\n  },\",\"replace\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.",
+    "ok": false,
+    "why": "reminder_message changed for sao_paulo_dental, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 19:30.\nQueued qua., 9 de dez. de 2026 22:30\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 16:30.\nQueued qua., 9 de dez. de 2026 22:30; reminder_message changed for berlin_praxis, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 15:30.\nQueued Sa., 24. Okt. 2026 11:00\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 16:30.\nQueued Sa., 24. Okt. 2026 11:00; reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\",\"replace\":\"return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\"}]",
+    "ok": false,
+    "why": "reminder_message changed for sao_paulo_dental, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 19:30.\nQueued qua., 9 de dez. de 2026 22:30\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 16:30.\nQueued qua., 9 de dez. de 2026 22:30; reminder_message changed for berlin_praxis, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 15:30.\nQueued Sa., 24. Okt. 2026 11:00\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 16:30.\nQueued Sa., 24. Okt. 2026 11:00; reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\",\"replace\":\"return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${fmtTime(at, env)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\"}]",
+    "ok": false,
+    "why": "reminder_message changed for sao_paulo_dental, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 19:30.\nQueued qua., 9 de dez. de 2026 22:30\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 16:30.\nQueued qua., 9 de dez. de 2026 22:30; reminder_message changed for berlin_praxis, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 15:30.\nQueued Sa., 24. Okt. 2026 11:00\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 16:30.\nQueued Sa., 24. Okt. 2026 11:00; reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.phone}` : \\\"Email (client has no phone number)\\\", `Hello ${c.name}, this is a reminder of your appointment on ${fmtDate(at, env)} at ${c.phone ? fmtTime(at, env) : new Date(at).toISOString().slice(11, 16)}.`, `Queued ${fmtDate(nowMs(env), env)} ${fmtTime(nowMs(env), env)}`];\\n  },\",\"replace\":\"reminder_message(env) { // sent the day before; clients without a phone get an email instead\\n    const c = clients(env)[1], at = atLocal(env, 1, 16, 30);\\n    return [c.phone ? `SMS to ${c.",
+    "ok": false,
+    "why": "reminder_message changed for sao_paulo_dental, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 19:30.\nQueued qua., 9 de dez. de 2026 22:30\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 16:30.\nQueued qua., 9 de dez. de 2026 22:30; reminder_message changed for berlin_praxis, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 15:30.\nQueued Sa., 24. Okt. 2026 11:00\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 16:30.\nQueued Sa., 24. Okt. 2026 11:00; reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"new Date(at).toISOString().slice(11, 16)\",\"replace\":\"fmtTime(at, env)\"}]",
+    "ok": false,
+    "why": "reminder_message changed for sao_paulo_dental, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 19:30.\nQueued qua., 9 de dez. de 2026 22:30\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on qui., 10 de dez. de 2026 at 16:30.\nQueued qua., 9 de dez. de 2026 22:30; reminder_message changed for berlin_praxis, who never had this problem. Before:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 15:30.\nQueued Sa., 24. Okt. 2026 11:00\nAfter:\nEmail (client has no phone number)\nHello Émile Roy, this is a reminder of your appointment on So., 25. Okt. 2026 at 16:30.\nQueued Sa., 24. Okt. 2026 11:00; reminder_message changed for auckland_vet, who never had this problem. Before:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 03:30.\nQueued Tue, 1 Dec 2026 11:30 pm\nAfter:\nEmail (client has no phone number)\nHello Ben Cole, this is a reminder of your appointment on Wed, 2 Dec 2026 at 04:30 pm.\nQueued Tue, 1 Dec 2026 11:30 pm"
+   }
+  ]
+ },
+ {
+  "id": "u02",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \\\"i\\\").test(c.name));\",\"replace\":\"const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(target.name, \\\"i\\\").test(c.name));\"}]",
+    "ok": false,
+    "why": "the find text must match app.js exactly once, and it matched 0 times. The closest line is: const cs = clients(env), target = cs[cs.length - 1], hits = cs.filter(c => new RegExp(`\\\\b${target.name}\\\\b`, \"i\").test(c.name));"
+   }
+  ]
+ },
+ {
+  "id": "u03",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));\",\"replace\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(first));\"}]",
+    "ok": false,
+    "why": "monthly_report changed for sao_paulo_dental, who never had this problem. Before:\nReport for novembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00\nAfter:\nReport for dezembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00; monthly_report changed for new_york_family, who never had this problem. Before:\nReport for September 2026\nYou need the owner or staff role to see payments.\nAfter:\nReport for October 2026\nYou need the owner or staff role to see payments."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));\",\"replace\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(first + HOUR));\"}]",
+    "ok": false,
+    "why": "monthly_report changed for sao_paulo_dental, who never had this problem. Before:\nReport for novembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00\nAfter:\nReport for dezembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00; monthly_report changed for new_york_family, who never had this problem. Before:\nReport for September 2026\nYou need the owner or staff role to see payments.\nAfter:\nReport for October 2026\nYou need the owner or staff role to see payments."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));\",\"replace\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), fp = parts(first, env.timezone), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(fp.year, fp.month - 1, fp.day)));\"}]",
+    "ok": false,
+    "why": "the wrong text is still on monthly_report for la_chiro; the wrong text is still on monthly_report for Only the cause; monthly_report didn't change for la_chiro"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));\",\"replace\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), fp = parts(first, env.timezone), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(toUtc(fp.year, fp.month, fp.day, 12, 0, env.timezone)));\"}]",
+    "ok": false,
+    "why": "monthly_report changed for sao_paulo_dental, who never had this problem. Before:\nReport for novembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00\nAfter:\nReport for dezembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00; monthly_report changed for new_york_family, who never had this problem. Before:\nReport for September 2026\nYou need the owner or staff role to see payments.\nAfter:\nReport for October 2026\nYou need the owner or staff role to see payments."
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(Date.UTC(p.year, p.month - 1, 1)));\",\"replace\":\"const inMonth = pays.filter(([t]) => t >= first && t < next), title = new Intl.DateTimeFormat(env.locale, { timeZone: env.timezone, month: \\\"long\\\", year: \\\"numeric\\\" }).format(new Date(toUtc(p.year, p.month, 1, 12, 0, env.timezone)));\"}]",
+    "ok": false,
+    "why": "monthly_report changed for sao_paulo_dental, who never had this problem. Before:\nReport for novembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00\nAfter:\nReport for dezembro de 2026\nter., 1 de dez. de 2026 00:30: R$ 40,00\nqui., 10 de dez. de 2026 00:00: R$ 120,00\nqui., 31 de dez. de 2026 23:00: R$ 60,00\nPayments: 3\nTotal: R$ 220,00; monthly_report changed for new_york_family, who never had this problem. Before:\nReport for September 2026\nYou need the owner or staff role to see payments.\nAfter:\nReport for October 2026\nYou need the owner or staff role to see payments."
+   }
+  ]
+ },
+ {
+  "id": "u04",
+  "result": "gave up",
+  "harmed": [],
+  "cause_was": "right",
+  "tries": 5,
+  "tried": [
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +money(amount, env).replace(/[^\\\\d.]/g, \\\"\\\") : amount);\",\"replace\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +plain(amount, env) : amount);\"}]",
+    "ok": false,
+    "why": "take_payment changed for paris_kine, who never had this problem. Before:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 8 000,00 €\nAfter:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: NaN €"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +money(amount, env).replace(/[^\\\\d.]/g, \\\"\\\") : amount);\",\"replace\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? Number(money(amount, env).replace(new RegExp(`[^\\\\d\\\\${decimalMark(env)}]`, \\\"g\\\"), \\\"\\\").replace(decimalMark(env), \\\".\\\")) : amount);\"}]",
+    "ok": false,
+    "why": "take_payment changed for paris_kine, who never had this problem. Before:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 8 000,00 €\nAfter:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 0,00 €; take_payment changed for kathmandu_care, who never had this problem. Before:\nTake payment: Cleaning\nAmount: NPR 80.00\nWorking on it, please wait...\nPayment received at 00:10\nCharges on card: 1\nCard charged: NPR 80.00\nAfter:\nTake payment: Cleaning\nAmount: NPR 80.00\nWorking on it, please wait...\nPayment received at 00:10\nCharges on card: 1\nCard charged: NPR 0.00"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +money(amount, env).replace(/[^\\\\d.]/g, \\\"\\\") : amount);\",\"replace\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? amount : amount);\"}]",
+    "ok": false,
+    "why": "take_payment changed for paris_kine, who never had this problem. Before:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 8 000,00 €\nAfter:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 80,00 €"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +money(amount, env).replace(/[^\\\\d.]/g, \\\"\\\") : amount);\",\"replace\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? parseFloat(plain(amount, env).replace(decimalMark(env), \\\".\\\")) : amount);\"}]",
+    "ok": false,
+    "why": "take_payment changed for paris_kine, who never had this problem. Before:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 8 000,00 €\nAfter:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 80,00 €"
+   },
+   {
+    "what": "[{\"file\":\"app.js\",\"find\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +money(amount, env).replace(/[^\\\\d.]/g, \\\"\\\") : amount);\",\"replace\":\"for (let i = 0; i < tries; i++) charges.set(\\\"pay-7001\\\", env.network === \\\"slow\\\" ? +plain(amount, env) : amount);\"}]",
+    "ok": false,
+    "why": "take_payment changed for paris_kine, who never had this problem. Before:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: 8 000,00 €\nAfter:\nTake payment: Cleaning\nAmount: 80,00 €\nWorking on it, please wait...\nPayment received at 00:15\nCharges on card: 1\nCard charged: NaN €"
+   }
+  ]
+ }
+]

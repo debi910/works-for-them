@@ -10,5 +10,5 @@ module.exports = {
   switchSetting: (customer, key, value) => { const s = JSON.parse(fs.readFileSync(at(customer + ".json"))); s[key] = value; fs.writeFileSync(at(customer + ".json"), JSON.stringify(s, null, 2) + "\n"); },
   dependencies: ["qs"],
   files: ["search.js"],
-  words: { "comma=true": "short links", "interpretNumericEntities=true": "special letters in city names" },
+  words: { "Search page": "The search page", "comma=true": "short links", "interpretNumericEntities=true": "special letters in city names" },
 };
