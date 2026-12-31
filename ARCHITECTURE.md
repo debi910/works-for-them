@@ -1,6 +1,6 @@
 # Architecture
 
-Works For Them has one rule: **code runs the experiments, and the AI only gives opinions about them.** An answer reaches your team only when an experiment backs it.
+Works For Them has one rule: **code runs the experiments, and the AI only gives opinions about them.** An answer reaches your team only when an experiment backs it, and a repair reaches you only when code has compared every screen for every customer.
 
 ## The parts
 
@@ -30,6 +30,29 @@ flowchart TB
 - **Any app can be plugged in.** A case file gives the settings and one function per screen (`engine/own.js`). It runs every experiment first, so a screen can be slow or asynchronous, and compares screens letter by letter. The agent itself is the same one.
 - **The same engine** runs in Node and in the browser. `build.js` swaps in a browser version of two files: the app loader and the model caller.
 
+## Acting on it
+
+`engine/act.js` works one ticket from start to finish. The AI writes the repair, and code decides whether you ever see it.
+
+```mermaid
+flowchart LR
+  L["Label on a GitHub issue"] --> A[Find and prove the cause]
+  A -- not proved --> H[Ask a question, or hand it to a person]
+  A --> S[Switch an allowed setting on their account]
+  S --> R[Later release, or an AI edit, in a separate git worktree]
+  R --> J{Same screens for everyone without the cause?}
+  J -- no --> R
+  J -- yes --> T[New test: fails before, passes after]
+  T --> P[Pull request and reply]
+  P --> M[A person merges]
+  M --> C[Run their setup on the live code, reply again]
+```
+
+- **What it may touch is listed in the product file:** which files, which packages and which settings. It can't edit anything else.
+- **The repair happens in a separate copy** of the repository, so a rejected try leaves nothing behind.
+- **A repair is rejected** if a screen changes for a customer who doesn't have the cause. If others have it too, a second AI check looks at those screens without knowing which is new. It can only stop a repair, never approve one.
+- **It never merges.** The workflow can open pull requests, and a person decides.
+
 ## When something goes wrong
 
 | What goes wrong | What happens | Where to see it |
@@ -43,10 +66,14 @@ flowchart TB
 | The free model is busy or down | It retries, then gives no answer. It never makes one up | `test/engine.test.js` |
 | A recorded answer no longer matches the experiments | The test suite fails, and the page tells the visitor | `test/engine.test.js` |
 | A workaround doesn't really work | It is dropped unless the customer's screen matches the fixed release | `engine/after.js` |
-| A fix changes something for another customer | The fix check lists every screen that changed | `engine/after.js` |
+| A repair changes something for an unaffected customer | Rejected, and the AI gets up to five tries | `engine/fix.js` |
+| A repair changes something for a customer who shares the cause | The pull request says "Please look at these" | [Pull request #7](https://github.com/debi910/works-for-them/pull/7) |
+| No repair passes | It opens no pull request and gives the team the proof | `engine/act.js` |
+| A free model has used up its day | It moves on to the next one | `engine/model.js` |
+| **The cause is wrong, and so is the repair** | **Not always caught.** It approved 1 harmful repair in 24 invented bugs (u07). A person reading the pull request is the last check | `eval/repair_invented.json` |
 | **The AI wrongly approves its own check** | **Not caught before the handoff.** It happened once in 15 real bugs (r12). The fix check exposes it later, because the fixed release makes no difference to the setting we blamed | date-fns 2.19.0 on the page |
 
-The last row is the main weakness. The check runs real experiments, but the AI still reads the four screens.
+The two bold rows are the main weaknesses. The check runs real experiments, but the AI still reads the four screens.
 
 ## Why it's built this way
 

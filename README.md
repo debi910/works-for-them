@@ -1,14 +1,18 @@
 # Works For Them
 
-**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It copies their setup, runs hundreds of experiments, and hands your team the exact settings that break the product, with proof. Then it finds a tested workaround for today and checks the fix for every customer.
+**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It reads the ticket, copies their setup, proves which settings break the product, protects the customer today, writes the fix and its test, checks every customer, opens the pull request and writes back. You decide whether to merge.
 
-![The first screen: the same payment is £80.00 on your setup and KWD 8.000 on theirs](media/home.png)
+![The first screen: the engineer has fixed the payment in Kuwait and opened a pull request](media/home.png)
 
 A receptionist in Kuwait charges 80 dinars and only 8 leaves the card. Support tries the same payment and it works. The bug needs two things together: Kuwaiti dinars and a weak connection. Neither one alone shows it.
 
 ## For judges
 
-Open the [live page](https://debi910.github.io/works-for-them/) and press **Send the engineer**. It needs no key and no sign-in. The experiments run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
+Open the [live page](https://debi910.github.io/works-for-them/). It needs no key and no sign-in. The first screen replays the engineer working two real tickets in under a minute, with the faulty and the fixed product both running in your browser. Press **Merge the fix** at the end.
+
+The best proof that it acts is on GitHub. We filed [ticket #6](https://github.com/debi910/works-for-them/issues/6) and added the label "send the engineer". [GitHub started it](https://github.com/debi910/works-for-them/actions/runs/52886212118), and 27 seconds after the label it had opened [pull request #7](https://github.com/debi910/works-for-them/pull/7) and replied to the customer. The pull request also points out a second clinic with the same problem.
+
+Further down the page, **Send the engineer** runs the experiments step by step. They run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
 
 Then press **Try your own setup**. It copies the time zone, language and clock from your browser and shows which of 14 real bugs would hit you. On a computer in India, one breaks a payments export today. In New York, four start in March 2027.
 
@@ -48,9 +52,37 @@ npx github:debi910/works-for-them my-case.js --issue issue.md
 
 It prints the cause, the proof and a failing test, and saves a GitHub issue. Add `--fixed fixed.js`, a file that exports `{ screens }` from your repaired version, and it checks the fix as well. List other customers under `customers` to check them too. The screen text you return is sent to Google's Gemini, so use test data. `examples/` has six real case files.
 
+## Let it act
+
+With `--ship` in a GitHub repository, it does the rest of the job too. Add these to the file:
+
+```js
+  customers: { harbour: { comma: true } },       // everyone it must not break
+  files: ["search.js"],                          // code it may change
+  dependencies: ["qs"],                          // packages it may upgrade
+  canSwitch: { comma: "longer links" },          // settings it may change on an account, and what they lose
+  switchSetting: (customer, key, value) => {},   // how to change one
+```
+
+```bash
+npx github:debi910/works-for-them my-product.js --ticket 12 --ship
+```
+
+Use `--fix` instead to see the repair without changing anything. To have GitHub start it whenever someone adds a label, copy `.github/workflows/engineer.yml` and the issue form next to it, and change the last command. We've run this on the two products in `demo/`, not yet on anyone else's.
+
 ## How it works
 
-It does the job in six steps: listen, copy their setup, find the cause, get them working today, hand it to engineering, and check the fix. [This is an issue it wrote](https://github.com/debi910/works-for-them/issues/1).
+| Step | Who does it | What it really does |
+|---|---|---|
+| Listen | AI | Reads the GitHub issue. If it says too little, asks what they saw |
+| Copy their setup | Code | Lists every setting that differs |
+| Find the cause | AI and code | Runs every screen with each setting alone and in pairs, then proves the suspect |
+| Protect the customer | Code | Switches one allowed setting on their account and commits it, or tells them the way round it |
+| Repair the product | AI and code | Tries later releases of a package, or edits the code in a separate copy |
+| Prove it | Code | Writes a test that must fail before and pass after, and compares every screen for every customer |
+| Open the pull request | Code | Cause, proof, before and after, and what to look at twice |
+| Write back | Code | Replies on the ticket. After the merge, runs their setup on the live code and replies again |
+| Decide | You | Nothing merges by itself |
 
 ```mermaid
 flowchart LR
@@ -61,7 +93,11 @@ flowchart LR
   E --> F{AI: does the mistake follow the suspect?}
   F -- yes --> G[Code: cause, four-screen proof, failing test, GitHub issue]
   G --> W[Code: tested workaround for the customer]
-  G --> X[Code: run faulty and fixed releases for every customer]
+  G --> X[AI: write a repair, in a separate copy]
+  X --> Y{Code: every screen, every customer. Did it only change what was broken?}
+  Y -- no, up to five tries --> X
+  Y -- yes --> Z[Code: new test, pull request, reply]
+  Z --> M[A person merges]
   F -- one setting is needed but not enough --> H[Code: try each partner setting]
   H --> G
   F -- no --> D
@@ -76,13 +112,16 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 |---|---|
 | Agent: experiments, suspect, self-check, second setting | `engine/agent.js` |
 | Loads each faulty or fixed app, and works out the true cause for scoring | `engine/lab.js` |
-| Workaround, handoff issue and fix check (no AI) | `engine/after.js` |
+| Works a ticket from start to finish | `engine/act.js` |
+| Writes a repair, and rejects it if it touches anyone else | `engine/fix.js` |
+| Issues, pull requests and replies | `engine/github.js`, `.github/workflows/engineer.yml` |
+| Workaround, handoff issue and fix check on the page (no AI) | `engine/after.js` |
 | Reads dates, times and amounts in any language | `engine/read.js` |
 | Runs it on any app, from a case file | `engine/own.js`, `bin/works-for-them.js` |
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to Gemma 4 31B, as it did for ticket #6. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
@@ -115,7 +154,17 @@ Claude built the agent and also chose these six and wrote their complaints, so t
 
 Answers can change between runs, so we then ran each bug five more times: 29 of 30 right and 1 wrong. In 3 of those 29, a check in code dropped a setting the AI had wrongly added. We wrote that check after seeing the mistake in a trial run. The one wrong answer named half of a two-setting cause, so we added a second check, and that bug then came out right five times out of five.
 
-To run it again with your own free key saved in a file:
+### Repairs
+
+This is the weaker half, and it **failed its pass mark** (no harmful fix, and at least 14 of 24 fixed, in `eval/preregistration_repair.json`). On 24 invented bugs:
+
+| Fixed | Approved but harmful | Gave up | No cause found |
+|---|---|---|---|
+| 7 | 1 | 13 | 3 |
+
+Six of the 13 were never tried, because the free AI ran out for the day. The harmful one came from a wrong cause. We also restarted the test twice after finding faults in our own checks, and the file says why. So the engineer never merges, and its pull request lists every screen that changed for someone else.
+
+To run the real-bug test again with your own free key saved in a file:
 
 ```bash
 GEMINI_KEY_FILE=~/gemini.key MODELS=gemini-3.1-flash-lite node engine/evaluate.js agent bugs/real.json show
@@ -147,19 +196,21 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 
 | Part | Status |
 |---|---|
+| The three tickets | Real issues, commits, pull requests and replies on GitHub. We filed the tickets. #2 and #3 were started from our own machine and #6 by GitHub. The page replays #2 and #3 |
 | Experiments, proof, workaround, failing test and fix check | Real, running in your browser |
 | Running it on your own app | Real. Tested on six open-source tools, not yet on a company's product |
 | Public bugs | Real tools at both releases. 10 of 15 run live on the page. The other 5 need a time zone or language a web page can't rely on, so their screens are saved from real runs |
 | AI answers | Real, recorded on 30 December 2026. Live with your own key |
 | Complaints | Rewritten from the public reports |
-| Clinic app, customers, and the Kuwait bug | Invented |
+| Clinic and shop, their customers, and the clinic's bugs | Invented. The shop's bug is a real one in qs 6.16.0 |
 
 ## Where it stops
 
-- It works on a copy, never on live customer data.
+- It experiments on a copy, never on live customer data. The one thing it changes for a customer is a setting you allowed.
 - When its checks disagree, it says it couldn't find the cause.
 - It finds causes made of one or two settings, not three or more.
-- It doesn't write fixes, and the AI doesn't write to customers. We tested both and they failed our pass marks, so we left them out (`eval/dropped/`, `CHANGELOG.md`). The message on the page is a fixed template filled in by code.
+- Its repairs are drafts for a person to read. See the failed test above.
+- The AI doesn't write to customers. We tested that and it failed our pass mark (`eval/dropped/`), so replies are templates filled in by code.
 - A workaround has a cost, such as a different language or time zone, and the page says so. It found one for 12 of its 14 answers, though 6 of those are last resorts that show times in another time zone. To confirm it, the demo compares the screen with the fixed release, which a real team wouldn't have yet.
 
 ## Prior work
@@ -168,4 +219,4 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 
 ## How it was made
 
-Built during the hackathon with Claude, which wrote the code and ran the tests under a person's direction. See `CHANGELOG.md` for dates. MIT licence. The page uses the Overpass typeface (SIL Open Font License).
+Built during the hackathon with Claude, which wrote the code and ran the tests under a person's direction. See `CHANGELOG.md` for dates. MIT licence. The page uses the Geist typeface (SIL Open Font License).
