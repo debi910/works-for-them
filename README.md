@@ -166,7 +166,7 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. Ticket #6 ran on Gemma. The scores below are for the two Flash-Lite models, except the bug that isn't fixed yet, which ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
