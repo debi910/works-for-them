@@ -15,4 +15,4 @@ jobs:
         with: { node-version: 22 }
       - run: docker pull -q node:22-slim & npm ci --prefix demo/shop --no-audit --no-fund --ignore-scripts && wait
       - run: git config --global user.name "Works For Them" && git config --global user.email "noreply@github.com" && node engine/live.js
-        env: { BOX: "node:22-slim", GITHUB_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", TICKET: "${{ github.event.issue.number }}", RUN: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+        env: { BOX: "node:22-slim", GITHUB_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GROQ_API_KEY: "${{ secrets.GROQ_API_KEY }}", TICKET: "${{ github.event.issue.number }}", RUN: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }

@@ -24,7 +24,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 40" and "# fail 0", in about a minute
+npm test     # expected: "# pass 44" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
@@ -166,7 +166,7 @@ The AI reads and judges. Code runs the experiments: the suspect settings alone, 
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. If you also set `GROQ_API_KEY`, it goes on to three open models on Groq's free tier (gpt-oss-120b, Qwen 3.8 27B and gpt-oss-20b) when Google's are busy or used up. None of the results below used Groq. Ticket #6 ran on Gemma. The two real-bug tests below ran on Flash-Lite, and the bug that isn't fixed yet ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
