@@ -1,0 +1,7 @@
+{
+ "written": "2026-12-31, before the agent ran on this bug",
+ "bug": "sql-formatter 15.10.1, the latest release on npm today. Reported by someone else in https://github.com/sql-formatter-org/sql-formatter/pull/962, open when we read it.",
+ "how_we_chose_it": "Claude searched for open reports in tools with many settings, and took the first one it could reproduce offline. The query and the complaint are Claude's, and the report names the setting, so this is one example and not a measurement.",
+ "pass_mark": "It names denseOperators and nothing else",
+ "runs": "One run. The result is recorded either way."
+}
