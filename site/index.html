@@ -12,38 +12,28 @@
 </head>
 <body>
 <section id="stage" data-mood="broken" data-step="listen" data-kind="clinic">
-  <nav><a class="name" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works For Them</a><span><a href="#how">What it does</a><a href="#guard">Release check</a><a href="#lab">Experiments</a><a href="#results">Results</a><a href="#yours">Your app</a><a class="gh" href="https://github.com/debi910/works-for-them">GitHub</a></span></nav>
+  <nav><a class="name" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works For Them</a><span><a href="#try">Try it</a><a href="inside.html">Look inside</a><a class="gh" href="https://github.com/debi910/works-for-them">GitHub</a></span></nav>
   <header id="top">
-    <div><h1>It works for you. It doesn't work for them.</h1>
-    <p>An AI engineer finds which of their settings break your product, proves it, and opens a fix for you to review. <a href="https://github.com/debi910/works-for-them/issues/6">See one real ticket, answered in 27 seconds</a>, or <a href="#try">file your own</a>.</p></div>
-    <div class="picks" role="group" aria-label="Choose a ticket"><button type="button" data-pick="clinic" aria-pressed="true"><b>A clinic</b>Charged 8, not 80</button><button type="button" data-pick="shop" aria-pressed="false"><b>A shop</b>No products found</button></div>
+    <div><h1>It works for you. It doesn't work for them.</h1><p>An AI engineer finds which customer setting breaks your product, and proves it.</p></div>
+    <div class="picks" role="group" aria-label="Choose a ticket"><button type="button" data-pick="clinic" aria-pressed="true">A clinic</button><button type="button" data-pick="shop" aria-pressed="false">A shop</button></div>
   </header>
   <div class="board">
     <svg id="wires" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-on="0"><path d="M0 50H1000"/><path class="flow" d="M0 50H1000"/></svg>
-    <article class="cust"><h2 id="who"></h2><div id="device"></div><div id="chat" aria-live="off"></div></article>
-    <article class="lab_"><h2><b id="count">0</b> runs of the product</h2><ul id="chips" aria-label="Settings that differ"></ul><div class="gel"><div id="rows" aria-hidden="true"></div><div><canvas id="gel" role="img" aria-label="One bar for each run. Rows are screens, columns are combinations of settings. Brighter bars changed more."></canvas></div></div><p id="verdict"></p></article>
-    <article class="repo"><h2><b>Your code</b> on GitHub</h2><div id="workbench"></div></article>
+    <article class="cust"><h2 id="who"></h2><div class="scene"><div id="place" aria-hidden="true"></div><div id="device"></div><div id="face"></div></div><div id="chat" aria-live="off"></div></article>
+    <article class="lab_"><div class="top_"><div id="bot"></div><p><b id="count">0</b> experiments</p></div><ul id="chips" aria-label="Settings that differ"></ul><div class="gel"><canvas id="gel" role="img" aria-label="One bar for each run of the product. Brighter bars changed more."></canvas></div></article>
+    <article class="repo"><h2>Your code</h2><div id="workbench"></div></article>
   </div>
   <footer><p id="caption" role="status"></p><button type="button" id="toggle"></button><ol id="line" aria-label="The job, step by step"></ol></footer>
 </section>
 <main>
-  <section id="doubt" class="wrap"></section>
-  <section id="how" class="wrap"></section>
-  <section id="tickets"><div class="wrap"></div></section>
+  <section id="doubt"><div class="wrap"></div></section>
   <section id="guard"><div class="wrap"></div></section>
-  <section id="tools" class="wrap"></section>
-  <section id="lab" class="wrap">
-    <h2>Open up the experiments</h2>
-    <p class="lead">Seventeen complaints, fifteen of them real public bugs. Switch settings by hand, then send the engineer and watch every run. Or check whether one of these bugs would hit you.</p>
-    <div class="cases" role="group" aria-label="Choose a complaint" id="tabs"></div>
-    <div id="case" aria-live="off"></div>
-    <div id="work" hidden></div>
-  </section>
-  <section id="results"><div class="wrap"></div></section>
-  <section id="yours" class="wrap"></section>
-  <section id="real" class="wrap"></section>
+  <section id="proof" class="wrap"></section>
+  <section id="try"><div class="wrap"></div></section>
+  <section id="results" class="wrap"></section>
+  <section id="more" class="wrap"></section>
 </main>
-<footer class="end"><div class="wrap"><p>The clinic, the shop and their customers are invented. The public bugs, the tools, the tests and the pull requests are real.</p><a href="https://github.com/debi910/works-for-them">See the code</a></div></footer>
+<footer class="end"><div class="wrap"><p>The clinics, the shop and their customers are invented. The runs, the tickets and the fixes on GitHub are real.</p><a href="https://github.com/debi910/works-for-them">See the code</a></div></footer>
 <noscript><p class="wrap">This page runs its experiments in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="main.js"></script>
 </body>

@@ -84,7 +84,7 @@ The page runs this same file in the browser.
 
 | What goes wrong | What happens | Where to see it |
 |---|---|---|
-| The AI blames a harmless change | Its own check rules it out and it gets one more try | "One it couldn't find" on the page |
+| The AI blames a harmless change | Its own check rules it out and it gets one more try | "One it couldn't find" on the Look inside page |
 | Both tries fail | No answer. The bug goes to a person | `test/engine.test.js` |
 | The AI names one setting when the cause is two | Code tries every partner setting with it | `engine/agent.js` |
 | The AI names a setting that isn't involved | Code tests each half alone, and drops the extra one | `engine/agent.js` |
@@ -99,7 +99,7 @@ The page runs this same file in the browser.
 | No repair passes | It opens no pull request and gives the team the proof | `engine/act.js` |
 | A free model has used up its day | It moves on to the next of eight | `engine/model.js` |
 | **The cause is wrong, and so is the repair** | **Not always caught.** It approved 1 harmful repair in 24 invented bugs (u07). A person reading the pull request is the last check | `eval/repair_invented.json` |
-| **The AI wrongly approves its own check** | **Not caught before the handoff.** It happened once in 15 real bugs (r12). The fix check exposes it later, because the fixed release makes no difference to the setting we blamed | date-fns 2.19.0 on the page |
+| **The AI wrongly approves its own check** | **Not caught before the handoff.** It happened once in 15 real bugs (r12). The fix check exposes it later, because the fixed release makes no difference to the setting we blamed | date-fns 2.19.0 on the Look inside page |
 
 The two bold rows are the main weaknesses. The check runs real experiments, but the AI still reads the four screens.
 
