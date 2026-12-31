@@ -1,0 +1,173 @@
+{
+ "bug": "day-sheet",
+ "report": "https://github.com/iamkun/dayjs/issues/3463",
+ "cause": "right",
+ "repair": "right on the reported fault",
+ "seconds": 29,
+ "missed": "The repaired sheet shows a noon booking as 12:00 AM. That is a second fault in Day.js: its Arabic language file calls 12 noon AM. It was already on the Next booking screen. The engineer did not notice it, and neither did our pass mark. We found it when we read the repaired sheet.",
+ "started": "2026-12-31T07:01:53.066Z",
+ "repo": null,
+ "ticket": null,
+ "customer": "riyadh-salon",
+ "complaint": "Our day sheet says there are no bookings today, but we have customers coming in all afternoon.",
+ "runs": 132,
+ "found": [
+  "language",
+  "offset"
+ ],
+ "screen": "Day sheet",
+ "why": "Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings.",
+ "wrong": [
+  "No bookings today"
+ ],
+ "because": "Arabic and a time zone three hours ahead",
+ "tried": [
+  {
+   "what": "[{\"file\":\"app.js\",\"find\":\"const from = local(NOW, s).startOf(\\\"day\\\"), to = from.add(1, \\\"day\\\"), mine = BOOKED.filter(([, t]) => { const x = local(t, s); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });\",\"replace\":\"const from = local(NOW, {offset: s.offset, language: \\\"en\\\"}).startOf(\\\"day\\\"), to = from.add(1, \\\"day\\\"), mine = BOOKED.filter(([, t]) => { const x = local(t, {offset: s.offset, language: \\\"en\\\"}); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });\"}]",
+   "ok": true,
+   "why": ""
+  }
+ ],
+ "fix": {
+  "kind": "patch",
+  "title": "Compute the day sheet start and end boundaries using the 'en' locale to",
+  "reason": "When applying dayjs localization with languages like Arabic (ar), the preParsePostFormat plugin converts western numerals (0-9) to eastern Arabic numerals (٠-٩) in formatted strings, but startOf('day') uses the internal millisecond timestamp which does not match the formatted string representation when parsed back or compared if locale-dependent formatting alters the underlying date parsing. More directly, calling local(NOW, s).startOf('day') retains the locale, and when formatting or comparing, Arabic locale output causes issues with internal date bounds. The fix is to ensure the local date range is computed in the default 'en' locale for numerical consistency, then localized for display.",
+  "edits": [
+   {
+    "file": "app.js",
+    "find": "const from = local(NOW, s).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, s); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });",
+    "replace": "const from = local(NOW, {offset: s.offset, language: \"en\"}).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, {offset: s.offset, language: \"en\"}); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });"
+   }
+  ],
+  "diff": "diff --git a/examples/day-sheet/app.js b/examples/day-sheet/app.js\nindex ee6d8a1..1375ed5 100644\n--- a/examples/day-sheet/app.js\n+++ b/examples/day-sheet/app.js\n@@ -3,7 +3,7 @@ const dayjs = require(\"dayjs\"); dayjs.extend(require(\"dayjs/plugin/utc\")); dayjs\n const NOW = \"2026-12-31T08:30:00Z\", BOOKED = [[\"Haircut\", \"2026-12-30T10:00:00Z\", 30], [\"Colour\", \"2026-12-31T06:15:00Z\", 90], [\"Haircut\", \"2026-12-31T09:00:00Z\", 30], [\"Beard trim\", \"2026-12-31T13:30:00Z\", 15], [\"Colour\", \"2027-01-02T11:00:00Z\", 90]];\n const local = (t, s) => dayjs.utc(t).utcOffset(s.offset).locale(s.language), clock = s => s.clock === \"12h\" ? \"h:mm A\" : \"HH:mm\", money = (n, s) => `${n.toFixed(2)} ${s.currency}`;\n function daySheet(s) { // everything booked between midnight and midnight, salon time\n-  const from = local(NOW, s).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, s); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });\n+  const from = local(NOW, {offset: s.offset, language: \"en\"}).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, {offset: s.offset, language: \"en\"}); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });\n   return [`Day sheet for ${local(NOW, s).format(\"D MMMM YYYY\")}`, ...mine.slice(0, s.rows).map(([what, t, min]) => `${local(t, s).format(clock(s))}  ${what}, ${min} minutes`), mine.length ? `${mine.length} bookings today` : \"No bookings today\"].join(\"\\n\"); }\n const nextBooking = s => { const [what, t, min] = BOOKED.find(([, t]) => local(t, s).valueOf() > local(NOW, s).valueOf()); return [`Next: ${what}`, `Starts ${local(t, s).format(\"D MMMM, \" + clock(s))}`, `Ends ${local(t, s).add(min, \"minute\").format(clock(s))}`].join(\"\\n\"); };\n const receipt = s => { const price = 40, tax = s.tax === \"included\" ? 0 : price * 0.2; return [\"Receipt\", `Paid ${local(\"2026-12-30T10:30:00Z\", s).format(\"D MMMM YYYY, \" + clock(s))}`, `Haircut: ${money(price, s)}`, `Tax${s.tax === \"included\" ? \" (included)\" : \"\"}: ${money(s.tax === \"included\" ? price / 6 : tax, s)}`, `Total: ${money(price + tax, s)}`].join(\"\\n\"); };\ndiff --git a/examples/day-sheet/package.json b/examples/day-sheet/package.json\nindex 62f733b..f7f7016 100644\n--- a/examples/day-sheet/package.json\n+++ b/examples/day-sheet/package.json\n@@ -1 +1 @@\n-{ \"name\": \"day-sheet\", \"private\": true, \"dependencies\": { \"dayjs\": \"1.11.23\" } }\n+{\"name\":\"day-sheet\",\"private\":true,\"dependencies\":{\"dayjs\":\"1.11.23\"}}\n\\ No newline at end of file\n",
+  "check": {
+   "ok": true,
+   "helped": [
+    "cairo-barber"
+   ],
+   "look": [
+    {
+     "n": "cairo-barber",
+     "w": "Day sheet",
+     "a": "Day sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today",
+     "b": "Day sheet for ٣١ ديسمبر ٢٠٢٦\n٠٨:١٥  Colour, 90 minutes\n١١:٠٠  Haircut, 30 minutes\n١٥:٣٠  Beard trim, 15 minutes\n3 bookings today"
+    }
+   ],
+   "also": [],
+   "stayed": [],
+   "same": 18,
+   "screens": 21,
+   "people": 7
+  },
+  "test": "// riyadh-salon said: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\"\nconst test = require(\"node:test\"), assert = require(\"node:assert\"), { ours, screens } = require(\"../product.js\");\ntest(\"The day sheet is right with Arabic and a time zone three hours ahead\", async () => {\n  const text = await screens[\"Day sheet\"]({ ...ours, language: \"ar\", offset: 180 });\n  assert.ok(!text.includes(\"No bookings today\"));\n  assert.ok(text.includes(\"٠٩:١٥  Colour, 90 minutes\"));\n  assert.ok(text.includes(\"١٢:٠٠  Haircut, 30 minutes\"));\n  assert.ok(text.includes(\"١٦:٣٠  Beard trim, 15 minutes\"));\n  assert.ok(text.includes(\"3 bookings today\"));\n});\n",
+  "testBefore": false,
+  "testAfter": true,
+  "before": {
+   "theirs": "Day sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today",
+   "cause": "Day sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today"
+  },
+  "after": {
+   "theirs": "Day sheet for ٣١ ديسمبر ٢٠٢٦\n٩:١٥ ص  Colour, 90 minutes\n١٢:٠٠ ص  Haircut, 30 minutes\n٤:٣٠ م  Beard trim, 15 minutes\n3 bookings today",
+   "cause": "Day sheet for ٣١ ديسمبر ٢٠٢٦\n٠٩:١٥  Colour, 90 minutes\n١٢:٠٠  Haircut, 30 minutes\n١٦:٣٠  Beard trim, 15 minutes\n3 bookings today"
+  }
+ },
+ "reply": "Hi, we're sorry about this. The fault is in our product, not in anything you did. We copied your setup and saw the same thing: the day sheet goes wrong with Arabic and a time zone three hours ahead.\n\n**Today:** we don't have a safe way round it yet, so please don't rely on that screen until you hear from us.\n\nIf this has already cost you money or time, tell us here. A person will help you put it right.\n\n**Next:** we've written a fix and tested it on your setup and 4 other customers'. A person will check it, and we'll write again when it's live.",
+ "calls": 5,
+ "finished": "2026-12-31T07:02:21.795Z",
+ "log": [
+  {
+   "model": "gemini-3.5-flash-lite",
+   "user": "Complaint: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\"\n\n<Day sheet, developer's setup>\nDay sheet for 31 December 2026\n06:15  Colour, 90 minutes\n09:00  Haircut, 30 minutes\n13:30  Beard trim, 15 minutes\n3 bookings today\n<Day sheet, customer's full setup>\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\n<Next booking, developer's setup>\nNext: Haircut\nStarts 31 December, 09:00\nEnds 09:30\n<Next booking, customer's full setup>\nNext: Haircut\nStarts ٣١ ديسمبر، ١٢:٠٠ ص\nEnds ١٢:٣٠ ص\n<Receipt, developer's setup>\nReceipt\nPaid 30 December 2026, 10:30\nHaircut: 40.00 GBP\nTax: 8.00 GBP\nTotal: 48.00 GBP\n<Receipt, customer's full setup>\nReceipt\nPaid ٣٠ ديسمبر ٢٠٢٦، ١:٣٠ م\nHaircut: 40.00 SAR\nTax (included): 6.67 SAR\nTotal: 40.00 SAR\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Day sheet, language=ar instead of en\n   now shows: Day sheet for ٣١ ديسمبر ٢٠٢٦\n   now shows: ٠٦:١٥  Colour, 90 minutes\n   now shows: ٠٩:٠٠  Haircut, 30 minutes\n   now shows: ١٣:٣٠  Beard trim, 15 minutes\n   no longer shows: Day sheet for 31 December 2026\n   no longer shows: 06:15  Colour, 90 minutes\n   no longer shows: 09:00  Haircut, 30 minutes\n   no longer shows: 13:30  Beard trim, 15 minutes\n2. Day sheet, offset=180 instead of 0\n   now shows: 09:15  Colour, 90 minutes\n   now shows: 12:00  Haircut, 30 minutes\n   now shows: 16:30  Beard trim, 15 minutes\n   no longer shows: 06:15  Colour, 90 minutes\n   no longer shows: 09:00  Haircut, 30 minutes\n   no longer shows: 13:30  Beard trim, 15 minutes\n3. Day sheet, clock=12h instead of 24h\n   now shows: 6:15 AM  Colour, 90 minutes\n   now shows: 9:00 AM  Haircut, 30 minutes\n   now shows: 1:30 PM  Beard trim, 15 minutes\n   no longer shows: 06:15  Colour, 90 minutes\n   no longer shows: 09:00  Haircut, 30 minutes\n   no longer shows: 13:30  Beard trim, 15 minutes\n4. Day sheet, language=ar instead of en AND offset=180 instead of 0\n   now shows: No bookings today\n5. Day sheet, language=ar instead of en AND clock=12h instead of 24h\n   now shows: ٦:١٥ ص  Colour, 90 minutes\n   now shows: ٩:٠٠ ص  Haircut, 30 minutes\n   now shows: ١:٣٠ م  Beard trim, 15 minutes\n6. Day sheet, offset=180 instead of 0 AND clock=12h instead of 24h\n   now shows: 9:15 AM  Colour, 90 minutes\n   now shows: 12:00 PM  Haircut, 30 minutes\n   now shows: 4:30 PM  Beard trim, 15 minutes\n7. Next booking, language=ar instead of en\n   now shows: Starts ٣١ ديسمبر، ٠٩:٠٠\n   now shows: Ends ٠٩:٣٠\n   no longer shows: Starts 31 December, 09:00\n   no longer shows: Ends 09:30\n8. Next booking, offset=180 instead of 0\n   now shows: Starts 31 December, 12:00\n   now shows: Ends 12:30\n   no longer shows: Starts 31 December, 09:00\n   no longer shows: Ends 09:30\n9. Next booking, clock=12h instead of 24h\n   now shows: Starts 31 December, 9:00 AM\n   now shows: Ends 9:30 AM\n   no longer shows: Starts 31 December, 09:00\n   no longer shows: Ends 09:30\n10. Next booking, language=ar instead of en AND offset=180 instead of 0\n   now shows: Starts ٣١ ديسمبر، ١٢:٠٠\n   now shows: Ends ١٢:٣٠\n11. Next booking, language=ar instead of en AND clock=12h instead of 24h\n   now shows: Starts ٣١ ديسمبر، ٩:٠٠ ص\n   now shows: Ends ٩:٣٠ ص\n12. Next booking, offset=180 instead of 0 AND clock=12h instead of 24h\n   now shows: Starts 31 December, 12:00 PM\n   now shows: Ends 12:30 PM\n13. Receipt, language=ar instead of en\n   now shows: Paid ٣٠ ديسمبر ٢٠٢٦، ١٠:٣٠\n   no longer shows: Paid 30 December 2026, 10:30\n14. Receipt, offset=180 instead of 0\n   now shows: Paid 30 December 2026, 13:30\n   no longer shows: Paid 30 December 2026, 10:30\n15. Receipt, clock=12h instead of 24h\n   now shows: Paid 30 December 2026, 10:30 AM\n   no longer shows: Paid 30 December 2026, 10:30\n16. Receipt, currency=SAR instead of GBP\n   now shows: Haircut: 40.00 SAR\n   now shows: Tax: 8.00 SAR\n   now shows: Total: 48.00 SAR\n   no longer shows: Haircut: 40.00 GBP\n   no longer shows: Tax: 8.00 GBP\n   no longer shows: Total: 48.00 GBP\n17. Receipt, tax=included instead of added on top\n   now shows: Tax (included): 6.67 GBP\n   now shows: Total: 40.00 GBP\n   no longer shows: Tax: 8.00 GBP\n   no longer shows: Total: 48.00 GBP\n18. Receipt, language=ar instead of en AND offset=180 instead of 0\n   now shows: Paid ٣٠ ديسمبر ٢٠٢٦، ١٣:٣٠\n19. Receipt, language=ar instead of en AND clock=12h instead of 24h\n   now shows: Paid ٣٠ ديسمبر ٢٠٢٦، ١٠:٣٠ ص\n20. Receipt, offset=180 instead of 0 AND clock=12h instead of 24h\n   now shows: Paid 30 December 2026, 1:30 PM\n21. Receipt, currency=SAR instead of GBP AND tax=included instead of added on top\n   now shows: Tax (included): 6.67 SAR\n   now shows: Total: 40.00 SAR\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+   "a": {
+    "reasoning": "When the language is set to Arabic and the offset is 180, the day sheet displays 'No bookings today' because the combination pushes the times past midnight or conflicts with the locale rendering for the current day's bookings, making them disappear.",
+    "mistake": "Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings.",
+    "screen": "Day sheet",
+    "settings": [
+     "language",
+     "offset"
+    ]
+   },
+   "tokens": 2209
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "user": "Complaint: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\"\nClaimed mistake: Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings.\nClaimed cause: language=ar and offset=180\n\nA, developer's setup:\nDay sheet for 31 December 2026\n06:15  Colour, 90 minutes\n09:00  Haircut, 30 minutes\n13:30  Beard trim, 15 minutes\n3 bookings today\n\nB, developer's setup with only the claimed cause switched on:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\n\nC, customer's full setup:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\n\nD, customer's setup with only the claimed cause switched back (language=en, offset=0):\nDay sheet for 31 December 2026\n6:15 AM  Colour, 90 minutes\n9:00 AM  Haircut, 30 minutes\n1:30 PM  Beard trim, 15 minutes\n3 bookings today\n\nE, developer's setup with only language=ar:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\n٠٦:١٥  Colour, 90 minutes\n٠٩:٠٠  Haircut, 30 minutes\n١٣:٣٠  Beard trim, 15 minutes\n3 bookings today\n\nF, developer's setup with only offset=180:\nDay sheet for 31 December 2026\n09:15  Colour, 90 minutes\n12:00  Haircut, 30 minutes\n16:30  Beard trim, 15 minutes\n3 bookings today\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+   "a": {
+    "reasoning": "Screen B shows the exact symptom where no bookings are displayed today due to the combination of language=ar and offset=180. Screen C also shows the symptom as it is the customer's full setup. Screens D, E, and F show bookings correctly.",
+    "symptom_on_B": true,
+    "symptom_on_C": true,
+    "symptom_on_D": false,
+    "symptom_on_E": false,
+    "symptom_on_F": false
+   },
+   "tokens": 666
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "user": "Complaint: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\"\nScreen: Day sheet\nMistake: Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings.\nCause, proved by experiment: it happens only when language=\"ar\" and offset=180\n\nOur setup, correct:\nDay sheet for 31 December 2026\n06:15  Colour, 90 minutes\n09:00  Haircut, 30 minutes\n13:30  Beard trim, 15 minutes\n3 bookings today\n\nThe customer's setup, wrong:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\n\nWrong text:\nNo bookings today\n\nFile app.js:\n// A small booking tool for salons, built on Day.js. The offset is the salon's time zone in minutes.\nconst dayjs = require(\"dayjs\"); dayjs.extend(require(\"dayjs/plugin/utc\")); dayjs.extend(require(\"dayjs/plugin/preParsePostFormat\")); for (const l of [\"ar\", \"pt\", \"hi\"]) require(\"dayjs/locale/\" + l); dayjs.locale(\"en\");\nconst NOW = \"2026-12-31T08:30:00Z\", BOOKED = [[\"Haircut\", \"2026-12-30T10:00:00Z\", 30], [\"Colour\", \"2026-12-31T06:15:00Z\", 90], [\"Haircut\", \"2026-12-31T09:00:00Z\", 30], [\"Beard trim\", \"2026-12-31T13:30:00Z\", 15], [\"Colour\", \"2027-01-02T11:00:00Z\", 90]];\nconst local = (t, s) => dayjs.utc(t).utcOffset(s.offset).locale(s.language), clock = s => s.clock === \"12h\" ? \"h:mm A\" : \"HH:mm\", money = (n, s) => `${n.toFixed(2)} ${s.currency}`;\nfunction daySheet(s) { // everything booked between midnight and midnight, salon time\n  const from = local(NOW, s).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, s); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });\n  return [`Day sheet for ${local(NOW, s).format(\"D MMMM YYYY\")}`, ...mine.slice(0, s.rows).map(([what, t, min]) => `${local(t, s).format(clock(s))}  ${what}, ${min} minutes`), mine.length ? `${mine.length} bookings today` : \"No bookings today\"].join(\"\\n\"); }\nconst nextBooking = s => { const [what, t, min] = BOOKED.find(([, t]) => local(t, s).valueOf() > local(NOW, s).valueOf()); return [`Next: ${what}`, `Starts ${local(t, s).format(\"D MMMM, \" + clock(s))}`, `Ends ${local(t, s).add(min, \"minute\").format(clock(s))}`].join(\"\\n\"); };\nconst receipt = s => { const price = 40, tax = s.tax === \"included\" ? 0 : price * 0.2; return [\"Receipt\", `Paid ${local(\"2026-12-30T10:30:00Z\", s).format(\"D MMMM YYYY, \" + clock(s))}`, `Haircut: ${money(price, s)}`, `Tax${s.tax === \"included\" ? \" (included)\" : \"\"}: ${money(s.tax === \"included\" ? price / 6 : tax, s)}`, `Total: ${money(price + tax, s)}`].join(\"\\n\"); };\nmodule.exports = { daySheet, nextBooking, receipt };\n\n\nGive the edits. Each find must be copied exactly from the file and appear in it only once.",
+   "a": {
+    "reasoning": "When applying dayjs localization with languages like Arabic (ar), the preParsePostFormat plugin converts western numerals (0-9) to eastern Arabic numerals (٠-٩) in formatted strings, but startOf('day') uses the internal millisecond timestamp which does not match the formatted string representation when parsed back or compared if locale-dependent formatting alters the underlying date parsing. More directly, calling local(NOW, s).startOf('day') retains the locale, and when formatting or comparing, Arabic locale output causes issues with internal date bounds. The fix is to ensure the local date range is computed in the default 'en' locale for numerical consistency, then localized for display.",
+    "summary": "Compute the day sheet start and end boundaries using the 'en' locale to prevent localized numeral parsing issues when filtering bookings.",
+    "edits": [
+     {
+      "file": "app.js",
+      "find": "const from = local(NOW, s).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, s); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });",
+      "replace": "const from = local(NOW, {offset: s.offset, language: \"en\"}).startOf(\"day\"), to = from.add(1, \"day\"), mine = BOOKED.filter(([, t]) => { const x = local(t, {offset: s.offset, language: \"en\"}); return x.valueOf() >= from.valueOf() && x.valueOf() < to.valueOf(); });"
+     }
+    ]
+   },
+   "tokens": 1408
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "user": "Complaint: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\"\nMistake: Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings.\n\nThe customer's screen before the repair:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\n\nAfter the repair:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\n٩:١٥ ص  Colour, 90 minutes\n١٢:٠٠ ص  Haircut, 30 minutes\n٤:٣٠ م  Beard trim, 15 minutes\n3 bookings today\n\nThe same screen on a setup that always worked:\nDay sheet for 31 December 2026\n06:15  Colour, 90 minutes\n09:00  Haircut, 30 minutes\n13:30  Beard trim, 15 minutes\n3 bookings today\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself?",
+   "a": {
+    "reasoning": "The repaired day sheet now correctly displays three appointments and a total booking count that matches the list, resolving the issue where appointments were missing due to language and offset settings.",
+    "mistake_gone": true
+   },
+   "tokens": 296
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemini-3.7-flash",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemini-3.6-flash",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemini-3.5-flash",
+   "error": "daily limit reached"
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "error": "Error: 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  {
+   "model": "gemma-4-26b-a4b-it",
+   "user": "Two versions of the app differ. One of them has this mistake for some customers: Day sheet shows no bookings today despite having afternoon appointments due to language and offset settings. (reported as: \"Our day sheet says there are no bookings today, but we have customers coming in all afternoon.\")\n\nCase 1, Day sheet, for a customer with language=\"ar\", offset=120, clock=\"24h\", currency=\"EGP\", tax=\"included\", rows=20\nfirst:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\nNo bookings today\nsecond:\nDay sheet for ٣١ ديسمبر ٢٠٢٦\n٠٨:١٥  Colour, 90 minutes\n١١:٠٠  Haircut, 30 minutes\n١٥:٣٠  Beard trim, 15 minutes\n3 bookings today\n\nFor each case, judge by that customer's own settings which version of the screen is right.",
+   "a": {
+    "cases": [
+     {
+      "case": 1,
+      "reasoning": "The first version shows no bookings, while the second version correctly displays the 08:15, 11:00, and 15:30 appointments, which matches the date and language/offset settings. The first version is a error due to date/offset mismatch.",
+      "right": "second"
+     }
+    ]
+   },
+   "tokens": 294
+  }
+ ]
+}

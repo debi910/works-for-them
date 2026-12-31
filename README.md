@@ -199,6 +199,16 @@ Claude built the agent and also chose these six and wrote their complaints, so t
 
 Answers can change between runs, so we then ran each bug five more times: 29 of 30 right and 1 wrong. In 3 of those 29, a check in code dropped a setting the AI had wrongly added. We wrote that check after seeing the mistake in a trial run. The one wrong answer named half of a two-setting cause, so we added a second check, and that bug then came out right five times out of five.
 
+### A bug reported two days before
+
+Day.js 1.11.23, the latest release on 31 December 2026, loses the start of the day when the language is Arabic and the time zone is a fixed distance from UTC. [Someone reported it](https://github.com/iamkun/dayjs/issues/3463) on 29 December. We built a small booking tool on the real package, put the bug in a salon's words ("Our day sheet says there are no bookings today, but we have customers coming in all afternoon"), and wrote down the right answer before the run (`eval/preregistration_public_bug.json`). We ran it once.
+
+- **Cause: right.** 132 runs, then language and time zone, only when both are on. The salon differed from us in six settings.
+- **Repair: right on that fault.** Two salons get their bookings back, and nothing changes for the other three. The whole job took 29 seconds.
+- **What it missed.** Day.js also calls 12 noon "AM" in Arabic, so one line of the repaired day sheet still says 12:00 AM. The engineer didn't notice, and neither did our pass mark. We saw it when we read the result.
+
+It's one bug, Claude picked it, and the report's title names both settings. The tool is in `examples/day-sheet`. To run it yourself, use `npm install` in that folder, then `node bin/works-for-them.js examples/day-sheet/product.js --fix --customer riyadh-salon --say "Our day sheet says there are no bookings today."`
+
 ### A bug that isn't fixed yet
 
 sql-formatter 15.10.1, the latest release on 31 December 2026, can turn a working Postgres query into one the database refuses. [Someone reported it](https://github.com/sql-formatter-org/sql-formatter/pull/962) and proposed a fix. We put it in a customer's words, ran the tidied query on a real Postgres engine (PGlite), and wrote the pass mark before the run (`eval/preregistration_open_bug.json`). The engineer ran it 116 times and named `denseOperators`, one setting out of seven. That's the setting in the report. It's one bug and one run, and Claude picked it. The case file is `examples/open/report-query.js`.
