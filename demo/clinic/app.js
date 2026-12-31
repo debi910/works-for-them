@@ -86,7 +86,7 @@ const W = {
   },
   take_payment(env) { // the button is locked while waiting; a retry reuses the same payment reference
     const amount = round(80, env), tries = env.network === "flaky" ? 2 : 1, charges = new Map();
-    for (let i = 0; i < tries; i++) charges.set("pay-7001", i === 0 ? amount : Math.round(amount * 100) / 10 ** decimals(env));
+    for (let i = 0; i < tries; i++) charges.set("pay-7001", amount);
     const log = env.network === "slow" ? ["Working on it, please wait..."] : env.network === "flaky" ? ["Connection lost, trying again..."] : [];
     if (env.role === "viewer") return ["You need the owner or staff role to take payments."];
     return ["Take payment: Cleaning", `Amount: ${money(amount, env)}`, ...log, `Payment received at ${fmtTime(nowMs(env), env)}`, `Charges on card: ${charges.size}`, `Card charged: ${money([...charges.values()].reduce((a, b) => a + b, 0), env)}`];
