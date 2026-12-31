@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // npx github:debi910/works-for-them my-case.js [--issue issue.md] [--fixed fixed-screens.js]
-const path = require("path"), fs = require("fs"), args = process.argv.slice(2), flag = n => { const i = args.indexOf("--" + n); if (i >= 0) args.splice(i, 1); return i >= 0; }, ship = flag("ship"), fix = flag("fix") || ship, confirmed = flag("confirm"), opt = n => { const i = args.indexOf("--" + n); return i < 0 ? null : args.splice(i, 2)[1]; }, issueFile = opt("issue"), ticket = opt("ticket"), customer = opt("customer"), complaint = opt("say"), fixedFile = opt("fixed"), file = args[0];
+const path = require("path"), fs = require("fs"), args = process.argv.slice(2), flag = n => { const i = args.indexOf("--" + n); if (i >= 0) args.splice(i, 1); return i >= 0; }, ship = flag("ship"), fix = flag("fix") || ship, confirmed = flag("confirm"), opt = n => { const i = args.indexOf("--" + n); return i < 0 ? null : args.splice(i, 2)[1]; }, issueFile = opt("issue"), ticket = opt("ticket"), customer = opt("customer"), complaint = opt("say"), fixedFile = opt("fixed"), base = opt("base"), pr = opt("pr"), job = ["check", "mcp"].includes(args[0]) ? args.shift() : null, file = args[0];
+if (job === "mcp") { require("../engine/serve").serve(file); return; }
 if (!file || file === "--help") { console.log(`Works For Them: finds the settings that break your app for one customer.
 
   npx github:debi910/works-for-them my-case.js
@@ -23,6 +24,12 @@ To let it act, in a git repository on GitHub, add to the file:
     canSwitch: { compact: "what they lose" },      // settings it may change on an account
     switchSetting: (customer, key, value) => {},   // how to change one
 
+Before every release, with no key:
+  check my-product.js --base main          who would see something different, and why
+  check my-product.js --base main --pr 8   and say so on the pull request
+As a tool for Claude and other AI apps:
+  mcp my-product.js
+
 Options
   --customer harbour --say "..."   whose complaint this is, and their words
   --fix                repair it in a separate copy and show the result, changing nothing
@@ -33,6 +40,10 @@ Options
   --fixed fixed.js     a file exporting { screens } from your fixed version, to check the fix
 
 It uses Gemini's free tier. Put your key in GEMINI_API_KEY, or its file path in GEMINI_KEY_FILE.`); process.exit(file ? 0 : 1); }
+if (job === "check") { const { guard, report, post } = require("../engine/guard"), files = file === "demo" ? ["clinic", "shop"].map(p => path.join(__dirname, "../demo", p, "product.js")) : [file];
+  (async () => { const rs = []; for (const f of files) rs.push(await guard({ file: f, base: base || "main" })); const shown = rs.filter(r => r.hits.length), text = (shown.length ? shown : rs.slice(0, 1)).map(report).join("\n\n"); console.log(text); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
+    if (pr) try { console.log("\nSaid so on the pull request: " + (await post(require("../engine/github").repo(process.cwd()), pr, text)).html_url); } catch (e) { console.log("\nCouldn't comment on the pull request: " + e.message); }
+    if (rs.some(r => r.hits.some(h => h.crash))) process.exitCode = 1; })().catch(e => { console.error(e.message); process.exit(1); }); return; }
 if (!process.env.MODELS) process.env.MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-31b-it";   // each has its own free daily limit; a used-up one is skipped
 if (!confirmed && !process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
 const { act, confirm, field } = require("../engine/act"), github = require("../engine/github");

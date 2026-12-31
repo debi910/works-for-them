@@ -1,0 +1,17 @@
+# On every pull request: run the old and the new code with every customer's settings, and say who would see something different. No AI and no key.
+name: release check
+on: { pull_request: { types: [opened, synchronize, reopened] } }
+permissions: { contents: read, pull-requests: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GITHUB_TOKEN: "${{ github.token }}", PR: "${{ github.event.pull_request.number }}", BASE: "origin/${{ github.event.pull_request.base.ref }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm ci --prefix demo/shop --no-audit --no-fund --ignore-scripts
+          node bin/works-for-them.js check demo --base "$BASE" --pr "$PR"

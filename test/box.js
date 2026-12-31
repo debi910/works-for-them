@@ -1,0 +1,4 @@
+// A tiny MCP server for the tests: a store of accounts in a file
+const fs = require("fs"), file = process.argv[2], load = () => JSON.parse(fs.readFileSync(file)), save = d => fs.writeFileSync(file, JSON.stringify(d));
+const DO = { get: () => load().accounts, set: ({ customer, key, value }) => { const d = load(); d.accounts[customer][key] = value; save(d); return "ok"; }, tell: t => { const d = load(); d.told.push(t); save(d); return "ok"; }, env: () => Object.keys(process.env) };
+require("readline").createInterface({ input: process.stdin }).on("line", l => { const m = JSON.parse(l); if (m.id === undefined) return; const result = m.method === "initialize" ? { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "box", version: "1" } } : { content: [{ type: "text", text: JSON.stringify(DO[m.params.name](m.params.arguments)) }] }; process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }) + "\n"); });
