@@ -15,6 +15,7 @@ module.exports = {
   screens: { "Sign in": app.signIn, "Import contacts": app.importContacts, "New order": app.newOrder, "Contacts": app.contacts, "Invitation": app.invite, "Today": app.today },
   dependencies: ["csv-parse", "jsonwebtoken"],
   files: ["app.js"],
+  reads: ["world.js"],   // code the engineer may read but not change
   words: { "Sign in": "Signing in", "Import contacts": "Importing contacts", "New order": "Receiving an order", Contacts: "The contacts list", Invitation: "Opening an invitation", Today: "The front screen",
     "signIn=company sign-in": "company sign-in", clockAhead: "a sign-in server whose clock runs ahead", "spreadsheet=Excel in German": "a file from German Excel", "ordersFrom=Python": "orders sent from Python", contacts: "a long contacts list", "plan=Starter": "the Starter plan", "teamEmails=shared inbox": "a plus sign in the email address", language: "their language", timezone: "their time zone" },
 };

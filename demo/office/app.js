@@ -33,7 +33,7 @@ function contacts(s) {
 }
 
 function invite(s) {
-  const email = s.teamEmails === "shared inbox" ? "office+sales@team.example" : "sam@team.example", invited = [email];
+  const email = world.teammate(s), invited = [email];
   const link = `https://app.example/join?email=${email}&team=7`;
   const opened = new URL(link).searchParams.get("email");
   return invited.includes(opened) ? `Join the team as ${opened}` : `This invitation isn't for you\nWe have no invitation for ${opened}`;
