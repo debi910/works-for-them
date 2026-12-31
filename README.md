@@ -16,7 +16,7 @@ The best proof that it acts is on GitHub. We filed [ticket #6](https://github.co
 
 [Pull request #8](https://github.com/debi910/works-for-them/pull/8) shows the release check. It is a one-line tidy-up that looks the same on our own setup, and the engineer names the two customers whose calendar it breaks. You can try five changes like it on the front page, where each shop on the street is a customer.
 
-On the [Look inside](https://debi910.github.io/works-for-them/inside.html) page, **Send the engineer** runs the experiments step by step. They run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
+On the [Look inside](https://debi910.github.io/works-for-them/docs/inside.html) page, **Send the engineer** runs the experiments step by step. They run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
 
 Then press **Try your own setup**. It copies the time zone, language and clock from your browser and shows which of 14 real bugs would hit you. On a computer in India, one breaks a payments export today. In New York, four start in March 2027.
 
