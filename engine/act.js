@@ -6,7 +6,7 @@ const block = t => "```\n" + t + "\n```", low = t => t[0].toLowerCase() + t.slic
 // The reply says sorry, shows the mistake, and says what to do today. Code fills it in, because replies the AI wrote failed our test
 function reply(out, screen) {
   const f = out.fix && !out.fix.rejected ? out.fix : null, p = out.protected, was = f ? f.before.theirs.split("\n") : [], now = f ? f.after.theirs.split("\n") : [], gone = was.filter(l => !now.includes(l)), come = now.filter(l => !was.includes(l)), line = l => `"${l.trim()}"`;
-  return [`Hi, we're sorry about this. The fault is in our product, not in anything you did. We copied your setup and saw the same thing: ${low(screen)} goes wrong with ${out.because}.`,
+  return [`Hi, we're sorry about this. The fault is in our product, not in anything you did. We copied your setup and saw the same thing: ${low(screen)} goes wrong with ${out.because.replace(/\btheir\b/g, "your")}.`,
     gone.length && gone.length === come.length ? `You see ${line(gone.at(-1))}. It should say ${line(come.at(-1))}.` : "",
     p && p.setting ? `**Today:** we've switched one setting on your account, so it should work again now.${p.cost ? " " + p.cost : ""}` : p ? `**Today:** until the fix is live, please ${p.ask}.` : "**Today:** we don't have a safe way round it yet, so please don't rely on that screen until you hear from us.",
     "If this has already cost you money or time, tell us here. A person will help you put it right.",
