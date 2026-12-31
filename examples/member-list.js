@@ -1,4 +1,4 @@
-// Real bug: papaparse 5.5.3, fixed in 5.5.4. https://github.com/mholt/PapaParse/pull/1068
+// Real bug: papaparse 5.5.3, fixed in 5.5.4. https://github.com/mholt/PapaParse/issues/1068
 const members = [{ Name: "Khan, Sara", Note: "Prefers mornings" }, { Name: "O'Brien, Aoife", Note: "New" }, { Name: "Lund, Per", Note: "" }];
 const screens = csv => ({
   "Downloaded list": s => csv.unparse(members, s),

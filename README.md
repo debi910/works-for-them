@@ -16,11 +16,37 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 27" and "# fail 0", in about a minute
+npm test     # expected: "# pass 31" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
 If Chrome is somewhere unusual, set `CHROME=/path/to/chrome`.
+
+## Run it on your own app
+
+It works with any JavaScript app that can show a screen for the settings you give it. Write a small file:
+
+```js
+// my-case.js
+module.exports = {
+  about: "an online shop",
+  complaint: "I tick two colours and nothing matches.",
+  ours:   { comma: false, allowDots: false },    // settings where it works
+  theirs: { comma: true,  allowDots: true },     // the customer's settings
+  screens: {                                     // settings in, the customer's text out. It may be async.
+    "Search page": settings => renderSearch(settings),
+  },
+};
+```
+
+Then run one command. It needs Node 22 and a [free Gemini key](https://aistudio.google.com/apikey).
+
+```bash
+export GEMINI_API_KEY=your-key        # PowerShell: $env:GEMINI_API_KEY="your-key"
+npx github:debi910/works-for-them my-case.js --issue issue.md
+```
+
+It prints the cause, the proof and a failing test, and saves a GitHub issue. Add `--fixed fixed.js`, a file that exports `{ screens }` from your repaired version, and it checks the fix as well. List other customers under `customers` to check them too. The screen text you return is sent to Google's Gemini, so use test data. `examples/` has six real case files.
 
 ## How it works
 
@@ -52,6 +78,7 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 | Loads each faulty or fixed app, and works out the true cause for scoring | `engine/lab.js` |
 | Workaround, handoff issue and fix check (no AI) | `engine/after.js` |
 | Reads dates, times and amounts in any language | `engine/read.js` |
+| Runs it on any app, from a case file | `engine/own.js`, `bin/works-for-them.js` |
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
@@ -70,6 +97,23 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 It passed with nothing to spare: the mark was at least 10 right, at most 1 wrong, and 3 more right than the next best. Fifteen bugs is a small sample. For 4 of them (r05, r08, r10 and r14) no release note names the fix, so the link to the issue rests on release dates, changelogs and reproduction. The model may also have seen these public issues in training, which is why we compare it with the same model without experiments.
 
 On bugs invented by an AI helper, the first version failed its test (1 right, 3 wrong, then stopped). The reworked agent got 11 of 12 right and none wrong, then 8 of 12 right and 2 wrong on a later set of 12. Every run is in `eval/`.
+
+### Outside the clinic
+
+We ran the same agent on six real bugs in tools that have nothing to do with clinics, through the case file above. The pass mark, at least 5 right and none wrong, was committed before the single run (`eval/preregistration_own_apps.json`).
+
+| Tool | Cause | Works For Them | Same AI, no experiments |
+|---|---|---|---|
+| [csv-stringify 6.8.3](https://github.com/adaltas/node-csv/issues/510) | `escape_formulas` | Right | Right |
+| [prettier 3.1.0](https://github.com/prettier/prettier/pull/15662) | `useTabs` | Right | Wrong |
+| [papaparse 5.5.3](https://github.com/mholt/PapaParse/issues/1068) | `quoteChar` | Right | Wrong |
+| [js-yaml 5.5.0](https://github.com/nodeca/js-yaml/issues/815) | `sortKeys` | Right | Right |
+| [qs 6.16.0](https://github.com/ljharb/qs/pull/630) | `comma` + `interpretNumericEntities` | Right | Wrong |
+| [js-yaml 3.13.1](https://github.com/nodeca/js-yaml/issues/526) | `condenseFlow` + `flowLevel` | Right | Wrong |
+
+Claude built the agent and also chose these six and wrote their complaints, so this shows that it carries over, not how often it's right.
+
+Answers can change between runs, so we then ran each bug five more times: 29 of 30 right and 1 wrong. In 3 of those 29, a check in code dropped a setting the AI had wrongly added. We wrote that check after seeing the mistake in a trial run. The one wrong answer named half of a two-setting cause, so we added a second check, and that bug then came out right five times out of five.
 
 To run it again with your own free key saved in a file:
 
@@ -104,6 +148,7 @@ An AI helper that hadn't seen the agent chose these bugs, put each tool behind a
 | Part | Status |
 |---|---|
 | Experiments, proof, workaround, failing test and fix check | Real, running in your browser |
+| Running it on your own app | Real. Tested on six open-source tools, not yet on a company's product |
 | Public bugs | Real tools at both releases. 10 of 15 run live on the page. The other 5 need a time zone or language a web page can't rely on, so their screens are saved from real runs |
 | AI answers | Real, recorded on 30 December 2026. Live with your own key |
 | Complaints | Rewritten from the public reports |

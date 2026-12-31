@@ -27,6 +27,7 @@ flowchart TB
 - **The app under test** is a function: give it a screen name and settings, and it returns the text a customer sees. That makes one experiment take well under a millisecond on most screens, so hundreds are affordable.
 - **Experiments** cover all 10 screens with each differing setting alone and in every pair. A change is kept only if no smaller experiment already explains it. That turns 381 runs into about 20 changes to read.
 - **AI calls:** it took 2 to 4 per complaint in the real-bug test, and can never exceed 6 unless a call is retried. Each must answer in a fixed format, and can only name settings that really differ for this customer.
+- **Any app can be plugged in.** A case file gives the settings and one function per screen (`engine/own.js`). It runs every experiment first, so a screen can be slow or asynchronous, and compares screens letter by letter. The agent itself is the same one.
 - **The same engine** runs in Node and in the browser. `build.js` swaps in a browser version of two files: the app loader and the model caller.
 
 ## When something goes wrong
@@ -37,6 +38,8 @@ flowchart TB
 | Both tries fail | No answer. The bug goes to a person | `test/engine.test.js` |
 | The AI names one setting when the cause is two | Code tries every partner setting with it | `engine/agent.js` |
 | The AI names a setting that isn't involved | Code tests each half alone, and drops the extra one | `engine/agent.js` |
+| The AI names an extra setting that changes nothing on the screen | Code drops it | `test/own.test.js` |
+| The AI "sees" the mistake on a screen identical to the developer's own | Code overrules it and looks for a second setting | `test/own.test.js` |
 | The free model is busy or down | It retries, then gives no answer. It never makes one up | `test/engine.test.js` |
 | A recorded answer no longer matches the experiments | The test suite fails, and the page tells the visitor | `test/engine.test.js` |
 | A workaround doesn't really work | It is dropped unless the customer's screen matches the fixed release | `engine/after.js` |

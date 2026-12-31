@@ -1,0 +1,434 @@
+[
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Refund amount is treated as text due to an escape character, causing sums to ignore it.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Refund amount is treated as text because of the escape_formulas setting.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Refund amount is treated as text due to an escape prefix",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Refund amount is treated as text due to formula escape character, preventing subtraction in totals.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "accounts-export.js",
+  "result": "right",
+  "found": [
+   "escape_formulas"
+  ],
+  "true_causes": [
+   "escape_formulas"
+  ],
+  "screen": "Exported file",
+  "why": "Negative numbers are prefixed with an apostrophe, causing them to be treated as text by spreadsheets and excluded from totals.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "dropped_by_code": "tabWidth",
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation caused by using tabs together with a custom tab width.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation of tabs and spaces for nested ternary lines.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "dropped_by_code": "tabWidth",
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation of tabs and spaces caused by enabling tabs.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation of tabs and spaces in nested ternary expressions.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "code-tidier.js",
+  "result": "right",
+  "found": [
+   "useTabs"
+  ],
+  "dropped_by_code": "tabWidth",
+  "true_causes": [
+   "useTabs"
+  ],
+  "screen": "Tidied code",
+  "why": "Mixed indentation of tabs and spaces occurs when useTabs is enabled.",
+  "runs": 44,
+  "ways": []
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "Name is spelled with double quotes O\"\"Brien",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O'Brien, Aoife is spelled with two double quotes as O''Brien, Aoife upon upload.",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O\"\"Brien, Aoife",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O\"\"Brien",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "member-list.js",
+  "result": "right",
+  "found": [
+   "quoteChar"
+  ],
+  "true_causes": [
+   "quoteChar"
+  ],
+  "screen": "Uploaded again",
+  "why": "O'Brien's name is spelled with double quotes O\"\"Brien",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "server-settings.js",
+  "result": "right",
+  "found": [
+   "sortKeys"
+  ],
+  "true_causes": [
+   "sortKeys"
+  ],
+  "screen": "Opened again",
+  "why": "Error: unidentified alias \"ref_0\"",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Colours ticked: red,blue instead of separate values",
+  "runs": 116,
+  "ways": []
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Multiple selected colors are sent as a comma-separated string instead of an array, causing the backend search query to fail.",
+  "runs": 116,
+  "ways": []
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Multiple ticked colours are incorrectly parsed as a single combined string instead of an array, causing zero matches.",
+  "runs": 116,
+  "ways": []
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "Colours ticked shows red,blue as a single filter value instead of separate red and blue tags, causing zero matches.",
+  "runs": 116,
+  "ways": []
+ },
+ {
+  "id": "shop-search.js",
+  "result": "right",
+  "found": [
+   "comma",
+   "interpretNumericEntities"
+  ],
+  "true_causes": [
+   "comma+interpretNumericEntities"
+  ],
+  "screen": "Search page",
+  "why": "ticking two colours results in zero matches because the parameters are incorrectly parsed as a single comma-separated value instead of an array",
+  "runs": 116,
+  "ways": []
+ },
+ {
+  "id": "site-settings.js",
+  "result": "wrong",
+  "found": [
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "condenseFlow and flowLevel cause a syntax error when saving files",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "site-settings.js",
+  "result": "right",
+  "found": [
+   "flowLevel",
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "condenseFlow and flowLevel produce malformed syntax causing a parse error when opening the file",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "site-settings.js",
+  "result": "right",
+  "found": [
+   "flowLevel",
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "Error: missed comma between flow collection entries",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "site-settings.js",
+  "result": "right",
+  "found": [
+   "flowLevel",
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "Error: missed comma between flow collection entries at line 1, column 30",
+  "runs": 88,
+  "ways": []
+ },
+ {
+  "id": "site-settings.js",
+  "result": "right",
+  "found": [
+   "flowLevel",
+   "condenseFlow"
+  ],
+  "true_causes": [
+   "condenseFlow+flowLevel"
+  ],
+  "screen": "Opened again",
+  "why": "condenseFlow and flowLevel combination breaks formatting and produces malformed syntax in saved files",
+  "runs": 88,
+  "ways": []
+ }
+]

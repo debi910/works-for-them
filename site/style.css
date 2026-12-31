@@ -83,5 +83,6 @@ footer { padding-block: 3rem; color: var(--soft); }
 @media (max-width: 46rem) { #job { grid-template-columns: repeat(3, 1fr); } .cases { grid-template-columns: 1fr; } .cases select { width: 100%; } .two, .charts, .proof, .hand { grid-template-columns: minmax(0, 1fr); } .how { grid-template-columns: 1fr; } .sign nav { flex-wrap: wrap; gap: 0 1rem; } .sign nav a { margin-left: 0; margin-right: 1rem; } .scroll th:nth-child(2):nth-last-child(4), .scroll td:nth-child(2):nth-last-child(4) { display: none; } th, td { padding: .55rem .5rem; } .scroll { font-size: .92rem; } .scroll td:first-child { overflow-wrap: anywhere; } .minis { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } .tri button, .tri i { width: 1.75rem; height: 1.75rem; } .atlas { padding: .8rem; } .tri .lab { font-size: .78rem; } .sign { padding-bottom: 4.5rem; } }
 @media (max-width: 24rem) { .tri button, .tri i { width: 1.45rem; height: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.gap { margin-top: 1.25rem; max-width: 46rem; } .mono { font: 400 .9rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.gap { margin-top: 1.25rem; max-width: 46rem; } .mono { font: 400 .9rem/1.5 var(--mono); overflow-wrap: anywhere; font-variant-ligatures: none; } #yours > .gap { margin-top: 1.5rem; }
+@media (max-width: 24.5rem) { .sign nav a { margin-right: .7rem; } }
 @media (max-width: 46rem) { .apps th:nth-child(2), .apps td:nth-child(2) { display: none; } }
