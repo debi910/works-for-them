@@ -1,5 +1,5 @@
 // node --test : opens the built page in Chrome, plays the main path, and compares every live screen with Node
-const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), P = require("puppeteer-core"), serve = require("./serve"), { load, setup } = require("../engine/lab");
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), P = require("puppeteer-core"), serve = require("./serve"), { load, setup, fixedApp, DEFAULTS } = require("../engine/lab");
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, "../site/gen/cases.json"))), CHROME = process.env.CHROME || "/usr/bin/google-chrome";
 const all = [...JSON.parse(fs.readFileSync(path.join(__dirname, "../bugs/real.json"))), ...JSON.parse(fs.readFileSync(path.join(__dirname, "../bugs/unseen.json")))];
 test("the page", { timeout: 120000 }, async t => { const s = await serve(), b = await P.launch({ executablePath: CHROME, args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"], env: { ...process.env, TZ: "Pacific/Auckland" } }), p = await b.newPage(), errors = []; p.on("pageerror", e => errors.push(e.message));
@@ -8,6 +8,11 @@ test("the page", { timeout: 120000 }, async t => { const s = await serve(), b = 
       const norm = x => x.normalize("NFKC").replace(/\s+/g, " ").trim(), shown = await p.$$eval("#case .screen pre", x => x.map(e => [...e.children].map(l => l.textContent).join("\n"))), bug = all.find(x => x.id === c.id), app = load(bug);
       assert.equal(norm(shown[0]), norm(app.run(c.workflow, {}))); assert.equal(norm(shown[1]), norm(app.run(c.workflow, setup(bug))));
       await p.click("#go"); await p.waitForFunction(() => document.querySelector("#go").textContent === "Run it again", { timeout: 30000 });
-      const end = await p.$eval(".sheet", x => x.innerText); if (c.result === "none") assert.match(end, /couldn't find/); else assert.match(end, /^It breaks with/); assert.equal(/This answer is wrong/.test(end), c.result === "wrong");
+      const end = await p.$eval(".sheet", x => x.innerText); if (c.result === "none") assert.match(end, /couldn't find/); else assert.match(end, /^It breaks with/); assert.equal(await p.$$eval("#work h2 small", x => x.length), c.result === "none" ? 1 : 4); assert.equal(/This answer is wrong/.test(end), c.result === "wrong");
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scrolling on a phone"); });
+    await t.test("your own setup", async () => { await p.goto("about:blank"); await p.goto(s.url + "#own"); await p.waitForSelector("#check"); await p.click("#check"); await p.waitForFunction(() => document.querySelector("#check").textContent === "Check again", { timeout: 60000 });
+      const { locale, clock, width, seen } = await p.evaluate(() => ({ locale: navigator.language, clock: new Intl.DateTimeFormat(navigator.language, { hour: "numeric" }).resolvedOptions().hour12 ? "12h" : "24h", width: screen.width, seen: [...document.querySelectorAll("#case .step h2")].map(h => h.innerText) }));
+      const env = d => ({ ...DEFAULTS, timezone: "Pacific/Auckland", locale, clock, weekStart: "sunday", screenWidth: width, now: new Date(Date.now() + d * 864e5).toISOString() }), want = [];
+      for (const c of cases.filter(c => c.real && c.saved !== "language")) { const bug = all.find(x => x.id === c.id), bad = load(bug), good = fixedApp(bug); for (let d = 0; d < 366; d++) if (bad.run(c.workflow, env(d)) !== good.run(c.workflow, env(d))) { want.push(`${c.tool} ${c.bad}`); break; } }
+      assert.ok(want.length); assert.deepEqual(seen.map(x => x.split("\n")[1].split(" breaks")[0]).sort(), want.sort()); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); });
     assert.deepEqual(errors, []); } finally { await b.close(); s.close(); } });

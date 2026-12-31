@@ -1,0 +1,3 @@
+const clean = require("../../engine/app"), { screen } = require("../../real/r12");
+const app = lib => ({ ...clean, run(w, env) { if (w !== "invoice") return clean.run(w, env); try { return screen({ ...clean.DEFAULTS, ...env }, p => lib[p || ""]()).join("\n"); } catch (x) { return "Something went wrong. Please try again.\n(" + x.message + ")"; } } });
+exports.bad = app({ "": () => require("df2190") }); exports.good = app({ "": () => require("df2200") }); exports.live = true;

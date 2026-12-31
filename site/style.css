@@ -21,13 +21,16 @@ a { color: var(--blue); text-underline-offset: .15em; }
 .sign h1 { font-size: clamp(2rem, 5.2vw, 3.4rem); line-height: 1.04; font-weight: 900; letter-spacing: -.02em; margin-top: 1.25rem; text-wrap: balance; }
 .sign p { max-width: 40rem; margin-top: 1rem; font-size: 1.15rem; }
 main section { margin-top: 3.5rem; }
-.cases { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: .5rem; margin-top: -3.5rem; }
+.cases { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: .5rem; margin-top: -3.5rem; }
 .cases button, .cases select { font: inherit; text-align: left; color: var(--ink); background: var(--paper); border: 2px solid var(--paper); border-radius: .5rem; padding: .7rem .9rem; cursor: pointer; min-width: 0; }
 .cases button b { display: block; line-height: 1.25; } .cases button span { color: var(--soft); font-size: .9rem; }
 .cases button:hover, .cases select:hover { border-color: var(--line); }
 .cases button[aria-pressed=true] { border-color: var(--yellow); background: #fffbe8; }
-.cases select { width: 12.5rem; }
+.cases select { width: 7.5rem; }
+.cases .own { background: var(--green); border-color: var(--green); color: #fff; } .cases .own span { color: #dcebe3; } .cases .own:hover { border-color: #fff; } .cases .own[aria-pressed=true] { background: var(--green); border-color: var(--yellow); }
 main #case { margin-top: 2rem; }
+#job { list-style: none; counter-reset: j; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; font-size: .92rem; line-height: 1.25; } #job li { counter-increment: j; border-top: 5px solid var(--line); padding-top: .5rem; color: var(--soft); } #job li::before { content: counter(j) ". "; } #job .done { border-color: var(--green); color: var(--ink); } #job [aria-current] { border-color: var(--yellow); color: var(--ink); font-weight: 700; }
+h2 small { display: block; font-size: 1rem; font-weight: 700; letter-spacing: 0; color: var(--green); margin-bottom: .3rem; }
 .say blockquote { margin: 0; font-size: clamp(1.2rem, 2.6vw, 1.55rem); line-height: 1.35; font-weight: 700; max-width: 46rem; }
 .say p { color: var(--soft); margin-top: .4rem; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
@@ -38,6 +41,10 @@ main #case { margin-top: 2rem; }
 .screen pre span { display: block; unicode-bidi: plaintext; text-align: left; }
 .screen pre .hit { background: var(--yellow); font-weight: 600; margin-inline: -.35rem; padding-inline: .35rem; border-radius: .2rem; }
 .play { margin-top: 1.25rem; } .play .note { margin-top: .75rem; }
+.chips.own { margin-top: 1.25rem; } .chips span { font-size: .95rem; line-height: 1.25; padding: .5rem .75rem; border-radius: .45rem; background: var(--green); color: #fff; }
+.tell { background: var(--paper); border: 1px solid var(--line); border-radius: .6rem; padding: 1rem; align-self: start; } .tell h3 { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .tell p { margin-top: .75rem; }
+.ticket { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.found { margin: 1.25rem 0 0; padding-left: 1.2rem; max-width: 50rem; display: grid; gap: .5rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
 .chips button { font: inherit; font-size: .95rem; line-height: 1.25; padding: .5rem .75rem; border-radius: .45rem; border: 1.5px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; text-align: left; }
 .chips button[aria-pressed=true] { background: var(--green); border-color: var(--green); color: #fff; }
@@ -73,6 +80,6 @@ table { border-collapse: collapse; width: 100%; margin-top: 1.25rem; background:
 .how { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; } .how li { background: var(--paper); border: 1px solid var(--line); border-radius: .6rem; padding: 1rem; } .how span { display: inline-block; font-weight: 700; font-size: .9rem; line-height: 1; padding: .35rem .5rem .25rem; border-radius: .25rem; background: #dfe6d5; margin-bottom: .6rem; } .how .ai span { background: var(--blue); color: #fff; } .how p { margin-top: .25rem; }
 #how > p, #results > p, #real > p { margin-top: .6rem; max-width: 46rem; }
 footer { padding-block: 3rem; color: var(--soft); }
-@media (max-width: 46rem) { .cases { grid-template-columns: 1fr; } .cases select { width: 100%; } .two, .charts, .proof, .hand { grid-template-columns: minmax(0, 1fr); } .how { grid-template-columns: 1fr; } .sign nav { flex-wrap: wrap; gap: 0 1rem; } .sign nav a { margin-left: 0; margin-right: 1rem; } .scroll th:nth-child(2):nth-last-child(4), .scroll td:nth-child(2):nth-last-child(4) { display: none; } th, td { padding: .55rem .5rem; } .scroll { font-size: .92rem; } .scroll td:first-child { overflow-wrap: anywhere; } .minis { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } .tri button, .tri i { width: 1.75rem; height: 1.75rem; } .atlas { padding: .8rem; } .tri .lab { font-size: .78rem; } .sign { padding-bottom: 4.5rem; } }
+@media (max-width: 46rem) { #job { grid-template-columns: repeat(3, 1fr); } .cases { grid-template-columns: 1fr; } .cases select { width: 100%; } .two, .charts, .proof, .hand { grid-template-columns: minmax(0, 1fr); } .how { grid-template-columns: 1fr; } .sign nav { flex-wrap: wrap; gap: 0 1rem; } .sign nav a { margin-left: 0; margin-right: 1rem; } .scroll th:nth-child(2):nth-last-child(4), .scroll td:nth-child(2):nth-last-child(4) { display: none; } th, td { padding: .55rem .5rem; } .scroll { font-size: .92rem; } .scroll td:first-child { overflow-wrap: anywhere; } .minis { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } .tri button, .tri i { width: 1.75rem; height: 1.75rem; } .atlas { padding: .8rem; } .tri .lab { font-size: .78rem; } .sign { padding-bottom: 4.5rem; } }
 @media (max-width: 24rem) { .tri button, .tri i { width: 1.45rem; height: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
