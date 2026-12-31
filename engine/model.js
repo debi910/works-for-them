@@ -1,4 +1,4 @@
-// One place that talks to the free model. Tries again when it is busy; every failure is recorded.
+// One place that talks to the free model. Tries again when it is busy, waiting longer each time; every failure is recorded.
 const fs = require("fs"), MODELS = (process.env.MODELS || "gemini-3.5-flash-lite").split(",");
 const KEY = () => process.env.GEMINI_API_KEY || fs.readFileSync(process.env.GEMINI_KEY_FILE || "/root/.secrets/gemini", "utf8").trim();   // never stored in this repo
 const spent = new Set();   // models whose free daily quota is used up
@@ -9,7 +9,7 @@ async function ask(system, user, schema, log, temperature = 0) { // tries each f
       body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature, responseMimeType: "application/json", responseJsonSchema: schema } }) });
     status = res.status; const r = await res.json(); if (/PerDay/.test(JSON.stringify(r.error || ""))) spent.add(model); if (!res.ok) throw Error(status + " " + (r.error && r.error.message || "").slice(0, 160));
     const a = JSON.parse(r.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join("")); log.push({ model, user, a, tokens: r.usageMetadata && r.usageMetadata.totalTokenCount }); return a;
-  } catch (e) { log.push({ model, error: String(e).slice(0, 220) }); await sleep(status === 429 && !spent.has(model) ? 15000 : 1500); } }
+  } catch (e) { log.push({ model, error: String(e).slice(0, 220) }); await sleep(status === 429 && !spent.has(model) ? 15000 : status === 503 ? Math.min(20000, 1500 * 1.6 ** i) : 1500); } }
   return null;
 }
 const str = { type: "string" }, arr = (items, n) => ({ type: "array", items, maxItems: n });

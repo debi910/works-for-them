@@ -1,4 +1,4 @@
-import{b as s,d as h}from"./chunk-VAATIIXS.js";var T=s(n=>{var e=h(),c=["now","timezone","locale","currency","clock","weekStart","branches","clientCount","accountSince"],S=e.DEFAULTS,$=[`Invoice 2088: overnight stay
+import{a as h}from"./chunk-N36QM35R.js";import{b as s}from"./chunk-PHKIAKHS.js";var T=s(n=>{var e=h(),c=["now","timezone","locale","currency","clock","weekStart","branches","clientCount","accountSince"],S=e.DEFAULTS,$=[`Invoice 2088: overnight stay
 Arrived: Mon 14 Dec, 21:00
 Left: Tue 15 Dec, 07:00
 Night nurse, 10 hours at \xA330.00: \xA3300.00

@@ -1,4 +1,4 @@
-import{b as u,d as l}from"./chunk-VAATIIXS.js";var p=u(n=>{var t=l(),i=["now","timezone","locale","currency","clock","network","role","clientCount","accountSince"],y=t.DEFAULTS,A=[`Take payment: Dental crown
+import{a as l}from"./chunk-N36QM35R.js";import{b as u}from"./chunk-PHKIAKHS.js";var p=u(n=>{var t=l(),i=["now","timezone","locale","currency","clock","network","role","clientCount","accountSince"],y=t.DEFAULTS,A=[`Take payment: Dental crown
 Amount due: \xA31,250.50
 Amount box: 1,250.50
 Card charged: \xA31,250.50

@@ -1,4 +1,4 @@
-import{b as s,d}from"./chunk-VAATIIXS.js";var A=s(n=>{var t=d(),i=["now","timezone","locale","currency","clock","nameStyle","tax","accountSince"],y=t.DEFAULTS,u=[`Export payments
+import{a as d}from"./chunk-N36QM35R.js";import{b as s}from"./chunk-PHKIAKHS.js";var A=s(n=>{var t=d(),i=["now","timezone","locale","currency","clock","nameStyle","tax","accountSince"],y=t.DEFAULTS,u=[`Export payments
 File: payments.csv
 Name,Paid at,Amount in GBP
 Anna Reed,2026-12-15T08:30:00Z,45.50

@@ -20,7 +20,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 31" and "# fail 0", in about a minute
+npm test     # expected: "# pass 37" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 

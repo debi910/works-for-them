@@ -1,4 +1,4 @@
-import{b as i,d as S}from"./chunk-VAATIIXS.js";var f=i(e=>{var a=S(),l=["now","timezone","locale","currency","clock","tax","screenWidth","network","accountSince"],u=a.DEFAULTS,m=[`Book appointment: puppy class
+import{a as S}from"./chunk-N36QM35R.js";import{b as i}from"./chunk-PHKIAKHS.js";var f=i(e=>{var a=S(),l=["now","timezone","locale","currency","clock","tax","screenWidth","network","accountSince"],u=a.DEFAULTS,m=[`Book appointment: puppy class
 Today is Tue 15 Dec
 Wed 16 Dec: 10:00, 8 places free
 Thu 17 Dec: 10:00, 8 places free

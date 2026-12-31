@@ -23,6 +23,7 @@ module.exports = {
   edit: (r, id, body) => api("PATCH", `repos/${r}/issues/comments/${id}`, { body }),
   open: (r, title, body, labels) => api("POST", `repos/${r}/issues`, { title, body, labels }),
   labelled: (r, label) => api("GET", `repos/${r}/issues?state=open&per_page=100&labels=${encodeURIComponent(label)}`),
+  fixFor: async (r, n) => (await api("GET", `repos/${r}/pulls?state=open&per_page=100`)).find(p => p.head.ref.startsWith("engineer/") && p.head.ref.endsWith("-" + n)),
   close: (r, n) => api("PATCH", `repos/${r}/issues/${n}`, { state: "closed" }),
   label: (r, n, labels) => api("POST", `repos/${r}/issues/${n}/labels`, { labels }),
   pull: async (r, pr) => {   // a second run on the same ticket updates its pull request

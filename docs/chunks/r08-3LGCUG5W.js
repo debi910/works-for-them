@@ -1,4 +1,4 @@
-import{b as u,d as g}from"./chunk-VAATIIXS.js";var y=u(n=>{var i=g(),k=["now","timezone","locale","currency","nameStyle","tax","clientCount","accountSince"],c=i.DEFAULTS,m=[`Find client
+import{a as g}from"./chunk-N36QM35R.js";import{b as u}from"./chunk-PHKIAKHS.js";var y=u(n=>{var i=g(),k=["now","timezone","locale","currency","nameStyle","tax","clientCount","accountSince"],c=i.DEFAULTS,m=[`Find client
 Search: Anna Reed
 Found: 1
 Last online booking: 2 hours ago
