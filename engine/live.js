@@ -2,9 +2,10 @@
 const path = require("path"), github = require("./github"), { act, field } = require("./act");
 const DAY = 864e5, MAX = +process.env.LIVE_PER_DAY || 40, EACH = +process.env.LIVE_PER_PERSON || 5, HOME = "https://github.com/debi910/works-for-them", FOOT = `\n\n---\n_Written by [Works For Them](${HOME}), an AI forward deployed engineer. The clinic and the shop are invented._`, safe = t => t.replace(/`{3,}/g, "''"), block = (t, kind = "") => "```" + kind + "\n" + safe(t) + "\n```";
 async function live({ ticket, run }) {
-  const repo = github.repo(process.cwd()), i = await github.issue(repo, ticket), which = field(i.body, "Which product"), who = field(i.body, "Which customer"), said = field(i.body, "What went wrong").slice(0, 600);
-  if (!["clinic", "shop"].includes(which)) return "not a ticket for the demo"; const file = path.join(__dirname, "../demo", which, "product.js"), product = require(file), other = require(`../demo/${which === "clinic" ? "shop" : "clinic"}/product`);
-  if (!Object.hasOwn(product.customers, who)) { await github.comment(repo, ticket, (Object.hasOwn(other.customers, who) ? `That customer belongs to the ${which === "clinic" ? "shop" : "clinic"}. Please file it again with the matching product.` : "I don't know that customer.") + FOOT); return "wrong customer"; }
+  const repo = github.repo(process.cwd()), i = await github.issue(repo, ticket), who = field(i.body, "Which customer").toLowerCase(), said = field(i.body, "What went wrong").slice(0, 600);
+  const [which, product] = ["clinic", "shop"].map(k => [k, require(`../demo/${k}/product`)]).find(([, p]) => Object.hasOwn(p.customers, who)) || [];
+  if (!said) return "not a ticket for the demo"; if (!which) { await github.comment(repo, ticket, `I don't know that customer. Please open a new ticket and use one of these: ${["clinic", "shop"].flatMap(k => Object.keys(require(`../demo/${k}/product`).customers)).map(n => "`" + n + "`").join(", ")}.${FOOT}`); return "unknown customer"; }
+  const file = path.join(__dirname, "../demo", which, "product.js");
   // the free AI has a daily limit, so the tickets share it
   const today = (await github.recent(repo, "customer", new Date(Date.now() - DAY).toISOString())).filter(x => Date.now() - Date.parse(x.created_at) < DAY && x.number < i.number && !x.pull_request);
   if (today.length >= MAX || (i.author_association !== "OWNER" && today.filter(x => x.user.login === i.user.login).length >= EACH)) { await github.comment(repo, ticket, `Today's live tickets are used up, because this demo runs on a free AI with a daily limit. Please try again tomorrow. Until then, [here's one it answered](${HOME}/issues/6).${FOOT}`); return "over the limit"; }

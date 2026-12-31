@@ -1,0 +1,69 @@
+{
+ "bug": "report-query",
+ "ran": "2026-12-31T03:10:38.869Z",
+ "found": [
+  "denseOperators"
+ ],
+ "result": "right",
+ "screen": "Report",
+ "why": "Error: operator does not exist: numeric ^- integer",
+ "ways": [
+  "denseOperators"
+ ],
+ "runs": 116,
+ "wrong": [
+  "Error: operator does not exist: numeric ^- integer"
+ ],
+ "screens": {
+  "ours": "Asha: 907.03\nBen: 391.76",
+  "cause": "Error: operator does not exist: numeric ^- integer",
+  "theirs": "Error: operator does not exist: numeric ^- integer",
+  "without": "Asha: 907.03\nBen: 391.76"
+ },
+ "log": [
+  {
+   "model": "gemini-3.5-flash-lite",
+   "error": "Error: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-"
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "error": "Error: 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "error": "Error: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-"
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "error": "TimeoutError: The operation was aborted due to timeout"
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "user": "Complaint: \"Our report on unpaid promises worked last week. We pressed Tidy, and now the database won't run it.\"\n\n<Tidied query, developer's setup>\nselect\n  customer,\n  round(amount * 1.05 ^ - years, 2) as worth_today\nfrom\n  promises\nwhere\n  paid = false\norder by\n  customer\n<Tidied query, customer's full setup>\nSELECT\n    customer,\n    round(amount*1.05^-years, 2) AS worth_today\nFROM\n    promises\nWHERE\n    paid=FALSE\nORDER BY\n    customer\n<Report, developer's setup>\nAsha: 907.03\nBen: 391.76\n<Report, customer's full setup>\nError: operator does not exist: numeric ^- integer\n\nExperiments: what changed when only the listed settings were switched to the customer's. For two settings, only effects that neither causes alone are listed.\n1. Tidied query, tabWidth=4 instead of 2\n   now shows:     customer,\n   now shows:     round(amount * 1.05 ^ - years, 2) as worth_today\n   now shows:     promises\n   now shows:     paid = false\n   now shows:     customer\n   no longer shows:   customer,\n   no longer shows:   round(amount * 1.05 ^ - years, 2) as worth_today\n   no longer shows:   promises\n   no longer shows:   paid = false\n   no longer shows:   customer\n2. Tidied query, keywordCase=upper instead of preserve\n   now shows: SELECT\n   now shows:   round(amount * 1.05 ^ - years, 2) AS worth_today\n   now shows: FROM\n   now shows: WHERE\n   now shows:   paid = FALSE\n   now shows: ORDER BY\n   no longer shows: select\n   no longer shows:   round(amount * 1.05 ^ - years, 2) as worth_today\n   no longer shows: from\n   no longer shows: where\n   no longer shows:   paid = false\n   no longer shows: order by\n3. Tidied query, denseOperators=true instead of false\n   now shows:   round(amount*1.05^-years, 2) as worth_today\n   now shows:   paid=false\n   no longer shows:   round(amount * 1.05 ^ - years, 2) as worth_today\n   no longer shows:   paid = false\n4. Tidied query, tabWidth=4 instead of 2 AND keywordCase=upper instead of preserve\n   now shows:     round(amount * 1.05 ^ - years, 2) AS worth_today\n   now shows:     paid = FALSE\n5. Tidied query, tabWidth=4 instead of 2 AND denseOperators=true instead of false\n   now shows:     round(amount*1.05^-years, 2) as worth_today\n   now shows:     paid=false\n6. Tidied query, keywordCase=upper instead of preserve AND denseOperators=true instead of false\n   now shows:   round(amount*1.05^-years, 2) AS worth_today\n   now shows:   paid=FALSE\n7. Report, denseOperators=true instead of false\n   now shows: Error: operator does not exist: numeric ^- integer\n   no longer shows: Asha: 907.03\n   no longer shows: Ben: 391.76\n\nMost changes are normal: a different day because the clock differs, language, currency, tax style, fewer rows or days on a small screen by design. Read each effect as a careful person would: does the screen now say something false, contradictory, cut off or missing, given its own labels and the settings? If one setting's effect is normal by itself and the mistake appears only with a second one, choose the experiment with both. Name the screen and the smallest set of settings (one, or two together) that causes the mistake in the complaint. It is usually one of the experiments, but a mistake can also be something that should have changed and didn't; then give the settings you believe cause it. Leave settings empty if nothing explains the complaint.",
+   "a": {
+    "reasoning": "The customer's report shows an error: 'operator does not exist: numeric ^- integer'. Comparing the developer's tidied query (which has spaces around the operator '^' and the minus sign '-') with the customer's tidied query (which has no spaces), we see that '1.05 ^ - years' became '1.05^-years'. The experiment 7 shows that when 'denseOperators' is set to true, the report screen changes from the successful output to the error message. This indicates that removing the spaces around the operators causes the database to interpret the '^-' as a single operator or an invalid sequence, leading to the syntax error.",
+    "mistake": "Error: operator does not exist: numeric ^- integer",
+    "screen": "Report",
+    "settings": [
+     "denseOperators"
+    ]
+   },
+   "tokens": 1227
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "error": "Error: 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "user": "Complaint: \"Our report on unpaid promises worked last week. We pressed Tidy, and now the database won't run it.\"\nClaimed mistake: Error: operator does not exist: numeric ^- integer\nClaimed cause: denseOperators=true\n\nA, developer's setup:\nAsha: 907.03\nBen: 391.76\n\nB, developer's setup with only the claimed cause switched on:\nError: operator does not exist: numeric ^- integer\n\nC, customer's full setup:\nError: operator does not exist: numeric ^- integer\n\nD, customer's setup with only the claimed cause switched back (denseOperators=false):\nAsha: 907.03\nBen: 391.76\n\nNotes in [square brackets] are added by our tool and count days from the date in that setup; they are not on the screen.\n\nCheck each screen for this specific symptom. Judge what a customer sees, not whether some rule could explain it. A name, date or amount that belongs to a different setup is not the symptom.",
+   "a": {
+    "reasoning": "The symptom is the error 'operator does not exist: numeric ^- integer'. In setup B, this error is present. In setup C, it is present. In setup D, the result is successful (Asha/Ben amounts), so the symptom is not present.",
+    "symptom_on_B": true,
+    "symptom_on_C": true,
+    "symptom_on_D": false
+   },
+   "tokens": 399
+  }
+ ]
+}

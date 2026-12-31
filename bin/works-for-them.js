@@ -46,8 +46,8 @@ if (job === "check") { const { guard, report, post } = require("../engine/guard"
     if (rs.some(r => r.hits.some(h => h.crash))) process.exitCode = 1; })().catch(e => { console.error(e.message); process.exit(1); }); return; }
 if (!confirmed && !process.env.GEMINI_API_KEY && !process.env.GEMINI_KEY_FILE) { console.error("Set GEMINI_API_KEY to a free key from https://aistudio.google.com/apikey first."); process.exit(1); }
 const { act, confirm, field } = require("../engine/act"), github = require("../engine/github");
-// "demo" picks the clinic or the shop named in the GitHub issue
-const product = async () => file !== "demo" ? file : path.join(__dirname, "../demo", field((await github.issue(github.repo(process.cwd()), ticket)).body, "Which product") === "shop" ? "shop" : "clinic", "product.js");
+// "demo" picks the clinic or the shop, whichever the customer in the GitHub issue belongs to
+const product = async () => file !== "demo" ? file : path.join(__dirname, "../demo", Object.hasOwn(require("../demo/shop/product").customers, field((await github.issue(github.repo(process.cwd()), ticket)).body, "Which customer").toLowerCase()) ? "shop" : "clinic", "product.js");
 if (confirmed) { product().then(f => confirm({ file: f, ticket })).then(r => { console.log(r.ok ? "Works on the live code. Told them: " + r.url : "Still broken. Told them: " + r.url); process.exitCode = r.ok ? 0 : 1; }).catch(e => { console.error(e.message); process.exit(1); }); return; }
 if (fix) { const T = { listen: "LISTEN", copy: "COPY THEIR SETUP", find: "FIND THE CAUSE", protect: "PROTECT THE CUSTOMER", repair: "REPAIR IT", prove: "PROVE IT", ship: "SHIP IT", reply: "WRITE BACK" };
   product().then(f => act({ file: f, ticket, customer, complaint, ship, step: s => console.log("\n" + T[s]), say: t => console.log("  " + t.replace(/\n/g, "\n  ")) })).then(o => { if (o.fix && !ship) console.log("\n" + o.fix.diff); if (process.env.SAVE_RUN) fs.writeFileSync(process.env.SAVE_RUN, JSON.stringify(o, null, 1)); process.exitCode = o.fix && !o.fix.rejected ? 0 : 2; }).catch(e => { console.error(e.message); process.exit(1); }); return; }

@@ -1,5 +1,5 @@
 name: It doesn't work for us
-description: A live demo. File a ticket as one of our invented customers, and the engineer answers in about a minute.
+description: A live demo. File a ticket as one of our invented customers, and the engineer answers here in a minute or two.
 title: "It doesn't work for us"
 labels: ["customer"]
 body:
@@ -7,17 +7,12 @@ body:
     attributes:
       value: |
         This starts the real engineer on an invented clinic or shop. It finds the cause, drafts a repair and answers here. The ticket is public, so please don't write anything private.
-        The product has four bugs waiting. Try `kuwait_physio` (a payment), `new_york_family` (the client list), `kathmandu_care` (a booking time) or `istanbul_derma` (the week calendar on a phone).
-  - type: dropdown
-    id: product
-    attributes: { label: Which product?, options: [clinic, shop] }
-    validations: { required: true }
-  - type: dropdown
+  - type: input
     id: customer
     attributes:
       label: Which customer?
-      description: Clinics first, then shops. All of them are invented.
-      options: [kuwait_physio, tokyo_clinic, sao_paulo_dental, riyadh_vision, la_chiro, berlin_praxis, kolkata_eye_care, paris_kine, auckland_vet, istanbul_derma, new_york_family, kathmandu_care, harbour-market, north-street-books, lodz-ceramics, paper-and-pine]
+      description: "Four have a bug waiting: kuwait_physio (a payment), new_york_family (the client list), kathmandu_care (a booking time) and istanbul_derma (the week calendar on a phone)."
+      placeholder: kuwait_physio
     validations: { required: true }
   - type: textarea
     id: complaint

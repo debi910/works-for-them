@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Works For Them</title>
-<meta name="description" content="An AI forward deployed engineer. It takes one customer's complaint, finds the settings that break your product, writes the fix, proves it for every customer and opens the pull request.">
+<meta name="description" content="An AI forward deployed engineer. It finds which customer settings break your product, proves it, and opens a fix for you to review.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#d9320f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d3bff'/%3E%3Cpath d='M8 16.5l5.5 5.5L24 10.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -15,7 +15,7 @@
   <nav><a class="name" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works For Them</a><span><a href="#how">What it does</a><a href="#guard">Release check</a><a href="#lab">Experiments</a><a href="#results">Results</a><a href="#yours">Your app</a><a class="gh" href="https://github.com/debi910/works-for-them">GitHub</a></span></nav>
   <header id="top">
     <div><h1>It works for you. It doesn't work for them.</h1>
-    <p>An AI engineer takes the complaint, finds the cause, writes the fix, opens the pull request and tells the customer. <a href="https://github.com/debi910/works-for-them/issues/6">See one real ticket, answered in 27 seconds</a></p></div>
+    <p>An AI engineer finds which of their settings break your product, proves it, and opens a fix for you to review. <a href="https://github.com/debi910/works-for-them/issues/6">See one real ticket, answered in 27 seconds</a>, or <a href="#try">file your own</a>.</p></div>
     <div class="picks" role="group" aria-label="Choose a ticket"><button type="button" data-pick="clinic" aria-pressed="true"><b>A clinic</b>Charged 8, not 80</button><button type="button" data-pick="shop" aria-pressed="false"><b>A shop</b>No products found</button></div>
   </header>
   <div class="board">
@@ -27,6 +27,7 @@
   <footer><p id="caption" role="status"></p><button type="button" id="toggle"></button><ol id="line" aria-label="The job, step by step"></ol></footer>
 </section>
 <main>
+  <section id="doubt" class="wrap"></section>
   <section id="how" class="wrap"></section>
   <section id="tickets"><div class="wrap"></div></section>
   <section id="guard"><div class="wrap"></div></section>
