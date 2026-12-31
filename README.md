@@ -16,7 +16,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 26" and "# fail 0", in about a minute
+npm test     # expected: "# pass 27" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
@@ -41,6 +41,8 @@ flowchart LR
   F -- no --> D
   D -- two attempts used --> I[Say so and pass it to a person]
 ```
+
+[ARCHITECTURE.md](ARCHITECTURE.md) covers the design, and what happens when the AI is wrong.
 
 The AI reads and judges. Code runs the experiments, so an answer counts only when the mistake appears with just those settings on and disappears with just those settings off.
 
