@@ -67,7 +67,7 @@ const W = {
   export_spreadsheet(env) { // file separator is ; where the decimal mark is a comma
     const sep = decimalMark(env) === "," ? ";" : ",", q = s => /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     const rows = clients(env).slice(0, 5).map((c, i) => [q(c.name), c.phone || "no phone", plain(round(100.5 + i * 12.25, env), env)].join(sep));
-    return ["File: clients.csv (showing first 5 rows)", ["Name", "Phone", "Balance"].join(sep), ...rows, `Rows in file: ${clients(env).slice(0, 1000).length}`];
+    return ["File: clients.csv (showing first 5 rows)", ["Name", "Phone", "Balance"].join(sep), ...rows, `Rows in file: ${clients(env).length}`];
   },
   import_spreadsheet(env) { // the customer's own file, written the way their spreadsheet program writes numbers
     const typed = [1250.5, 75.25, 300].map(x => round(x, env)), text = typed.map(x => new Intl.NumberFormat(env.locale, { minimumFractionDigits: decimals(env), numberingSystem: "latn" }).format(x));
