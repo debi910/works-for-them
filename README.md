@@ -1,6 +1,6 @@
 # Works For Them
 
-**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It reads the ticket, copies their setup, proves which settings break the product, protects the customer today, writes the fix and its test, checks every customer, opens the pull request and writes back. You decide whether to merge. On every later change, it runs your product with every customer's settings and says who would break.
+**An AI forward deployed engineer for the customer who says "it doesn't work for us".** It reads the ticket, copies their setup, proves which settings break the product, protects the customer today, drafts a fix with a test, checks it for every customer and opens the pull request. You decide whether to merge. After that, it checks every change you make for every customer.
 
 ![The first screen: the engineer has fixed the payment in Kuwait and opened a pull request](media/home.png)
 
@@ -12,6 +12,8 @@ Open the [live page](https://debi910.github.io/works-for-them/). It needs no key
 
 The best proof that it acts is on GitHub. We filed [ticket #6](https://github.com/debi910/works-for-them/issues/6) and added the label "send the engineer". [GitHub started it](https://github.com/debi910/works-for-them/actions/runs/52886212118), and 27 seconds after the label it had opened [pull request #7](https://github.com/debi910/works-for-them/pull/7) and replied to the customer. The pull request also points out a second clinic with the same problem.
 
+**File your own ticket.** On the page, under "Now you be the customer", pick a complaint and submit it on GitHub. The engineer answers there in about a minute, or up to ten when the free AI is busy. You need a GitHub account but no key. There's a limit of 40 tickets a day and 5 per person, so the free AI lasts. Tickets like [#10](https://github.com/debi910/works-for-them/issues/10) and [#11](https://github.com/debi910/works-for-them/issues/11) are ours.
+
 [Pull request #8](https://github.com/debi910/works-for-them/pull/8) shows the release check. It is a one-line tidy-up that looks the same on our own setup, and the engineer names the two customers whose calendar it breaks. You can try five changes like it on the page.
 
 Further down the page, **Send the engineer** runs the experiments step by step. They run in your browser, except for 5 of the 15 real bugs, which use screens saved from real runs.
@@ -22,7 +24,7 @@ To check it yourself, with Node 22 and Google Chrome:
 
 ```bash
 npm ci
-npm test     # expected: "# pass 37" and "# fail 0", in about a minute
+npm test     # expected: "# pass 39" and "# fail 0", in about a minute
 npm start    # prints a local address for the page
 ```
 
@@ -157,13 +159,14 @@ The AI reads and judges. Code runs the experiments, so an answer counts only whe
 | Compares two versions for every customer, with no AI | `engine/compare.js`, `engine/guard.js` |
 | Connects to other apps, and lets Claude call the engineer | `engine/connect.js`, `engine/serve.js` |
 | Issues, pull requests and replies | `engine/github.js`, `.github/workflows/engineer.yml` |
+| Answers a ticket from anyone, in a locked container | `engine/live.js`, `engine/box.js`, `.github/workflows/live.yml` |
 | Workaround, handoff issue and fix check on the page (no AI) | `engine/after.js` |
 | Reads dates, times and amounts in any language | `engine/read.js` |
 | Runs it on any app, from a case file | `engine/own.js`, `bin/works-for-them.js` |
 | Free model calls | `engine/model.js` (page: `site/model.js`) |
 | The page | `site/`, built into `docs/` by `build.js` |
 
-**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to Gemma 4 31B, as it did for ticket #6. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
+**Model:** Gemini 3.1 Flash-Lite and 3.5 Flash-Lite on the free tier. When both have used up their free day, it falls back to four larger Gemini Flash models with a small free limit, then to Gemma 4. Ticket #6 ran on Gemma. The scores below are for the two Flash-Lite models, except the bug that isn't fixed yet, which ran on Gemma. The page replays the model's recorded answers. A test confirms that each one was given for exactly the experiments the code produces. You can paste your own Gemini key to run it live: it stays in the tab and goes only to Google.
 
 ## Results
 
@@ -195,6 +198,10 @@ We ran the same agent on six real bugs in tools that have nothing to do with cli
 Claude built the agent and also chose these six and wrote their complaints, so this shows that it carries over, not how often it's right.
 
 Answers can change between runs, so we then ran each bug five more times: 29 of 30 right and 1 wrong. In 3 of those 29, a check in code dropped a setting the AI had wrongly added. We wrote that check after seeing the mistake in a trial run. The one wrong answer named half of a two-setting cause, so we added a second check, and that bug then came out right five times out of five.
+
+### A bug that isn't fixed yet
+
+sql-formatter 15.10.1, the latest release on 31 December 2026, can turn a working Postgres query into one the database refuses. [Someone reported it](https://github.com/sql-formatter-org/sql-formatter/pull/962) and proposed a fix. We put it in a customer's words, ran the tidied query on a real Postgres engine (PGlite), and wrote the pass mark before the run (`eval/preregistration_open_bug.json`). The engineer ran it 116 times and named `denseOperators`, one setting out of seven. That's the setting in the report. It's one bug and one run, and Claude picked it. The case file is `examples/open/report-query.js`.
 
 ### Repairs
 

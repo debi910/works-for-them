@@ -53,6 +53,15 @@ flowchart LR
 - **A repair is rejected** if a screen changes for a customer who doesn't have the cause. If others have it too, a second AI check looks at those screens without knowing which is new. It can only stop a repair, never approve one.
 - **It never merges.** The workflow can open pull requests, and a person decides.
 
+## Tickets from strangers
+
+Anyone can file a ticket for the demo, so `engine/live.js` treats the text as hostile.
+
+- **The job can read the code and write comments, nothing else.** It can't push, open a pull request or change an account (`.github/workflows/live.yml`).
+- **Code the AI wrote runs in a locked container:** no network, no keys, no writable files, limited memory and time (`engine/box.js`). A ticket could try to steer the AI into writing bad code, and there would be nothing for that code to reach. A test tries it.
+- **The customer's name must be on our list,** and their words are cut to 600 characters and never posted back.
+- **There's a daily limit,** for everyone and for each person, because the free AI has one.
+
 ## The release check
 
 Finding a cause needs an AI, because only a reader can say which change on a screen is *wrong*. Comparing two versions doesn't: any difference is a fact. So `engine/compare.js` has no AI in it.
@@ -88,7 +97,7 @@ The page runs this same file in the browser.
 | A repair changes something for a customer who shares the cause | The pull request says "Please look at these" | [Pull request #7](https://github.com/debi910/works-for-them/pull/7) |
 | The AI goes quiet on a second run | It leaves the earlier pull request and reply as they are. The first version overwrote the reply, so we fixed that | `test/act.test.js` |
 | No repair passes | It opens no pull request and gives the team the proof | `engine/act.js` |
-| A free model has used up its day | It moves on to the next one | `engine/model.js` |
+| A free model has used up its day | It moves on to the next of eight | `engine/model.js` |
 | **The cause is wrong, and so is the repair** | **Not always caught.** It approved 1 harmful repair in 24 invented bugs (u07). A person reading the pull request is the last check | `eval/repair_invented.json` |
 | **The AI wrongly approves its own check** | **Not caught before the handoff.** It happened once in 15 real bugs (r12). The fix check exposes it later, because the fixed release makes no difference to the setting we blamed | date-fns 2.19.0 on the page |
 
