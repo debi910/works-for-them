@@ -40,6 +40,7 @@ async function agent(bug, log = []) {
       obj({ reasoning: str, symptom_on_B: { type: "boolean" }, symptom_on_C: { type: "boolean" }, symptom_on_D: { type: "boolean" }, ...Object.fromEntries(halves.map((_, i) => ["symptom_on_" + "EF"[i], { type: "boolean" }])) }), log);
     if (!v) break;
     if (run(o.w, o.s) === run(o.w, [])) v.symptom_on_B = false;   // the same text as the developer's own screen can't show the mistake, whatever the AI says
+    halves.forEach((k, i) => { if (run(o.w, [k]) === run(o.w, [])) v["symptom_on_" + "EF"[i]] = false; });
     const idle = halves.find(k => run(o.w, halves.filter(x => x !== k)) === run(o.w, o.s));   // adding this one changes nothing on the screen, so it can't be part of the cause
     if (v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D && idle) return { found: halves.filter(x => x !== idle), idle, runs, workflow: o.w, why: j.mistake };
     if (v.symptom_on_B && v.symptom_on_C && !v.symptom_on_D) return { found: halves.length && v.symptom_on_E !== v.symptom_on_F ? [halves[v.symptom_on_E ? 0 : 1]] : o.s, runs, workflow: o.w, why: j.mistake };

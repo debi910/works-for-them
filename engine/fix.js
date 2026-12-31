@@ -16,7 +16,7 @@ function judge(before, after, { c, who, cause, screen, wrong }) {
   const people = everyone(c, who, cause), fail = [], helped = [], also = [], look = [], stayed = []; let same = 0;
   const shares = n => cause.every(k => JSON.stringify(people[n][k]) !== JSON.stringify(c.ours[k]));   // someone on our own value for part of the cause can't have this problem
   // "wrong" is every line the cause changes, and some of those may be right, such as the customer's own time zone. So a repair must remove at least one, and the rest are listed for the reviewer
-  for (const n of [who, "Only the cause"]) { const on = t => t[n][screen].split("\n"), had = wrong.filter(l => on(before).includes(l)), left = had.filter(l => on(after).includes(l)); if (had.length && left.length === had.length) fail.push(`the wrong text is still on ${screen} for ${n}`); if (n === who) stayed.push(...left); }
+  for (const n of [who, "Only the cause"]) { const on = t => t[n][screen].split("\n"), had = wrong.filter(l => on(before).includes(l)), left = had.filter(l => on(after).includes(l)); if (had.length && left.length === had.length) fail.push(`the wrong text is still on ${screen} for ${n}. The screen now says:\n${after[n][screen].slice(0, 400)}`); if (n === who) stayed.push(...left); }
   if (after[who][screen] === before[who][screen]) fail.push(`${screen} didn't change for ${who}`);
   for (const n of Object.keys(people)) for (const w of Object.keys(before[n])) {
     if (after[n][w] === before[n][w]) { same++; continue; }
@@ -30,7 +30,7 @@ function judge(before, after, { c, who, cause, screen, wrong }) {
 // A second opinion from the AI. It can only stop a fix, never approve one that failed judge()
 async function review(job, before, after, check) {
   const { c, screen, why, who, log } = job, role = `You check repairs to ${c.about || "an app"}. Be brief.`;
-  const v = await ask(role, `Complaint: "${c.complaint}"\nMistake: ${why}\n\nThe customer's screen before the repair:\n${before[who][screen]}\n\nAfter the repair:\n${after[who][screen]}\n\nThe same screen on a setup that always worked:\n${after["Your own setup"][screen]}\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself?`, obj({ reasoning: str, mistake_gone: { type: "boolean" } }), log);
+  const v = await ask(role, `Complaint: "${c.complaint}"\nMistake: ${why}\n\nThe customer's screen before the repair:\n${before[who][screen]}\n\nAfter the repair:\n${after[who][screen]}\n\nThe same screen on a setup that always worked:\n${after["Your own setup"][screen]}\n\nDates, currency and formats differ between setups and that is fine. Is the mistake gone, and does the repaired screen now agree with itself? Read names, addresses and amounts letter by letter: a damaged one, such as an email address with a space in it, means the mistake is still there.`, obj({ reasoning: str, mistake_gone: { type: "boolean" } }), log);
   if (!v) return "the AI didn't answer when asked to check the repair"; if (!v.mistake_gone) return "the mistake is still there: " + v.reasoning.slice(0, 300); if (!check.look.length) return null;
   // customers who may have the same problem changed too: compare both versions without saying which one is the repair
   const pairs = check.look.slice(0, 10).map((x, i) => ({ ...x, first: i % 2 ? x.b : x.a, second: i % 2 ? x.a : x.b }));
@@ -65,7 +65,7 @@ function edit(dir, files, edits) {
   for (const e of edits) {
     if (!(e.file in code)) throw Error(`${e.file} is not one of the files you may change`);
     // exact match first. Models often drop a backslash or change spacing, so then allow for that, if only one place fits
-    const src = code[e.file], loose = e.find.replace(/[\b]/g, "\\b").split(/(\\+|\s+)/).map((x, i) => i % 2 ? (x[0] === "\\" ? "\\\\+" : "\\s+") : x.replace(/[.*+?^${}()|[\]]/g, "\\$&")).join("");
+    const src = code[e.file], loose = e.find.replace(/[\b]/g, "\\b").split(/(\\+|\s+)/).map((x, i) => i % 2 ? (x[0] === "\\" ? "\\\\+" : /\n/.test(x) ? "(?:\\s|\\\\n)+" : "\\s+") : x.replace(/[.*+?^${}()|[\]]/g, "\\$&")).join("");
     const exact = e.find ? src.split(e.find).length - 1 : 0, near = !exact && e.find ? [...src.matchAll(new RegExp(loose, "g"))] : [], n = exact || near.length;
     if (n !== 1) throw Error(`the find text must match ${e.file} exactly once, and it matched ${n} times. ${n ? "Use a longer piece" : "The closest line is"}: ${nearest(src, e.find)}`);
     const doubled = !exact && /\\\\/.test(near[0][0]), text = doubled ? e.replace.replace(/[\b]/g, "\\b").replace(/\\+/g, "\\\\") : e.replace; code[e.file] = src.replace(exact ? e.find : near[0][0], () => text);
@@ -74,13 +74,13 @@ function edit(dir, files, edits) {
 }
 // The AI edits only the files the product allows. Up to five tries, each told why the last one failed
 async function patch(job) {
-  const { c, dir, file, before, who, cause, screen, why, say, log } = job, files = c.files || [], tried = []; if (!files.length) return { tried };
+  const { c, dir, file, before, who, cause, screen, why, say, log } = job, files = c.files || [], reads = (c.reads || []).map(f => `File ${f}, which you can read but not change:\n${fs.readFileSync(path.join(dir, f), "utf8")}`), tried = []; if (!files.length) return { tried };
   const original = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")])), restore = () => { for (const f of files) fs.writeFileSync(path.join(dir, f), original[f]); };
   for (let round = 0; round < 5; round++) {
     say(round ? `Try ${round + 1}: writing a different fix.` : "Reading the code and writing a fix.");
-    const j = await ask(`You are a forward deployed engineer fixing ${c.about || "an app"}. Fix the root cause with the smallest change. Never special-case one customer, country or currency by name. Be brief.`,
-      `Complaint: "${c.complaint}"\nScreen: ${screen}\nMistake: ${why}\nCause, proved by experiment: it happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nOur setup, correct:\n${before["Your own setup"][screen]}\n\nThe customer's setup, wrong:\n${before[who][screen]}\n\nWrong text:\n${job.wrong.join("\n")}\n\n${files.map(f => `File ${f}:\n${original[f]}`).join("\n\n")}\n${tried.length ? "\nEarlier fixes that failed:\n" + tried.map(t => `${t.what}\nWhy it failed: ${t.why}`).join("\n") + "\nTry a different fix.\n" : ""}\nGive the edits. Each find must be copied exactly from the file and appear in it only once.`,
-      obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0);
+    const j = await ask(`You are a forward deployed engineer fixing ${c.about || "an app"}. Fix the root cause with the smallest change. Never special-case one customer, country or currency by name, and never make the app accept a damaged value: stop the damage where it happens. The customer must get the full, right result, not a clearer error message. Be brief.`,
+      `Complaint: "${c.complaint}"\nScreen: ${screen}\nMistake: ${why}\nCause, proved by experiment: it happens only when ${cause.map(k => `${k}=${JSON.stringify(c.theirs[k])}`).join(" and ")}\n\nOur setup, correct:\n${before["Your own setup"][screen]}\n\nThe customer's setup, wrong:\n${before[who][screen]}\n\nWrong text:\n${job.wrong.join("\n")}\n\n${[...files.map(f => `File ${f}:\n${original[f]}`), ...reads].join("\n\n")}\n${tried.length ? "\nEarlier fixes that failed:\n" + tried.map(t => `${t.what}\nWhy it failed: ${t.why}`).join("\n") + "\nTry a different fix.\n" : ""}\nGive the edits. Each find must be copied exactly from the file and appear in it only once.`,
+      obj({ reasoning: str, summary: str, edits: arr(obj({ file: { type: "string", enum: files }, find: str, replace: str }), 3) }), log, round ? 0.8 : 0, true);
     if (!j) break;
     try { edit(dir, files, j.edits); const after = probe(file, job.people), check = judge(before, after, job); const doubt = check.ok && await review(job, before, after, check); if (doubt) { check.ok = false; check.fail.push(doubt); }
       tried.push({ what: JSON.stringify(j.edits).slice(0, 700), ok: check.ok, why: check.fail.slice(0, 3).join("; ") }); say(check.ok ? (check.look.length ? `The fix works. It also changes ${check.look.length === 1 ? "one screen" : check.look.length + " screens"} for others who seem to have the same problem.` : "The fix works, and nobody else's screens change.") : `Rejected: ${check.fail[0].split("\n")[0]}`);
